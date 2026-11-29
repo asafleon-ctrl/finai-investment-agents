@@ -50,6 +50,7 @@ Screen numbering (follows PRD §8): 01 onboarding-settings, 02 home-v2, 03 recom
 - Colors: emerald = positive/active, amber = 5% review and human-in-the-loop, crimson only for 10% freeze, breaches and losses.
 - Use tabular numbers. Use CSS logical properties (`inline-start`/`inline-end`), not left/right.
 - Every price, FX rate and recommendation shows an update timestamp.
+- Accessibility (Israeli Standard 5568 / WCAG 2.0 AA): every screen loads `code/shared/accessibility.js` (skip link, focus ring, ARIA fixes, accessibility menu, statement link). New screens must load it too, and icon-only buttons and form fields need a Hebrew `aria-label`. The statement is `code/screens/accessibility-statement.html`; its contact details are still placeholders.
 
 ## Known issues in current screens (to fix)
 - The navigation shell is inconsistent across screens. The sidebar should be: דף הבית, המלצות, ביצוע מדומה, החזקות, עוזר אישי, התראות והיסטוריה, דוחות, היכרות והגדרות.
