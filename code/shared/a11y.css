@@ -1,0 +1,56 @@
+/*
+ * FinAI – נגישות (תקן ישראלי 5568 / WCAG 2.0 AA).
+ * נטען בכל מסך: <link href="../shared/a11y.css" rel="stylesheet"/>
+ */
+
+/* קישור "דילוג לתוכן הראשי": מוסתר עד שמגיעים אליו במקלדת */
+.finai-skip {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  z-index: 10000;
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: #10b981;
+  color: #00422b;
+  font: 600 14px/20px Rubik, system-ui, sans-serif;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.finai-skip:focus,
+.finai-skip:focus-visible {
+  transform: none;
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* מחוון פוקוס גלוי לכל רכיב אינטראקטיבי (ניווט במקלדת) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible {
+  outline: 2px solid #4edea3;
+  outline-offset: 2px;
+}
+
+/* יעד הדילוג אינו צריך מסגרת כשהוא מקבל פוקוס מתוכנת */
+#main-content:focus { outline: none; }
+
+/* מי שביקש פחות תנועה במערכת ההפעלה */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* מצב ניגודיות גבוהה של מערכת ההפעלה */
+@media (forced-colors: active) {
+  .finai-skip:focus { outline: 3px solid CanvasText; }
+}

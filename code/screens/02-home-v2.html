@@ -113,12 +113,14 @@
       }
     }
   </script>
+<link href="../shared/a11y.css" rel="stylesheet"/>
 </head>
-<body class="bg-background text-on-surface min-h-screen flex flex-col font-body-md text-body-md antialiased select-none overflow-x-hidden">
+<body class="bg-background text-on-surface min-h-screen flex flex-col font-body-md text-body-md antialiased overflow-x-hidden">
+<a class="finai-skip" href="#main-content">דילוג לתוכן הראשי</a>
 <!-- Top Full-Width Prominent Amber Warning / Simulation Banner -->
-<aside class="w-full bg-surface-container-high border-b border-tertiary-container/30 px-space-md py-space-xs flex items-center justify-between text-tertiary z-50">
+<aside aria-label="הודעת כסף מדומה" class="w-full bg-surface-container-high border-b border-tertiary-container/30 px-space-md py-space-xs flex items-center justify-between text-tertiary z-50">
 <div class="flex items-center gap-space-sm mx-auto">
-<span class="material-symbols-outlined text-[18px] text-tertiary" data-icon="warning">warning</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[18px] text-tertiary" data-icon="warning">warning</span>
 <span class="font-label-md text-label-md tracking-wide">
         כסף מדומה בלבד – סימולטור ללא סיכון אמיתי | תום הניסוי 01.01.2027 | נותרו 47 ימים
       </span>
@@ -132,7 +134,7 @@
 <div class="flex items-center gap-space-lg">
 <div class="flex items-center gap-space-sm">
 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-container-highest border border-outline-variant text-primary font-bold">
-<span class="material-symbols-outlined text-[20px]" data-icon="token">token</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="token">token</span>
 </span>
 <span class="text-headline-md font-headline-md font-bold text-primary dark:text-primary tracking-tight">
           FinAI מנוע מסחר רב-סוכני
@@ -145,8 +147,8 @@
 </div>
 </div>
 <!-- Center Navigation Links (Shared Execution) -->
-<nav class="hidden md:flex items-center gap-space-lg font-label-md text-label-md">
-<a class="text-primary dark:text-primary border-b-2 border-primary dark:border-primary pb-1 font-title font-bold" href="#">דף הבית</a>
+<nav class="hidden md:flex items-center gap-space-lg font-label-md text-label-md" aria-label="ניווט ראשי">
+<a class="text-primary dark:text-primary border-b-2 border-primary dark:border-primary pb-1 font-title font-bold" href="#" aria-current="page">דף הבית</a>
 <a class="text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface transition-colors pb-1" href="#">המלצות פעילות</a>
 <a class="text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface transition-colors pb-1" href="#">מעקב סיכונים</a>
 <a class="text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface transition-colors pb-1" href="#">בדיקות אימות</a>
@@ -154,25 +156,25 @@
 <!-- Trailing Actions & Profiling -->
 <div class="flex items-center gap-space-md">
 <div class="flex items-center gap-space-xs text-on-surface-variant">
-<button class="p-1.5 rounded-lg hover:bg-surface-container-high transition-colors" title="הגדרות מתקדמות">
-<span class="material-symbols-outlined text-[20px]" data-icon="tune">tune</span>
+<button class="p-1.5 rounded-lg hover:bg-surface-container-high transition-colors" title="הגדרות מתקדמות" aria-label="הגדרות מתקדמות">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="tune">tune</span>
 </button>
-<button class="p-1.5 rounded-lg hover:bg-surface-container-high transition-colors" title="בקרת הגנה">
-<span class="material-symbols-outlined text-[20px]" data-icon="shield">shield</span>
+<button class="p-1.5 rounded-lg hover:bg-surface-container-high transition-colors" title="בקרת הגנה" aria-label="בקרת הגנה">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="shield">shield</span>
 </button>
-<button class="p-1.5 rounded-lg hover:bg-surface-container-high relative transition-colors" title="התראות">
-<span class="material-symbols-outlined text-[20px]" data-icon="notifications">notifications</span>
+<button class="p-1.5 rounded-lg hover:bg-surface-container-high relative transition-colors" title="התראות" aria-label="התראות">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="notifications">notifications</span>
 <span class="absolute top-1 right-1 h-2 w-2 rounded-full bg-tertiary"></span>
 </button>
 </div>
 <div class="h-5 w-[1px] bg-outline-variant hidden sm:block"></div>
 <div class="flex items-center gap-space-sm">
 <button class="hidden sm:inline-flex items-center gap-1.5 px-space-md py-1.5 rounded-lg border border-outline-variant text-on-surface font-label-md text-label-md hover:bg-surface-container-high active:scale-[0.99] transition-all">
-<span class="material-symbols-outlined text-[16px] text-tertiary" data-icon="pause_circle">pause_circle</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[16px] text-tertiary" data-icon="pause_circle">pause_circle</span>
 <span>הקפאת מערכת</span>
 </button>
 <button class="inline-flex items-center gap-1.5 px-space-md py-1.5 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md font-bold hover:brightness-110 active:scale-[0.99] transition-all shadow-sm">
-<span class="material-symbols-outlined text-[16px]" data-icon="play_arrow">play_arrow</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[16px]" data-icon="play_arrow">play_arrow</span>
 <span>הפעלה מדומה</span>
 </button>
 </div>
@@ -181,7 +183,7 @@
 <!-- Main Viewport Layout: Right Docked Sidebar + Scrollable Core Dashboard -->
 <div class="flex-1 flex overflow-hidden">
 <!-- Primary Main Dashboard Canvas (Offset by right dock) -->
-<main class="flex-1 overflow-y-auto px-margin py-space-lg space-y-space-lg bg-surface-container-lowest lg:ms-64">
+<main class="flex-1 overflow-y-auto px-margin py-space-lg space-y-space-lg bg-surface-container-lowest lg:ms-64" id="main-content" tabindex="-1">
 <!-- SECTION 1: Top KPI Row (3 Institutional Grade Cards) -->
 <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
 <!-- Total Portfolio Card -->
@@ -190,7 +192,7 @@
 <div>
 <div class="flex items-center justify-between text-on-surface-variant mb-space-xs">
 <span class="font-label-md text-label-md flex items-center gap-1">
-<span class="material-symbols-outlined text-[16px] text-primary" data-icon="account_balance">account_balance</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[16px] text-primary" data-icon="account_balance">account_balance</span>
                 התיק הכולל
               </span>
 <span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
@@ -225,7 +227,7 @@
 <div>
 <div class="flex items-center justify-between text-on-surface-variant mb-space-xs">
 <span class="font-label-md text-label-md flex items-center gap-1">
-<span class="material-symbols-outlined text-[16px] text-secondary" data-icon="timelapse">timelapse</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[16px] text-secondary" data-icon="timelapse">timelapse</span>
                 טווח קצר (עסקאות יומיות)
               </span>
 <span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
@@ -260,7 +262,7 @@
 <div>
 <div class="flex items-center justify-between text-on-surface-variant mb-space-xs">
 <span class="font-label-md text-label-md flex items-center gap-1">
-<span class="material-symbols-outlined text-[16px] text-tertiary" data-icon="event_note">event_note</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[16px] text-tertiary" data-icon="event_note">event_note</span>
                 טווח בינוני (עד 01.01.2027)
               </span>
 <span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
@@ -317,7 +319,7 @@
 <span class="font-label-sm text-label-sm text-on-surface-variant">סכום: ₪3,200 · טווח קצר</span>
 </div>
 <div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-highest text-tertiary border border-tertiary/30 font-label-sm text-label-sm">
-<span class="material-symbols-outlined text-[15px]" data-icon="schedule">schedule</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[15px]" data-icon="schedule">schedule</span>
 <span>נותרו 38 דק׳ לחלון התגובה</span>
 </div>
 </div>
@@ -336,7 +338,7 @@
                 דחה הצעה
               </button>
 <button class="px-space-lg py-1.5 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md font-bold hover:brightness-110 active:scale-[0.99] transition-all flex items-center gap-1 shadow-sm">
-<span class="material-symbols-outlined text-[18px]" data-icon="check_circle">check_circle</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[18px]" data-icon="check_circle">check_circle</span>
 <span>פתח המלצה ובצע אישור</span>
 </button>
 </div>
@@ -345,7 +347,7 @@
 <article class="bg-surface-container-low border border-outline-variant/70 rounded-lg p-space-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-md">
 <div class="flex items-start gap-space-sm">
 <div class="p-2 rounded bg-tertiary/10 text-tertiary border border-tertiary/20 mt-0.5">
-<span class="material-symbols-outlined text-[20px]" data-icon="event_busy">event_busy</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="event_busy">event_busy</span>
 </div>
 <div>
 <h4 class="font-title text-title text-on-surface">סקירת החזקות לפני היעדרות מתוכננת מחר 09:00</h4>
@@ -363,7 +365,7 @@
 <div class="flex items-center justify-between">
 <div>
 <h4 class="font-title text-title text-on-surface flex items-center gap-1.5">
-<span class="material-symbols-outlined text-primary text-[18px]" data-icon="filter_alt">filter_alt</span>
+<span aria-hidden="true" class="material-symbols-outlined text-primary text-[18px]" data-icon="filter_alt">filter_alt</span>
                   משפך הכרעות סוכן ד׳ השבוע
                 </h4>
 <p class="font-body-sm text-body-sm text-on-surface-variant">תהליך סינון מרובע-שלבים קפדני למניעת עסקאות יתר</p>
@@ -397,7 +399,7 @@
 </div>
 <!-- Institutional Principle Callout Note -->
 <div class="p-space-sm rounded bg-surface-container-lowest border-r-2 border-primary border border-outline-variant/60 flex items-center gap-space-sm text-on-surface-variant">
-<span class="material-symbols-outlined text-primary text-[20px]" data-icon="verified">verified</span>
+<span aria-hidden="true" class="material-symbols-outlined text-primary text-[20px]" data-icon="verified">verified</span>
 <p class="font-body-sm text-body-sm">
 <strong class="text-on-surface font-semibold">עיקרון ליבה:</strong>
                 המערכת אינה חייבת להציע עסקה רק כי יש כסף פנוי. שרידות ההון קודמת לתשואה.
@@ -410,7 +412,7 @@
 <div class="flex items-center justify-between">
 <div>
 <h3 class="font-title text-title text-on-surface font-bold flex items-center gap-1.5">
-<span class="material-symbols-outlined text-primary text-[18px]" data-icon="show_chart">show_chart</span>
+<span aria-hidden="true" class="material-symbols-outlined text-primary text-[18px]" data-icon="show_chart">show_chart</span>
                 גרף שווי תיק לאורך הניסוי
               </h3>
 <p class="font-body-sm text-body-sm text-on-surface-variant">מעקב רציף מול קווי סף סיכון והקפאה</p>
@@ -484,7 +486,7 @@
 <section class="bg-surface-container border border-outline-variant rounded-lg p-space-md space-y-space-sm">
 <div class="flex items-center justify-between">
 <div class="flex items-center gap-space-sm">
-<span class="material-symbols-outlined text-[20px] text-tertiary" data-icon="gavel">gavel</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[20px] text-tertiary" data-icon="gavel">gavel</span>
 <h3 class="font-title text-title text-on-surface font-bold">ספי סיכון ובקרת ירידה מההון (Drawdown Governance)</h3>
 </div>
 <span class="font-label-sm text-label-sm text-primary flex items-center gap-1">
@@ -518,7 +520,7 @@
 <td class="py-3 px-space-sm text-on-surface-variant">3,000 ₪ <span class="text-[11px]">(ב-₪27,000)</span></td>
 <td class="py-3 px-space-sm text-center">
 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/30 font-label-sm text-label-sm font-bold">
-<span class="material-symbols-outlined text-[14px]" data-icon="check_circle">check_circle</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[14px]" data-icon="check_circle">check_circle</span>
                     תקין
                   </span>
 </td>
@@ -535,7 +537,7 @@
 <td class="py-3 px-space-sm text-on-surface-variant">2,000 ₪ <span class="text-[11px]">(ב-₪18,000)</span></td>
 <td class="py-3 px-space-sm text-center">
 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/30 font-label-sm text-label-sm font-bold">
-<span class="material-symbols-outlined text-[14px]" data-icon="check_circle">check_circle</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[14px]" data-icon="check_circle">check_circle</span>
                     תקין
                   </span>
 </td>
@@ -552,7 +554,7 @@
 <td class="py-3 px-space-sm text-on-surface-variant">1,000 ₪ <span class="text-[11px]">(ב-₪9,000)</span></td>
 <td class="py-3 px-space-sm text-center">
 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/30 font-label-sm text-label-sm font-bold">
-<span class="material-symbols-outlined text-[14px]" data-icon="check_circle">check_circle</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[14px]" data-icon="check_circle">check_circle</span>
                     תקין
                   </span>
 </td>
@@ -562,7 +564,7 @@
 </div>
 <!-- Mandatory Footnote -->
 <div class="pt-space-xs border-t border-outline-variant/40 flex items-start gap-space-xs text-on-surface-variant font-body-sm text-body-sm">
-<span class="material-symbols-outlined text-[16px] text-tertiary mt-0.5" data-icon="info">info</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[16px] text-tertiary mt-0.5" data-icon="info">info</span>
 <p>
             הספים אינם תקרת הפסד מובטחת. התאוששות במחיר אינה מבטלת השהיה ללא החלטה מפורשת ואישור מנהל התיק.
           </p>
@@ -572,7 +574,7 @@
 <section class="space-y-space-xs">
 <div class="flex items-center justify-between">
 <h3 class="font-title text-title text-on-surface font-bold flex items-center gap-1.5">
-<span class="material-symbols-outlined text-[18px] text-primary" data-icon="hub">hub</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[18px] text-primary" data-icon="hub">hub</span>
             סטטוס צוותי הסוכנים (א׳–ד׳)
           </h3>
 <span class="font-label-sm text-label-sm text-on-surface-variant">כל 4 הסוכנים בסנכרון מלא</span>
@@ -683,7 +685,7 @@
 <!-- Institutional Footer Bar -->
 <footer class="pt-space-md pb-space-lg border-t border-outline-variant text-center text-on-surface-variant font-body-sm text-body-sm flex flex-col sm:flex-row items-center justify-between gap-space-sm">
 <div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-[16px] text-primary" data-icon="lock">lock</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[16px] text-primary" data-icon="lock">lock</span>
 <span>0 עסקאות ללא אישור ידני · 100% בדיקות תוקף לפני ביצוע</span>
 </div>
 <div class="font-label-sm text-label-sm text-on-surface-variant/70">
@@ -697,7 +699,7 @@
 <div>
 <div class="flex items-center gap-space-sm pb-space-md border-b border-outline-variant">
 <div class="h-9 w-9 rounded-lg bg-surface-container-high border border-outline-variant flex items-center justify-center text-primary font-bold">
-<span class="material-symbols-outlined text-[22px]" data-icon="smart_toy">smart_toy</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[22px]" data-icon="smart_toy">smart_toy</span>
 </div>
 <div>
 <h1 class="text-title font-title font-bold text-on-surface dark:text-on-surface leading-tight">FinAI אוטונומי</h1>
@@ -713,45 +715,45 @@
 <span class="font-label-sm text-label-sm text-on-surface-variant">ISO</span>
 </div>
 <!-- 8 Defined Sidebar Navigation Items (Exact JSON Labels & Icons) -->
-<nav class="mt-space-lg space-y-1">
+<nav class="mt-space-lg space-y-1" aria-label="תפריט צד">
 <!-- Item 1: דף הבית (ACTIVE) -->
-<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg bg-surface-container-high dark:bg-surface-container-high text-primary dark:text-primary font-title border-e-2 border-primary active:scale-[0.98] transition-transform" href="#">
-<span class="material-symbols-outlined text-[20px]" data-icon="dashboard">dashboard</span>
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg bg-surface-container-high dark:bg-surface-container-high text-primary dark:text-primary font-title border-e-2 border-primary active:scale-[0.98] transition-transform" href="#" aria-current="page">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="dashboard">dashboard</span>
 <span>דף הבית</span>
 </a>
 <!-- Item 2: המלצות -->
 <a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container dark:hover:bg-surface-container transition-colors active:scale-[0.98]" href="#">
-<span class="material-symbols-outlined text-[20px]" data-icon="smart_toy">smart_toy</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="smart_toy">smart_toy</span>
 <span>המלצות</span>
 </a>
 <!-- Item 3: ביצוע מדומה -->
 <a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container dark:hover:bg-surface-container transition-colors active:scale-[0.98]" href="#">
-<span class="material-symbols-outlined text-[20px]" data-icon="candlestick_chart">candlestick_chart</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="candlestick_chart">candlestick_chart</span>
 <span>ביצוע מדומה</span>
 </a>
 <!-- Item 4: החזקות -->
 <a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container dark:hover:bg-surface-container transition-colors active:scale-[0.98]" href="#">
-<span class="material-symbols-outlined text-[20px]" data-icon="account_balance_wallet">account_balance_wallet</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="account_balance_wallet">account_balance_wallet</span>
 <span>החזקות</span>
 </a>
 <!-- Item 5: עוזר אישי -->
 <a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container dark:hover:bg-surface-container transition-colors active:scale-[0.98]" href="#">
-<span class="material-symbols-outlined text-[20px]" data-icon="support_agent">support_agent</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="support_agent">support_agent</span>
 <span>עוזר אישי</span>
 </a>
 <!-- Item 6: התראות והיסטוריה -->
 <a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container dark:hover:bg-surface-container transition-colors active:scale-[0.98]" href="#">
-<span class="material-symbols-outlined text-[20px]" data-icon="history">history</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="history">history</span>
 <span>התראות והיסטוריה</span>
 </a>
 <!-- Item 7: דוחות -->
 <a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container dark:hover:bg-surface-container transition-colors active:scale-[0.98]" href="#">
-<span class="material-symbols-outlined text-[20px]" data-icon="assessment">assessment</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="assessment">assessment</span>
 <span>דוחות</span>
 </a>
 <!-- Item 8: היכרות והגדרות -->
 <a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container dark:hover:bg-surface-container transition-colors active:scale-[0.98]" href="#">
-<span class="material-symbols-outlined text-[20px]" data-icon="settings">settings</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="settings">settings</span>
 <span>היכרות והגדרות</span>
 </a>
 </nav>
@@ -760,14 +762,14 @@
 <div class="pt-space-md border-t border-outline-variant space-y-space-xs">
 <a class="flex items-center justify-between p-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors font-body-sm text-body-sm" href="#">
 <div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-[18px]" data-icon="hub">hub</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[18px]" data-icon="hub">hub</span>
 <span>סטטוס סוכנים (א׳-ד׳)</span>
 </div>
 <span class="h-2 w-2 rounded-full bg-primary"></span>
 </a>
 <a class="flex items-center justify-between p-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors font-body-sm text-body-sm" href="#">
 <div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-[18px]" data-icon="verified_user">verified_user</span>
+<span aria-hidden="true" class="material-symbols-outlined text-[18px]" data-icon="verified_user">verified_user</span>
 <span>יומן ביקורת</span>
 </div>
 <span class="font-label-sm text-label-sm text-on-surface-variant">OK</span>
@@ -779,4 +781,5 @@
 </aside>
 </div>
 <script src="../shared/opportunity-alert.js" defer></script>
+<script src="../shared/accessibility.js" defer></script>
 </body></html>
