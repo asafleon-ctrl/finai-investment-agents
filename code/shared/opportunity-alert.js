@@ -326,9 +326,9 @@
         '<span class="finai-title"><span class="finai-ms" aria-hidden="true">savings</span>הזדמנות השקעה חדשה</span>' +
         '<span class="finai-row">' +
           '<span class="finai-badge">כסף מדומה</span>' +
-          '<button type="button" class="finai-icon-btn" data-act="mute" aria-pressed="' + muted + '" title="' + (muted ? 'הפעלת צליל' : 'השתקת צליל') + '">' +
+          '<button type="button" class="finai-icon-btn" data-act="mute" aria-pressed="' + muted + '" aria-label="השתקת צליל ההתראה" title="' + (muted ? 'הפעלת צליל' : 'השתקת צליל') + '">' +
             '<span class="finai-ms" aria-hidden="true">' + (muted ? 'volume_off' : 'volume_up') + '</span></button>' +
-          '<button type="button" class="finai-icon-btn" data-act="close" title="סגירה"><span class="finai-ms" aria-hidden="true">close</span></button>' +
+          '<button type="button" class="finai-icon-btn" data-act="close" aria-label="סגירת ההתראה" title="סגירה"><span class="finai-ms" aria-hidden="true">close</span></button>' +
         '</span>' +
       '</div>' +
       '<div class="finai-body">סוכן ד׳ ממליץ לשקול קנייה של <strong>' + esc(alert.name) + ' (' + esc(alert.symbol) + ')</strong>' +
@@ -399,6 +399,10 @@
         btn.querySelector('.finai-ms').textContent = m ? 'volume_off' : 'volume_up';
         if (!m) playCashSound();
       }
+    });
+
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.stopPropagation(); dismiss(); } // כמו "אחר כך": נשארת לא נקראת
     });
 
     box.prepend(el);
