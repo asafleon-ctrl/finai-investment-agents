@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+
+<html class="dark" dir="rtl" lang="he"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>FinAI - כניסה</title>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts: Rubik -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300..900;1,300..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS v3 with Container Queries & Forms -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-variant": "#31353f",
+            "tertiary-container": "#e29100",
+            "outline-variant": "#3c4a42",
+            "tertiary-fixed-dim": "#ffb95f",
+            "secondary": "#bec6e0",
+            "surface-container-lowest": "#0a0e17",
+            "primary": "#4edea3",
+            "error": "#ffb4ab",
+            "inverse-surface": "#dfe2ef",
+            "on-error-container": "#ffdad6",
+            "outline": "#86948a",
+            "on-background": "#dfe2ef",
+            "secondary-container": "#3f465c",
+            "primary-fixed-dim": "#4edea3",
+            "tertiary": "#ffb95f",
+            "primary-fixed": "#6ffbbe",
+            "surface": "#0f131c",
+            "surface-container-high": "#262a34",
+            "on-tertiary": "#472a00",
+            "background": "#0f131c",
+            "on-secondary-fixed": "#131b2e",
+            "on-tertiary-fixed-variant": "#653e00",
+            "surface-container": "#1c1f29",
+            "on-secondary-fixed-variant": "#3f465c",
+            "surface-dim": "#0f131c",
+            "on-primary-container": "#00422b",
+            "surface-tint": "#4edea3",
+            "secondary-fixed": "#dae2fd",
+            "on-primary-fixed-variant": "#005236",
+            "surface-container-highest": "#31353f",
+            "on-surface": "#dfe2ef",
+            "secondary-fixed-dim": "#bec6e0",
+            "surface-container-low": "#181b25",
+            "tertiary-fixed": "#ffddb8",
+            "on-tertiary-container": "#523200",
+            "on-secondary-container": "#adb4ce",
+            "on-primary": "#003824",
+            "primary-container": "#10b981",
+            "error-container": "#93000a",
+            "on-secondary": "#283044",
+            "on-error": "#690005",
+            "on-primary-fixed": "#002113",
+            "on-surface-variant": "#bbcabf",
+            "surface-bright": "#353943",
+            "on-tertiary-fixed": "#2a1700",
+            "inverse-primary": "#006c49",
+            "inverse-on-surface": "#2c303a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xl": "2.25rem",
+            "space-lg": "1.5rem",
+            "margin-mobile": "1rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "gutter-mobile": "0.75rem",
+            "space-sm": "0.5rem",
+            "gutter": "1.25rem",
+            "margin": "2rem"
+          },
+          "fontFamily": {
+            "numeric-metric": ["Rubik"],
+            "headline-lg": ["Rubik"],
+            "body-lg": ["Rubik"],
+            "body-sm": ["Rubik"],
+            "display": ["Rubik"],
+            "label-sm": ["Rubik"],
+            "body-md": ["Rubik"],
+            "title": ["Rubik"],
+            "headline-md": ["Rubik"],
+            "label-md": ["Rubik"]
+          },
+          "fontSize": {
+            "numeric-metric": ["28px", { "lineHeight": "32px", "fontWeight": "700" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "display": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-md": ["13px", { "lineHeight": "18px", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Rubik', sans-serif;
+      background-color: #090d16;
+      color: #dfe2ef;
+      overflow-x: hidden;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #0f131c;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #31353f;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #3c4a42;
+    }
+  </style>
+<link href="../shared/a11y.css" rel="stylesheet"/>
+<meta name="finai-auth" content="public"/>
+</head>
+<body class="bg-surface-container-lowest text-on-surface antialiased min-h-screen flex flex-col">
+<a class="finai-skip" href="#main-content">דילוג לתוכן הראשי</a>
+<header class="w-full bg-surface-container-low border-b border-tertiary-container/40 px-margin py-space-xs text-center">
+<div class="flex items-center justify-center gap-space-sm text-tertiary">
+<span aria-hidden="true" class="material-symbols-outlined text-base">shield</span>
+<span class="font-label-md text-label-md font-semibold tracking-wide">כסף מדומה בלבד – סימולטור ללא סיכון אמיתי | סיום הניסוי: 01.01.2027 | אין ביצוע פקודות בשוק האמיתי ואין גישה לחשבון בנק</span>
+</div>
+</header>
+<main class="flex-1 flex flex-col items-center justify-center gap-space-lg p-space-lg" id="main-content" tabindex="-1">
+<div class="w-full max-w-md flex flex-col gap-space-lg">
+<div class="text-center">
+<div class="text-headline-lg font-headline-lg text-primary font-bold">FinAI</div>
+<p class="text-body-md font-body-md text-on-surface-variant mt-1">סימולטור השקעות רב-סוכני · ₪30,000 בכסף מדומה</p>
+</div>
+
+<section class="bg-surface-container rounded-xl border border-outline-variant p-space-lg flex flex-col gap-space-md shadow-lg" aria-labelledby="auth-title">
+<h1 class="font-headline-md text-headline-md text-on-surface font-bold" id="auth-title">כניסה לחשבון</h1>
+
+<div class="flex items-center gap-1 bg-surface-container-low p-1 rounded-lg border border-outline-variant" role="tablist" aria-label="בחירת פעולה">
+<button class="flex-1 px-space-md py-1.5 rounded text-label-md font-label-md" type="button" role="tab" id="tab-signin" aria-controls="form-signin" data-mode="signin">כניסה</button>
+<button class="flex-1 px-space-md py-1.5 rounded text-label-md font-label-md" type="button" role="tab" id="tab-signup" aria-controls="form-signup" data-mode="signup">הרשמה</button>
+</div>
+
+<div class="hidden rounded-lg border px-space-md py-space-sm text-body-md font-body-md" id="auth-message" role="alert"></div>
+
+<!-- כניסה -->
+<form class="flex flex-col gap-space-md" id="form-signin" role="tabpanel" aria-labelledby="tab-signin" novalidate>
+<div class="flex flex-col gap-1">
+<label class="text-label-md font-label-md text-on-surface" for="signin-email">אימייל</label>
+<input class="rounded-lg bg-surface-container-low border-outline-variant text-on-surface focus:border-primary focus:ring-primary" id="signin-email" name="email" type="email" autocomplete="email" dir="ltr" required/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="text-label-md font-label-md text-on-surface" for="signin-password">סיסמה</label>
+<div class="relative" dir="ltr">
+<input class="w-full rounded-lg bg-surface-container-low border-outline-variant text-on-surface focus:border-primary focus:ring-primary pe-10" id="signin-password" name="password" type="password" autocomplete="current-password" dir="ltr" required/>
+<button class="absolute inset-y-0 end-0 px-2 text-on-surface-variant hover:text-on-surface" type="button" data-toggle="signin-password" aria-label="הצגת הסיסמה" aria-pressed="false"><span aria-hidden="true" class="material-symbols-outlined text-lg">visibility</span></button>
+</div>
+</div>
+<label class="flex items-center gap-space-sm text-body-md font-body-md text-on-surface-variant">
+<input class="rounded bg-surface-container-low border-outline-variant text-primary focus:ring-primary" id="signin-remember" type="checkbox" checked/>
+להישאר מחובר במכשיר הזה
+</label>
+<button class="px-space-lg py-2.5 rounded-lg bg-primary hover:bg-primary-fixed text-on-primary font-title text-title font-bold disabled:opacity-60" type="submit">כניסה</button>
+</form>
+
+<!-- הרשמה -->
+<form class="hidden flex-col gap-space-md" id="form-signup" role="tabpanel" aria-labelledby="tab-signup" novalidate>
+<div class="flex flex-col gap-1">
+<label class="text-label-md font-label-md text-on-surface" for="signup-name">שם מלא</label>
+<input class="rounded-lg bg-surface-container-low border-outline-variant text-on-surface focus:border-primary focus:ring-primary" id="signup-name" name="name" type="text" autocomplete="name" required maxlength="80"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="text-label-md font-label-md text-on-surface" for="signup-email">אימייל</label>
+<input class="rounded-lg bg-surface-container-low border-outline-variant text-on-surface focus:border-primary focus:ring-primary" id="signup-email" name="email" type="email" autocomplete="email" dir="ltr" required/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="text-label-md font-label-md text-on-surface" for="signup-password">סיסמה</label>
+<div class="relative" dir="ltr">
+<input class="w-full rounded-lg bg-surface-container-low border-outline-variant text-on-surface focus:border-primary focus:ring-primary pe-10" id="signup-password" name="password" type="password" autocomplete="new-password" dir="ltr" required minlength="8" aria-describedby="signup-password-hint"/>
+<button class="absolute inset-y-0 end-0 px-2 text-on-surface-variant hover:text-on-surface" type="button" data-toggle="signup-password" aria-label="הצגת הסיסמה" aria-pressed="false"><span aria-hidden="true" class="material-symbols-outlined text-lg">visibility</span></button>
+</div>
+<span class="text-body-sm font-body-sm text-on-surface-variant" id="signup-password-hint">לפחות 8 תווים.</span>
+</div>
+<div class="flex flex-col gap-1">
+<label class="text-label-md font-label-md text-on-surface" for="signup-confirm">אימות סיסמה</label>
+<input class="rounded-lg bg-surface-container-low border-outline-variant text-on-surface focus:border-primary focus:ring-primary" id="signup-confirm" name="confirm" type="password" autocomplete="new-password" dir="ltr" required/>
+</div>
+<button class="px-space-lg py-2.5 rounded-lg bg-primary hover:bg-primary-fixed text-on-primary font-title text-title font-bold disabled:opacity-60" type="submit">יצירת חשבון</button>
+<p class="text-body-sm font-body-sm text-on-surface-variant">אחרי ההרשמה תעברו למסך ההיכרות וההגדרות. החשבון משמש לסימולטור בלבד – אין בו כסף אמיתי ואין חיבור לבנק.</p>
+</form>
+</section>
+
+</div>
+</main>
+<script src="../shared/finai-auth.js"></script>
+<script src="../shared/auth-page.js" defer></script>
+<script src="../shared/accessibility.js" defer></script>
+</body></html>
