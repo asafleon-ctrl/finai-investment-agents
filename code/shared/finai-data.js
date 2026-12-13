@@ -31,7 +31,15 @@
     return null;
   }
 
+  // משתמש מחובר → JWT שלו (role: authenticated); אחרת טוקן אנונימי
   function getToken() {
+    if (window.FinAIAuth) {
+      return window.FinAIAuth.getJwt().then(function (jwt) { return jwt || getAnonToken(); });
+    }
+    return getAnonToken();
+  }
+
+  function getAnonToken() {
     var cached = readCachedToken();
     if (cached) return Promise.resolve(cached);
     if (inflight) return inflight;
@@ -57,7 +65,7 @@
     }).then(function (res) {
       if (res.status === 401) {
         // הטוקן נדחה – מנקים ומנסים פעם אחת נוספת
-        try { sessionStorage.removeItem(CONFIG.tokenKey); } catch (e) { /* ignore */ }
+        try { sessionStorage.removeItem(CONFIG.tokenKey); sessionStorage.removeItem('finai.userJwt'); } catch (e) { /* ignore */ }
         return getToken().then(function (token) {
           return fetch(url, { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' } });
         });
