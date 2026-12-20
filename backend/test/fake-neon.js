@@ -9,16 +9,21 @@ export const TABLES = {
   ],
   fx_rates: [{ rate: 3.7, as_of: '2026-12-10T10:00:00Z' }],
   scopes: [
-    { scope: 'short', initial_capital: 20000, review_threshold: 1000, pause_threshold: 2000, status: 'active' },
-    { scope: 'medium', initial_capital: 10000, review_threshold: 500, pause_threshold: 1000, status: 'active' }
+    { id: 1, scope: 'total', initial_capital: 30000, review_threshold: 1500, pause_threshold: 3000, status: 'active' },
+    { id: 2, scope: 'short', initial_capital: 20000, review_threshold: 1000, pause_threshold: 2000, status: 'active' },
+    { id: 3, scope: 'medium', initial_capital: 10000, review_threshold: 500, pause_threshold: 1000, status: 'active' }
   ],
-  portfolios: [{ initial_capital: 30000 }],
+  portfolios: [{ initial_capital: 30000, experiment_start: '2026-10-01T07:00:00Z', experiment_end: '2026-12-31T22:00:00Z' }],
   diversification_policies: [{ status: 'הצעה – ממתין לאישור', policy: {}, proposed_at: '2026-12-01T10:00:00Z' }],
   prices: [
     { stock_id: 7, price: 110, as_of: '2026-12-10T10:00:00Z' },
     { stock_id: 8, price: 48, as_of: '2026-11-01T10:00:00Z' }
   ],
-  recommendations: [{ stock_id: 7, scope: 'short', agent_d_decision: 'להמשיך לעקוב', rationale: 'r', created_at: '2026-12-09T10:00:00Z' }]
+  recommendations: [{ id: 1, stock_id: 7, scope: 'short', agent_d_decision: 'להמשיך לעקוב', agent_b_fact: 'f', agent_b_interpretation: 'i', rationale: 'r', proposed_quantity: null, created_at: '2026-12-09T10:00:00Z', response_window_ends: '2026-12-09T11:00:00Z', user_status: 'פג תוקף', stocks: { ticker: 'AAA', name: 'Alpha', exchange: 'NASDAQ' } }],
+  executions: [],
+  risk_events: [],
+  app_users: [{ availability: 'זמין', response_window_minutes: 60, fast_window_until: null }],
+  stocks: [{ id: 7 }, { id: 8 }]
 };
 
 export const listen = (server) => new Promise((resolve) => {

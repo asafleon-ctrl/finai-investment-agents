@@ -1,0 +1,91 @@
+import assert from 'node:assert/strict';
+import { beforeEach, test } from 'node:test';
+import { getHome } from '../src/home.js';
+import { TABLES } from './fake-neon.js';
+
+const NOW = Date.parse('2026-12-10T12:00:00Z');
+let tables;
+beforeEach(() => { tables = structuredClone(TABLES); });
+
+const home = () => getHome(async (table, params) => {
+  const id = /^eq\.(\d+)$/.exec(params.stock_id ?? '')?.[1];
+  return structuredClone(tables[table]).filter((r) => !id || r.stock_id === Number(id));
+}, NOW);
+const unit = (data, scope) => data.units.find((u) => u.scope === scope);
+const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 0.001, `${actual} is not ${expected}`);
+const rec = (over) => ({ ...TABLES.recommendations[0], agent_d_decision: 'להמליץ', ...over });
+
+test('values are cash plus positions in ILS, and the scopes add up to the total', async () => {
+  const data = await home();
+  // short: 20,000 - 3,700 + 10 * 110 * 3.7; medium: 10,000 - 250 + 5 * 48
+  near(unit(data, 'short').value, 20370);
+  near(unit(data, 'medium').value, 9990);
+  near(unit(data, 'total').value, 30360);
+  near(unit(data, 'medium').drawdown, 10);
+  assert.equal(unit(data, 'short').drawdown, 0);
+  assert.equal(data.pricesAsOf, '2026-11-01T10:00:00Z');
+});
+
+test('a missing price or exchange rate makes the value unknown, never lower', async () => {
+  tables.prices = tables.prices.filter((p) => p.stock_id !== 8);
+  let data = await home();
+  assert.deepEqual([unit(data, 'medium').value, unit(data, 'total').value, unit(data, 'total').drawdown], [null, null, null]);
+  near(unit(data, 'short').value, 20370);
+  tables.fx_rates = [];
+  data = await home();
+  assert.equal(unit(data, 'short').value, null);
+});
+
+test('5% opens a review, 10% pauses, measured from the initial capital', async () => {
+  const statusAt = async (costIls) => {
+    tables.holdings[0].cost_ils = costIls; // value = 20,000 - cost + 4,070
+    return unit(await home(), 'short').status;
+  };
+  assert.equal(await statusAt(5069), 'active');
+  assert.equal(await statusAt(5071), 'review');
+  assert.equal(await statusAt(6071), 'paused');
+});
+
+test('a price recovery does not lift a stored pause', async () => {
+  tables.scopes.find((s) => s.scope === 'short').status = 'paused';
+  const short = unit(await home(), 'short');
+  assert.equal(short.drawdown, 0);
+  assert.equal(short.status, 'paused');
+});
+
+test('history starts at the initial capital and counts each holding only from its purchase', async () => {
+  tables.holdings[1].opened_at = '2026-10-20T10:00:00Z';
+  tables.prices.push({ stock_id: 7, price: 100, as_of: '2026-11-01T10:00:00Z' });
+  const { history } = await home();
+  assert.deepEqual(history[0], { at: '2026-10-01T07:00:00Z', value: 30000 });
+  near(history[1].value, 29990); // only the medium holding existed on 1.11
+  near(history.at(-1).value, 30360);
+});
+
+test('recommendations are sorted by what the user can still do', async () => {
+  const later = '2026-12-10T12:30:00Z', earlier = '2026-12-10T11:00:00Z';
+  tables.recommendations = [
+    rec({ id: 1, user_status: 'ממתין', response_window_ends: later }),
+    rec({ id: 2, user_status: 'ממתין', response_window_ends: earlier }),
+    rec({ id: 3, user_status: 'אושר' }),
+    rec({ id: 4, user_status: 'אושר' }),
+    rec({ id: 5, user_status: 'נדחה' }),
+    rec({ id: 6, user_status: 'פג תוקף', agent_d_decision: 'לפסול' })
+  ];
+  tables.executions = [{ recommendation_id: 4 }];
+  const data = await home();
+  const ids = (key) => data[key].map((r) => r.id);
+  assert.deepEqual([ids('toDecide'), ids('missed'), ids('toExecute')], [[1], [2], [3]]);
+  assert.deepEqual(data.decisions, { recommend: 5, follow: 0, reject: 1 });
+});
+
+test('open risk reviews name their scope', async () => {
+  tables.risk_events = [{ scope_id: 2, level: 5, drawdown_ils: 1020, triggered_at: '2026-11-27T17:00:00Z', action: 'a' }];
+  assert.deepEqual((await home()).riskReviews, [{ scope: 'short', level: 5, drawdown_ils: 1020, triggered_at: '2026-11-27T17:00:00Z', action: 'a' }]);
+});
+
+test('an empty database is a valid answer', async () => {
+  for (const key of Object.keys(tables)) tables[key] = [];
+  const data = await home();
+  assert.deepEqual([data.units, data.history, data.fx, data.latestRecommendation, data.user], [[], [], null, null, null]);
+});
