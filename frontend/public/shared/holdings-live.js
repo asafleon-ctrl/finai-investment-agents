@@ -1,5 +1,5 @@
 /*
- * FinAI – מסך 05 החזקות: טעינת נתונים חיים מ-Neon Data API.
+ * FinAI – מסך 05 החזקות: טעינת נתונים חיים מה-backend.
  * אם הטעינה נכשלת, התוכן הסטטי של המסך נשאר ומוצגת הודעה.
  */
 (function () {
@@ -26,25 +26,11 @@
     var D = window.FinAIData;
     if (!D) return Promise.reject(new Error('finai-data.js missing'));
 
-    return Promise.all([
-      D.query('holdings', { select: 'id,scope,quantity,avg_cost,cost_ils,opened_at,stock_id,stocks(ticker,name,exchange,currency)', order: 'scope.asc,opened_at.asc' }),
-      D.query('fx_rates', { select: 'rate,as_of', pair: 'eq.USD/ILS', order: 'as_of.desc', limit: '1' }),
-      D.query('scopes', { select: 'scope,initial_capital,review_threshold,pause_threshold,status' }),
-      D.query('portfolios', { select: 'initial_capital', limit: '1' }),
-      D.query('diversification_policies', { select: 'status,policy,proposed_at', order: 'proposed_at.desc', limit: '1' })
-    ]).then(function (res) {
-      var holdings = res[0], fx = res[1][0], scopes = res[2], portfolio = res[3][0], policy = res[4][0];
-      var ids = holdings.map(function (h) { return h.stock_id; }).join(',');
-      if (!ids) return render(D, holdings, {}, {}, fx, scopes, portfolio, policy);
-      return Promise.all([
-        D.query('prices', { select: 'stock_id,price,as_of', stock_id: 'in.(' + ids + ')', order: 'as_of.desc', limit: String(holdings.length * 3) }),
-        D.query('recommendations', { select: 'stock_id,scope,agent_d_decision,rationale,created_at', stock_id: 'in.(' + ids + ')', order: 'created_at.desc' })
-      ]).then(function (r2) {
-        var prices = latestBy(r2[0], 'stock_id');
-        var recs = {};
-        r2[1].forEach(function (r) { var k = r.stock_id + ':' + r.scope; if (!recs[k]) recs[k] = r; });
-        render(D, holdings, prices, recs, fx, scopes, portfolio, policy);
-      });
+    return D.get('holdings').then(function (d) {
+      var prices = latestBy(d.prices, 'stock_id');
+      var recs = {};
+      d.recommendations.forEach(function (r) { var k = r.stock_id + ':' + r.scope; if (!recs[k]) recs[k] = r; });
+      render(D, d.holdings, prices, recs, d.fx, d.scopes, d.portfolio, d.policy);
     });
   }
 
@@ -81,7 +67,7 @@
 
     // --- כותרת ושבבי סיכום ---
     setText('live-badge', 'נתונים סינתטיים · Neon');
-    setText('live-status', 'נתונים חיים מ-Neon Data API · כסף מדומה · מחירים סינתטיים (לא נתוני שוק)');
+    setText('live-status', 'נתונים חיים מ-Neon · כסף מדומה · מחירים סינתטיים (לא נתוני שוק)');
     setText('live-nav-count', String(rows.length));
     setText('live-positions', rows.length + ' פוזיציות פעילות');
     setText('live-equity', f.ils(equity));

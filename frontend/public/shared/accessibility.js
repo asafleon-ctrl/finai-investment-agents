@@ -28,7 +28,7 @@
 
   var PREFS_KEY = 'finai.a11y';
   var STATEMENT_FILE = 'accessibility-statement.html';
-  /* המסכים יושבים ב-code/screens; הסקריפט ב-code/shared. מחשבים נתיבים יחסית לסקריפט כדי שיעבדו גם מ-code/code.html */
+  /* המסכים יושבים ב-screens; הסקריפט ב-shared. מחשבים נתיבים יחסית לסקריפט כדי שיעבדו גם מ-code.html */
   var SCRIPT_SRC = (document.currentScript && document.currentScript.src) || location.href;
   function screenUrl(file) { try { return new URL('../screens/' + file, SCRIPT_SRC).href; } catch (e) { return file; } }
   var STATEMENT_URL = screenUrl(STATEMENT_FILE);
