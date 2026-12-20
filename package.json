@@ -1,0 +1,10 @@
+{
+  "name": "finai",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "backend": "node --env-file=backend/.env backend/src/server.js",
+    "frontend": "node frontend/server.js",
+    "test": "node --test \"backend/test/*.test.js\" \"frontend/test/*.test.js\" \"e2e/*.test.js\""
+  }
+}

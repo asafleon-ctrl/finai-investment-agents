@@ -1,0 +1,55 @@
+// Stand-in for Neon Auth (key server) and the Neon Data API.
+import { createServer } from 'node:http';
+import { exportJWK, generateKeyPair, SignJWT } from 'jose';
+
+export const TABLES = {
+  holdings: [
+    { id: 1, scope: 'short', quantity: 10, avg_cost: 100, cost_ils: 3700, opened_at: '2026-12-01T10:00:00Z', stock_id: 7, stocks: { ticker: 'AAA', name: 'Alpha', exchange: 'NASDAQ', currency: 'USD' } },
+    { id: 2, scope: 'medium', quantity: 5, avg_cost: 50, cost_ils: 250, opened_at: '2026-12-02T10:00:00Z', stock_id: 8, stocks: { ticker: 'BBB', name: 'Beta', exchange: 'TASE', currency: 'ILS' } }
+  ],
+  fx_rates: [{ rate: 3.7, as_of: '2026-12-10T10:00:00Z' }],
+  scopes: [
+    { scope: 'short', initial_capital: 20000, review_threshold: 1000, pause_threshold: 2000, status: 'active' },
+    { scope: 'medium', initial_capital: 10000, review_threshold: 500, pause_threshold: 1000, status: 'active' }
+  ],
+  portfolios: [{ initial_capital: 30000 }],
+  diversification_policies: [{ status: 'הצעה – ממתין לאישור', policy: {}, proposed_at: '2026-12-01T10:00:00Z' }],
+  prices: [
+    { stock_id: 7, price: 110, as_of: '2026-12-10T10:00:00Z' },
+    { stock_id: 8, price: 48, as_of: '2026-11-01T10:00:00Z' }
+  ],
+  recommendations: [{ stock_id: 7, scope: 'short', agent_d_decision: 'להמשיך לעקוב', rationale: 'r', created_at: '2026-12-09T10:00:00Z' }]
+};
+
+export const listen = (server) => new Promise((resolve) => {
+  server.listen(0, '127.0.0.1', () => resolve(`http://127.0.0.1:${server.address().port}`));
+});
+
+export async function startFakeNeon() {
+  const { publicKey, privateKey } = await generateKeyPair('EdDSA');
+  const otherKey = (await generateKeyPair('EdDSA')).privateKey;
+  const jwk = { ...(await exportJWK(publicKey)), kid: 'k1', alg: 'EdDSA' };
+  const state = { tables: structuredClone(TABLES), requests: [], failTable: null, failKeys: false };
+
+  const server = createServer((req, res) => {
+    const url = new URL(req.url, 'http://x');
+    const json = (status, data) => res.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(data));
+    if (url.pathname === '/auth/.well-known/jwks.json') return state.failKeys ? json(500, {}) : json(200, { keys: [jwk] });
+    const table = url.pathname.replace('/rest/', '');
+    state.requests.push({ table, authorization: req.headers.authorization, params: Object.fromEntries(url.searchParams) });
+    if (table === state.failTable) return json(500, { message: 'secret database detail' });
+    let rows = state.tables[table];
+    if (!rows) return json(404, {});
+    const id = /^eq\.(\d+)$/.exec(url.searchParams.get('stock_id') ?? '')?.[1];
+    if (id) rows = rows.filter((r) => r.stock_id === Number(id));
+    json(200, rows);
+  });
+  const base = await listen(server);
+  const authUrl = `${base}/auth`;
+
+  const token = ({ role = 'authenticated', iss = authUrl, aud = base, exp = '5m', key = privateKey } = {}) =>
+    new SignJWT({ role }).setProtectedHeader({ alg: 'EdDSA', kid: 'k1' })
+      .setSubject('user-1').setIssuer(iss).setAudience(aud).setIssuedAt().setExpirationTime(exp).sign(key);
+
+  return { authUrl, dataApiUrl: `${base}/rest`, state, token, otherKey, close: () => server.close() };
+}
