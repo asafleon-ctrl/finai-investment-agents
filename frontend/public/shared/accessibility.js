@@ -34,18 +34,6 @@
   var STATEMENT_URL = screenUrl(STATEMENT_FILE);
   var ZOOM_LEVELS = [1, 1.15, 1.3, 1.5];
 
-  /* ---------- מיפוי פריטי התפריט למסכים (PRD §8) ---------- */
-  var NAV_TARGETS = {
-    'דף הבית': '02-home-v2.html',
-    'המלצות': '03-recommendation.html',
-    'ביצוע מדומה': '04-simulated-execution.html',
-    'החזקות': '05-holdings.html',
-    'עוזר אישי': '06-personal-assistant.html',
-    'התראות והיסטוריה': '07-notifications-history.html',
-    'דוחות': '08-reports.html',
-    'היכרות והגדרות': '01-onboarding-settings.html'
-  };
-
   /* שמות בעברית לאייקונים, לכפתורים שאין להם טקסט וגם לא title */
   var ICON_LABELS = {
     notifications: 'התראות', notifications_active: 'התראות', settings: 'הגדרות',
@@ -216,7 +204,7 @@
     var ths = root.querySelectorAll('thead th:not([scope])');
     for (i = 0; i < ths.length; i++) ths[i].setAttribute('scope', 'col');
 
-    /* ניווט: שם לאזור, קישורים אמיתיים, סימון עמוד נוכחי */
+    /* ניווט: שם לאזור, סימון עמוד נוכחי */
     var navs = root.querySelectorAll('nav:not([aria-label]):not([aria-labelledby])');
     for (i = 0; i < navs.length; i++) {
       var isCrumb = /›|chevron_left|chevron_right/.test(navs[i].textContent) && navs[i].closest('main');
@@ -225,11 +213,7 @@
     var here = currentFile();
     var links = root.querySelectorAll('nav a');
     for (i = 0; i < links.length; i++) {
-      el = links[i];
-      var txt = visibleText(el);
-      var target = NAV_TARGETS[txt.replace(/\s*\d+$/, '')]; /* בלי מונה התראות בסוף */
-      if (target && (el.getAttribute('href') === '#' || !el.getAttribute('href'))) el.setAttribute('href', screenUrl(target));
-      if (target && target === here) el.setAttribute('aria-current', 'page');
+      if (links[i].getAttribute('href') === here) links[i].setAttribute('aria-current', 'page');
     }
   }
 

@@ -149,24 +149,24 @@
 </div>
 <!-- Center Navigation Links (Shared Execution) -->
 <nav class="hidden md:flex items-center gap-space-lg font-label-md text-label-md" aria-label="ניווט ראשי">
-<a class="text-primary dark:text-primary border-b-2 border-primary dark:border-primary pb-1 font-title font-bold" href="#" aria-current="page">דף הבית</a>
-<a class="text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface transition-colors pb-1" href="#">המלצות פעילות</a>
-<a class="text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface transition-colors pb-1" href="#">מעקב סיכונים</a>
-<a class="text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface transition-colors pb-1" href="#">בדיקות אימות</a>
+<a class="text-primary dark:text-primary border-b-2 border-primary dark:border-primary pb-1 font-title font-bold" href="02-home-v2.html" aria-current="page">דף הבית</a>
+<a class="text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface transition-colors pb-1" href="03-recommendation.html">המלצות</a>
+<a class="text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface transition-colors pb-1" href="05-holdings.html">החזקות</a>
+<a class="text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface transition-colors pb-1" href="08-reports.html">דוחות</a>
 </nav>
 <!-- Trailing Actions & Profiling -->
 <div class="flex items-center gap-space-md">
 <div class="flex items-center gap-space-xs text-on-surface-variant">
-<button class="p-1.5 rounded-lg hover:bg-surface-container-high transition-colors" title="הגדרות מתקדמות" aria-label="הגדרות מתקדמות">
+<a class="inline-flex p-1.5 rounded-lg hover:bg-surface-container-high transition-colors" href="01-onboarding-settings.html" title="היכרות והגדרות" aria-label="היכרות והגדרות">
 <span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="tune">tune</span>
-</button>
-<button class="p-1.5 rounded-lg hover:bg-surface-container-high transition-colors" title="בקרת הגנה" aria-label="בקרת הגנה">
+</a>
+<a class="inline-flex p-1.5 rounded-lg hover:bg-surface-container-high transition-colors" href="01-onboarding-settings.html" title="ספי סיכון – היכרות והגדרות" aria-label="ספי סיכון – היכרות והגדרות">
 <span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="shield">shield</span>
-</button>
-<button class="p-1.5 rounded-lg hover:bg-surface-container-high relative transition-colors" title="התראות" aria-label="התראות">
+</a>
+<a class="inline-flex p-1.5 rounded-lg hover:bg-surface-container-high relative transition-colors" href="07-notifications-history.html" title="התראות והיסטוריה" aria-label="התראות והיסטוריה">
 <span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="notifications">notifications</span>
 <span class="absolute top-1 right-1 h-2 w-2 rounded-full bg-tertiary"></span>
-</button>
+</a>
 </div>
 <div class="h-5 w-[1px] bg-outline-variant hidden sm:block"></div>
 <div class="flex items-center gap-space-sm">
@@ -718,42 +718,42 @@
 <!-- 8 Defined Sidebar Navigation Items (Exact JSON Labels & Icons) -->
 <nav class="mt-space-lg space-y-1" aria-label="תפריט צד">
 <!-- Item 1: דף הבית (ACTIVE) -->
-<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg bg-surface-container-high dark:bg-surface-container-high text-primary dark:text-primary font-title border-e-2 border-primary active:scale-[0.98] transition-transform" href="#" aria-current="page">
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg bg-surface-container-high dark:bg-surface-container-high text-primary dark:text-primary font-title border-e-2 border-primary active:scale-[0.98] transition-transform" href="02-home-v2.html" aria-current="page">
 <span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="dashboard">dashboard</span>
 <span>דף הבית</span>
 </a>
 <!-- Item 2: המלצות -->
-<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container dark:hover:bg-surface-container transition-colors active:scale-[0.98]" href="#">
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container dark:hover:bg-surface-container transition-colors active:scale-[0.98]" href="03-recommendation.html">
 <span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="smart_toy">smart_toy</span>
 <span>המלצות</span>
 </a>
 <!-- Item 3: ביצוע מדומה -->
-<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container dark:hover:bg-surface-container transition-colors active:scale-[0.98]" href="#">
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container dark:hover:bg-surface-container transition-colors active:scale-[0.98]" href="04-simulated-execution.html">
 <span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="candlestick_chart">candlestick_chart</span>
 <span>ביצוע מדומה</span>
 </a>
 <!-- Item 4: החזקות -->
-<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container dark:hover:bg-surface-container transition-colors active:scale-[0.98]" href="#">
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container dark:hover:bg-surface-container transition-colors active:scale-[0.98]" href="05-holdings.html">
 <span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="account_balance_wallet">account_balance_wallet</span>
 <span>החזקות</span>
 </a>
 <!-- Item 5: עוזר אישי -->
-<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container dark:hover:bg-surface-container transition-colors active:scale-[0.98]" href="#">
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container dark:hover:bg-surface-container transition-colors active:scale-[0.98]" href="06-personal-assistant.html">
 <span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="support_agent">support_agent</span>
 <span>עוזר אישי</span>
 </a>
 <!-- Item 6: התראות והיסטוריה -->
-<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container dark:hover:bg-surface-container transition-colors active:scale-[0.98]" href="#">
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container dark:hover:bg-surface-container transition-colors active:scale-[0.98]" href="07-notifications-history.html">
 <span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="history">history</span>
 <span>התראות והיסטוריה</span>
 </a>
 <!-- Item 7: דוחות -->
-<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container dark:hover:bg-surface-container transition-colors active:scale-[0.98]" href="#">
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container dark:hover:bg-surface-container transition-colors active:scale-[0.98]" href="08-reports.html">
 <span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="assessment">assessment</span>
 <span>דוחות</span>
 </a>
 <!-- Item 8: היכרות והגדרות -->
-<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container dark:hover:bg-surface-container transition-colors active:scale-[0.98]" href="#">
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container dark:hover:bg-surface-container transition-colors active:scale-[0.98]" href="01-onboarding-settings.html">
 <span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="settings">settings</span>
 <span>היכרות והגדרות</span>
 </a>
@@ -761,14 +761,14 @@
 </div>
 <!-- Bottom Sidebar Footer: Footer tabs from JSON & Versioning -->
 <div class="pt-space-md border-t border-outline-variant space-y-space-xs">
-<a class="flex items-center justify-between p-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors font-body-sm text-body-sm" href="#">
+<div class="flex items-center justify-between p-2 rounded-lg text-on-surface-variant font-body-sm text-body-sm">
 <div class="flex items-center gap-2">
 <span aria-hidden="true" class="material-symbols-outlined text-[18px]" data-icon="hub">hub</span>
 <span>סטטוס סוכנים (א׳-ד׳)</span>
 </div>
 <span class="h-2 w-2 rounded-full bg-primary"></span>
-</a>
-<a class="flex items-center justify-between p-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors font-body-sm text-body-sm" href="#">
+</div>
+<a class="flex items-center justify-between p-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors font-body-sm text-body-sm" href="07-notifications-history.html">
 <div class="flex items-center gap-2">
 <span aria-hidden="true" class="material-symbols-outlined text-[18px]" data-icon="verified_user">verified_user</span>
 <span>יומן ביקורת</span>

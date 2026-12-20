@@ -182,32 +182,32 @@
 <!-- Navigation Tabs (Immutable Labels with 'התראות והיסטוריה' strictly active) -->
 <nav class="flex flex-col gap-1 mt-space-xs" aria-label="תפריט צד">
 <!-- 1. דף הבית -->
-<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" href="#">
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" href="02-home-v2.html">
 <span aria-hidden="true" class="material-symbols-outlined text-headline-md" data-icon="dashboard">dashboard</span>
 <span class="text-label-md font-label-md">דף הבית</span>
 </a>
 <!-- 2. המלצות -->
-<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" href="#">
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" href="03-recommendation.html">
 <span aria-hidden="true" class="material-symbols-outlined text-headline-md" data-icon="smart_toy">smart_toy</span>
 <span class="text-label-md font-label-md">המלצות</span>
 </a>
 <!-- 3. ביצוע מדומה -->
-<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" href="#">
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" href="04-simulated-execution.html">
 <span aria-hidden="true" class="material-symbols-outlined text-headline-md" data-icon="candlestick_chart">candlestick_chart</span>
 <span class="text-label-md font-label-md">ביצוע מדומה</span>
 </a>
 <!-- 4. החזקות -->
-<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" href="#">
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" href="05-holdings.html">
 <span aria-hidden="true" class="material-symbols-outlined text-headline-md" data-icon="account_balance_wallet">account_balance_wallet</span>
 <span class="text-label-md font-label-md">החזקות</span>
 </a>
 <!-- 5. עוזר אישי -->
-<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" href="#">
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" href="06-personal-assistant.html">
 <span aria-hidden="true" class="material-symbols-outlined text-headline-md" data-icon="support_agent">support_agent</span>
 <span class="text-label-md font-label-md">עוזר אישי</span>
 </a>
 <!-- 6. התראות והיסטוריה (ACTIVE NAVIGATION ITEM - MAPPED STRICTLY) -->
-<a class="flex items-center justify-between px-space-md py-space-sm rounded-lg bg-surface-container-high text-primary font-title border-e-2 border-primary" href="#" aria-current="page">
+<a class="flex items-center justify-between px-space-md py-space-sm rounded-lg bg-surface-container-high text-primary font-title border-e-2 border-primary" href="07-notifications-history.html" aria-current="page">
 <div class="flex items-center gap-space-sm">
 <span aria-hidden="true" class="material-symbols-outlined text-headline-md" data-icon="history">history</span>
 <span class="text-label-md font-label-md font-bold">התראות והיסטוריה</span>
@@ -215,12 +215,12 @@
 <span class="px-1.5 py-0.5 rounded-full bg-primary-container/20 text-primary text-label-sm font-bold font-tabular">4</span>
 </a>
 <!-- 7. דוחות -->
-<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" href="#">
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" href="08-reports.html">
 <span aria-hidden="true" class="material-symbols-outlined text-headline-md" data-icon="assessment">assessment</span>
 <span class="text-label-md font-label-md">דוחות</span>
 </a>
 <!-- 8. היכרות והגדרות -->
-<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" href="#">
+<a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" href="01-onboarding-settings.html">
 <span aria-hidden="true" class="material-symbols-outlined text-headline-md" data-icon="settings">settings</span>
 <span class="text-label-md font-label-md">היכרות והגדרות</span>
 </a>
@@ -287,16 +287,16 @@
 </button>
 <!-- Top Navigation Trailing Action Buttons -->
 <div class="flex items-center gap-space-xs border-r border-outline-variant pr-space-md">
-<button class="p-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors relative" title="התראות מערכת" aria-label="התראות מערכת">
+<a class="inline-flex p-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors relative" href="07-notifications-history.html" title="התראות והיסטוריה" aria-label="התראות והיסטוריה">
 <span aria-hidden="true" class="material-symbols-outlined text-headline-md" data-icon="notifications">notifications</span>
 <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-tertiary"></span>
-</button>
-<button class="p-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" title="אבטחה ופרוטוקולים" aria-label="אבטחה ופרוטוקולים">
+</a>
+<a class="inline-flex p-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" href="01-onboarding-settings.html" title="ספי סיכון – היכרות והגדרות" aria-label="ספי סיכון – היכרות והגדרות">
 <span aria-hidden="true" class="material-symbols-outlined text-headline-md" data-icon="shield">shield</span>
-</button>
-<button class="p-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" title="הגדרות תצוגה" aria-label="הגדרות תצוגה">
+</a>
+<a class="inline-flex p-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors" href="01-onboarding-settings.html" title="היכרות והגדרות" aria-label="היכרות והגדרות">
 <span aria-hidden="true" class="material-symbols-outlined text-headline-md" data-icon="tune">tune</span>
-</button>
+</a>
 </div>
 <!-- Profile Badge -->
 <div class="flex items-center gap-space-xs pl-space-xs">
@@ -851,7 +851,7 @@
 <div class="pt-space-xs flex flex-col gap-space-sm border-t border-outline-variant">
 <div class="flex items-center justify-between text-label-sm p-space-xs rounded bg-surface-container-lowest border border-outline-variant/60">
 <span class="text-on-surface-variant">קישור לפעולה מקושרת:</span>
-<a class="text-primary hover:underline font-mono font-bold flex items-center gap-1" href="#">
+<a class="text-primary hover:underline font-mono font-bold flex items-center gap-1" href="04-simulated-execution.html">
 <span>רישום מדומה SIM-9941</span>
 <span aria-hidden="true" class="material-symbols-outlined text-sm" data-icon="open_in_new">open_in_new</span>
 </a>
