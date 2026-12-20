@@ -66,6 +66,7 @@ Screen numbering (follows PRD §8): 01 onboarding-settings, 02 home-v2, 03 recom
 - ד׳: integration, recommendations and holdings tracking
 
 ## UI conventions
+- Sidebar (`<nav aria-label="תפריט צד">`, same 8 items and order on every screen, static `href`s): דף הבית, המלצות, ביצוע מדומה, החזקות, עוזר אישי, התראות והיסטוריה, דוחות, היכרות והגדרות. The sidebar and the header icons (`data-header-icons`, first in the header) sit on the right at every width. No `href="#"` placeholders; `frontend/test/navigation.test.js` enforces this.
 - `dir="rtl" lang="he"`, Rubik font, dark theme, tokens from DESIGN.md.
 - Colors: emerald = positive/active, amber = 5% review and human-in-the-loop, crimson only for 10% freeze, breaches and losses.
 - Use tabular numbers. Use CSS logical properties (`inline-start`/`inline-end`), not left/right.
@@ -73,7 +74,6 @@ Screen numbering (follows PRD §8): 01 onboarding-settings, 02 home-v2, 03 recom
 - Accessibility (Israeli Standard 5568 / WCAG 2.0 AA): every screen loads `frontend/public/shared/a11y.css` (with a static skip link) and `frontend/public/shared/accessibility.js` (skip link if missing, focus ring, ARIA fixes, accessibility menu, statement link). New screens must load it too, and icon-only buttons and form fields need a Hebrew `aria-label`. The statement is `frontend/public/screens/accessibility-statement.html`; its contact details are still placeholders.
 
 ## Known issues in current screens (to fix)
-- The navigation shell is inconsistent across screens. The sidebar should be: דף הבית, המלצות, ביצוע מדומה, החזקות, עוזר אישי, התראות והיסטוריה, דוחות, היכרות והגדרות.
 - Some screens show a hard-coded "20%" concentration limit, which conflicts with the no-invented-percentages rule.
 
 ## Working with the user

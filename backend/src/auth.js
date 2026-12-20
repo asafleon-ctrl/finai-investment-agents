@@ -5,7 +5,9 @@ export class Unauthorized extends Error {}
 /** Returns a function that checks a request's Neon Auth token and returns the raw token. */
 export function createAuthenticator(authUrl) {
   const jwks = createRemoteJWKSet(new URL(`${authUrl}/.well-known/jwks.json`));
-  const options = { issuer: authUrl, audience: new URL(authUrl).origin, algorithms: ['EdDSA'], requiredClaims: ['exp', 'sub'] };
+  // Neon Auth signs user tokens with its origin as issuer and audience, without the /<db>/auth path.
+  const { origin } = new URL(authUrl);
+  const options = { issuer: origin, audience: origin, algorithms: ['EdDSA'], requiredClaims: ['exp', 'sub'] };
 
   return async function authenticate(req) {
     const token = /^Bearer (\S+)$/i.exec(req.headers.authorization ?? '')?.[1];
