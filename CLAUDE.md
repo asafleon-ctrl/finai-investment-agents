@@ -22,6 +22,7 @@ Screen numbering (follows PRD §8): 01 onboarding-settings, 02 home-v2, 03 recom
 - Use the Neon CLI for database work and the Railway CLI for deployment.
 - Run locally: `npm run backend` (port 3001, needs `backend/.env`) and `npm run frontend` (port 8765). Run all tests with `npm test`.
 - Screens get data only through `FinAIData.get(...)` → `/api/...`; never call the Neon Data API from the browser.
+- Screens wired to live data: 02 home (`/api/home`, calculated in `backend/src/home.js`) and 05 holdings. The others still show static sample data. When wiring a screen, remove its sample numbers, and show no numbers if loading fails.
 - Target Railway setup: one project with two environments, each with a `frontend` and a `backend` service. `production` deploys from `main`, `dev` deploys from `dev`.
 - The GitHub repo is public. Never commit secrets, connection strings or tokens; keep them in Railway environment variables, and never expose them to the frontend.
 

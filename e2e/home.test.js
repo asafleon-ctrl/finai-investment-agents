@@ -1,0 +1,87 @@
+// Runs the home screen's real scripts against both servers and a (fake) Neon, with a minimal stand-in for the page.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { after, before, beforeEach, test } from 'node:test';
+import vm from 'node:vm';
+import { createApp as createBackend } from '../backend/src/app.js';
+import { listen, startFakeNeon, TABLES } from '../backend/test/fake-neon.js';
+import { createApp as createFrontend } from '../frontend/app.js';
+
+const page = await readFile(new URL('../frontend/public/screens/02-home-v2.html', import.meta.url), 'utf8');
+let neon, backend, frontend, base;
+before(async () => {
+  neon = await startFakeNeon();
+  backend = createBackend(neon);
+  frontend = createFrontend({ backendUrl: await listen(backend) });
+  base = await listen(frontend);
+});
+beforeEach(() => Object.assign(neon.state, { tables: structuredClone(TABLES), failTable: null }));
+after(() => { frontend.close(); backend.close(); neon.close(); });
+
+async function openHome() {
+  const elements = {};
+  for (const [, attrs, id] of page.matchAll(/<\w+\b([^>]*\bid="(home-[\w-]+)"[^>]*)>/g)) {
+    const classes = new Set((/class="([^"]*)"/.exec(attrs)?.[1] ?? '').split(' '));
+    elements[id] = { textContent: '', innerHTML: '', classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c), contains: (c) => classes.has(c) }, addEventListener: (_, fn) => { elements[id].click = fn; } };
+  }
+  let start;
+  const document = { getElementById: (id) => elements[id] ?? null, addEventListener: (_, fn) => { start = fn; } };
+  const token = await neon.token();
+  const window = { FinAIAuth: { getJwt: async () => token, clearTokens() {} } };
+  const context = vm.createContext({ window, document, Intl, console: { error() {} }, fetch: (path, opts) => fetch(base + path, opts) });
+  for (const file of ['finai-data.js', 'home-live.js']) vm.runInContext(await (await fetch(`${base}/shared/${file}`)).text(), context);
+  const settled = async () => { while (elements['home-status'].textContent.startsWith('טוען')) await new Promise((r) => setTimeout(r, 5)); };
+  start();
+  await settled();
+  return { elements, settled };
+}
+
+test('the page loads the scripts and has no sample numbers of its own', () => {
+  assert.match(page, /finai-data\.js" defer[\s\S]*home-live\.js" defer/);
+  for (const sample of ['31,420', '20,890', '10,530', '88/100', '42 מניות', 'ריכוז 20%']) assert.ok(!page.includes(sample), sample);
+});
+
+test('a signed-in user sees the portfolio from the database', async () => {
+  const { elements: el } = await openHome();
+  assert.match(el['home-status'].textContent, /נתונים חיים/);
+  assert.ok(!el['home-content'].classList.contains('hidden'));
+  assert.match(el['home-units'].innerHTML, /30,360/);
+  assert.match(el['home-chart'].innerHTML, /<path d="M0\.00 /);
+  assert.equal(el['home-risk'].innerHTML.match(/<tr>/g).length, 3);
+  assert.equal(el['home-risk-summary'].textContent, 'כל התיקים במצב תקין');
+  assert.equal(el['home-actions-title'].textContent, 'אין פעולות שממתינות לך');
+});
+
+test('an open risk review and an unexecuted approval ask for attention', async () => {
+  neon.state.tables.scopes.find((s) => s.scope === 'short').status = 'review';
+  neon.state.tables.risk_events = [{ scope_id: 2, level: 5, drawdown_ils: 1020, triggered_at: '2026-11-27T17:00:00Z', action: 'a' }];
+  neon.state.tables.recommendations[0] = { ...TABLES.recommendations[0], agent_d_decision: 'להמליץ', user_status: 'אושר' };
+  const { elements: el } = await openHome();
+  assert.equal(el['home-actions-title'].textContent, 'דורש את תשומת ליבך (2)');
+  assert.match(el['home-risk-summary'].textContent, /טווח קצר/);
+  assert.match(el['home-actions'].innerHTML, /בדיקת תוקף מחודשת/);
+});
+
+test('text from the database is never treated as HTML', async () => {
+  const bad = '<img src=x onerror=alert(1)>';
+  Object.assign(neon.state.tables.recommendations[0], { agent_d_decision: 'להמליץ', user_status: 'אושר', rationale: bad, agent_b_fact: bad, agent_b_interpretation: bad, stocks: { ticker: bad, name: bad } });
+  neon.state.tables.risk_events = [{ scope_id: 2, level: bad, drawdown_ils: bad, triggered_at: '2026-11-27T17:00:00Z', action: bad }];
+  neon.state.tables.app_users[0].availability = bad;
+  neon.state.tables.diversification_policies[0].status = bad;
+  const { elements } = await openHome();
+  assert.match(elements['home-status'].textContent, /נתונים חיים/);
+  for (const [id, el] of Object.entries(elements)) assert.ok(!el.innerHTML.includes('<img'), id);
+});
+
+test('a failed load shows no numbers, and retry recovers', async () => {
+  neon.state.failTable = 'scopes';
+  const { elements: el, settled } = await openHome();
+  assert.match(el['home-status'].textContent, /לא ניתן לטעון/);
+  assert.ok(el['home-content'].classList.contains('hidden'));
+  assert.ok(!el['home-retry'].classList.contains('hidden'));
+  neon.state.failTable = null;
+  el['home-retry'].click();
+  await settled();
+  assert.match(el['home-units'].innerHTML, /30,360/);
+  assert.ok(!el['home-content'].classList.contains('hidden'));
+});

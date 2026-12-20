@@ -1,8 +1,9 @@
 import { createServer } from 'node:http';
 import { createAuthenticator, Unauthorized } from './auth.js';
 import { getHoldings } from './holdings.js';
+import { getHome } from './home.js';
 
-const ROUTES = { '/api/holdings': getHoldings };
+const ROUTES = { '/api/holdings': getHoldings, '/api/home': (query) => getHome(query) };
 
 function sendJson(res, status, data) {
   res.writeHead(status, {

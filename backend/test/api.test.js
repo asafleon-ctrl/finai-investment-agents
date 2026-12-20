@@ -40,7 +40,7 @@ test('bad tokens get 401 and never reach the database', async () => {
     wrongKey: await neon.token({ key: neon.otherKey })
   };
   for (const [name, token] of Object.entries(bad)) {
-    assert.equal((await get('/api/holdings', token)).status, 401, name);
+    for (const path of ['/api/holdings', '/api/home']) assert.equal((await get(path, token)).status, 401, `${path}: ${name}`);
   }
   assert.equal(neon.state.requests.length, 0);
 });
@@ -56,6 +56,14 @@ test('a signed-in user gets the holdings data, read with their own token', async
   assert.equal(data.portfolio.initial_capital, 30000);
   assert.equal(data.policy.status, 'הצעה – ממתין לאישור');
   assert.deepEqual(data.prices.map((p) => p.stock_id), [7, 8]);
+  assert.ok(neon.state.requests.every((r) => r.authorization === `Bearer ${token}`));
+});
+
+test('the home data is read with the user\'s own token', async () => {
+  const token = await neon.token();
+  const res = await get('/api/home', token);
+  assert.equal(res.status, 200);
+  assert.deepEqual((await res.json()).units.map((u) => u.scope), ['total', 'short', 'medium']);
   assert.ok(neon.state.requests.every((r) => r.authorization === `Bearer ${token}`));
 });
 
