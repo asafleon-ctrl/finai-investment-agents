@@ -47,7 +47,8 @@ export async function startFakeNeon() {
   const base = await listen(server);
   const authUrl = `${base}/auth`;
 
-  const token = ({ role = 'authenticated', iss = authUrl, aud = base, exp = '5m', key = privateKey } = {}) =>
+  // Like the real Neon Auth: user tokens are issued by the origin, anonymous ones by the full auth URL.
+  const token = ({ role = 'authenticated', iss = role === 'anonymous' ? authUrl : base, aud = base, exp = '5m', key = privateKey } = {}) =>
     new SignJWT({ role }).setProtectedHeader({ alg: 'EdDSA', kid: 'k1' })
       .setSubject('user-1').setIssuer(iss).setAudience(aud).setIssuedAt().setExpirationTime(exp).sign(key);
 

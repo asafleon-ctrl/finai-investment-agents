@@ -33,6 +33,7 @@ test('bad tokens get 401 and never reach the database', async () => {
     garbage: 'not-a-token',
     unsigned: `${btoa('{"alg":"none"}').replaceAll('=', '')}.${btoa('{"role":"authenticated"}').replaceAll('=', '')}.`,
     anonymous: await neon.token({ role: 'anonymous' }),
+    otherRole: await neon.token({ role: 'guest' }),
     expired: await neon.token({ exp: past }),
     wrongIssuer: await neon.token({ iss: 'https://evil.example' }),
     wrongAudience: await neon.token({ aud: 'https://evil.example' }),
