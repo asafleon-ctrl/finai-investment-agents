@@ -55,9 +55,12 @@ design/
   DESIGN.md        מערכת העיצוב "Sovereign Intelligence Fintech"
   screen.png       צילום הדשבורד המקורי
   screens/         צילומי 8 המסכים
-code/
-  code.html        הדשבורד המקורי (Tailwind CDN, עצמאי)
-  screens/         קובצי HTML של 8 המסכים
+frontend/
+  server.js        שרת שמגיש את המסכים ומעביר את ‎/api ל־backend
+  public/          המסכים (screens), קבצים משותפים (shared) והדשבורד המקורי
+backend/
+  src/             API: אימות משתמש וקריאת נתונים מ־Neon
+e2e/               בדיקות מקצה לקצה של שני השרתים יחד
 CLAUDE.md          הנחיות עבודה ל־Claude Code
 ```
 
@@ -74,7 +77,17 @@ CLAUDE.md          הנחיות עבודה ל־Claude Code
 | 07 | התראות והיסטוריה | אירועים, המלצות, עסקאות ושינויים עם חותמות זמן |
 | 08 | דוחות | דוח מקוצר ודוח אבחון מפורט, בנפרד |
 
-כדי לצפות במסך, פותחים את קובץ ה־HTML שלו מתוך `code/screens/` בדפדפן. אין שלב build.
+## הרצה מקומית
+
+נדרש Node.js 22 ומעלה. אין שלב build.
+
+1. מתקינים פעם אחת: `npm --prefix backend install`
+2. מעתיקים את `backend/.env.example` ל־`backend/.env`
+3. מריצים בחלון אחד: `npm run backend`
+4. מריצים בחלון שני: `npm run frontend`
+5. פותחים את http://localhost:8765
+
+בדיקות: `npm test`
 
 ## עיצוב
 

@@ -8,15 +8,20 @@ Academic project: a Hebrew RTL UI for a multi-agent investment-recommendation **
 - `design/DESIGN.md` – design system "Sovereign Intelligence Fintech" (tokens, components, RTL rules).
 - `design/screen.png` – screenshot of the original dashboard.
 - `design/screens/NN-name.png` – screenshots of the 8 Stitch screens.
-- `code/code.html` – original dashboard (Tailwind CDN, standalone).
-- `code/screens/NN-name.html` – Stitch HTML for each screen, same names as the PNGs.
+- `frontend/app.js`, `frontend/server.js` – serves `public/` and proxies `/api/*` to the backend (one origin, no CORS).
+- `frontend/public/screens/NN-name.html` – Stitch HTML for each screen, same names as the PNGs.
+- `frontend/public/shared/` – scripts and CSS shared by the screens.
+- `frontend/public/code.html` – original dashboard (Tailwind CDN, standalone).
+- `backend/src/` – API. Verifies the Neon Auth token, then reads the Neon Data API with that same user token, so RLS applies and no connection string is needed.
+- `e2e/` – tests that run both servers against a fake Neon (`backend/test/fake-neon.js`).
 
 Screen numbering (follows PRD §8): 01 onboarding-settings, 02 home-v2, 03 recommendation, 04 simulated-execution, 05 holdings, 06 personal-assistant, 07 notifications-history, 08 reports.
 
 ## Stack and deployment (PRD §9)
 - Frontend: static HTML/CSS/JavaScript with Tailwind. Backend: Node.js (JavaScript). Database and auth: Neon. Hosting: Railway.
 - Use the Neon CLI for database work and the Railway CLI for deployment.
-- Target layout: separate `frontend/` and `backend/` folders. Until that split is done, the screens live in `code/`.
+- Run locally: `npm run backend` (port 3001, needs `backend/.env`) and `npm run frontend` (port 8765). Run all tests with `npm test`.
+- Screens get data only through `FinAIData.get(...)` → `/api/...`; never call the Neon Data API from the browser.
 - Target Railway setup: one project with two environments, each with a `frontend` and a `backend` service. `production` deploys from `main`, `dev` deploys from `dev`.
 - The GitHub repo is public. Never commit secrets, connection strings or tokens; keep them in Railway environment variables, and never expose them to the frontend.
 
@@ -65,7 +70,7 @@ Screen numbering (follows PRD §8): 01 onboarding-settings, 02 home-v2, 03 recom
 - Colors: emerald = positive/active, amber = 5% review and human-in-the-loop, crimson only for 10% freeze, breaches and losses.
 - Use tabular numbers. Use CSS logical properties (`inline-start`/`inline-end`), not left/right.
 - Every price, FX rate and recommendation shows an update timestamp.
-- Accessibility (Israeli Standard 5568 / WCAG 2.0 AA): every screen loads `code/shared/a11y.css` (with a static skip link) and `code/shared/accessibility.js` (skip link if missing, focus ring, ARIA fixes, accessibility menu, statement link). New screens must load it too, and icon-only buttons and form fields need a Hebrew `aria-label`. The statement is `code/screens/accessibility-statement.html`; its contact details are still placeholders.
+- Accessibility (Israeli Standard 5568 / WCAG 2.0 AA): every screen loads `frontend/public/shared/a11y.css` (with a static skip link) and `frontend/public/shared/accessibility.js` (skip link if missing, focus ring, ARIA fixes, accessibility menu, statement link). New screens must load it too, and icon-only buttons and form fields need a Hebrew `aria-label`. The statement is `frontend/public/screens/accessibility-statement.html`; its contact details are still placeholders.
 
 ## Known issues in current screens (to fix)
 - The navigation shell is inconsistent across screens. The sidebar should be: דף הבית, המלצות, ביצוע מדומה, החזקות, עוזר אישי, התראות והיסטוריה, דוחות, היכרות והגדרות.

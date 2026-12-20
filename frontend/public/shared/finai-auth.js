@@ -1,9 +1,9 @@
 /*
- * FinAI – הזדהות משתמשים מול Neon Auth (Better Auth מנוהל), בלי SDK ובלי שרת.
+ * FinAI – הזדהות משתמשים מול Neon Auth (Better Auth מנוהל), בלי SDK.
  *
  * - כניסה/הרשמה: POST {authUrl}/sign-in/email, /sign-up/email. השרת מחזיר עוגיית סשן
  *   HttpOnly (לא נגישה ל-JS) ואת פרטי המשתמש.
- * - JWT ל-Data API: GET {authUrl}/token עם העוגייה. נשמר ב-sessionStorage עד שפג תוקפו.
+ * - JWT ל-backend: GET {authUrl}/token עם העוגייה. נשמר ב-sessionStorage עד שפג תוקפו.
  * - הגנה על מסכים: כל מסך שטוען את הקובץ דורש משתמש מחובר, אלא אם יש בו
  *   <meta name="finai-auth" content="public">.
  * - סיסמאות לא נשמרות בשום מקום בצד הלקוח.
@@ -97,7 +97,7 @@
     return sessionCache;
   }
 
-  /** JWT של המשתמש המחובר (role: authenticated) ל-Data API, או null. */
+  /** JWT של המשתמש המחובר (role: authenticated) ל-backend, או null. */
   function getJwt() {
     try {
       var cached = sessionStorage.getItem(JWT_KEY);
@@ -187,6 +187,7 @@
     signOut: signOut,
     getSession: getSession,
     getJwt: getJwt,
+    clearTokens: clearTokens,
     safeNext: safeNext
   };
 
