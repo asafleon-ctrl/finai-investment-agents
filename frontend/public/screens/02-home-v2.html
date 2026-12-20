@@ -133,6 +133,18 @@
 <!-- Top App Navigation Bar (Shared Component Execution) -->
 <header class="w-full flex items-center justify-between px-margin py-space-sm border-b border-outline-variant rtl bg-surface-container dark:bg-surface-container sticky top-0 z-40">
 <div class="flex items-center gap-space-lg">
+<div class="flex items-center gap-1 shrink-0 text-on-surface-variant" data-header-icons>
+<a class="inline-flex p-1.5 rounded-lg hover:bg-surface-container-high relative transition-colors" href="07-notifications-history.html" title="התראות והיסטוריה" aria-label="התראות והיסטוריה">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="notifications">notifications</span>
+<span class="absolute top-1 right-1 h-2 w-2 rounded-full bg-tertiary"></span>
+</a>
+<a class="inline-flex p-1.5 rounded-lg hover:bg-surface-container-high transition-colors" href="01-onboarding-settings.html" title="ספי סיכון – היכרות והגדרות" aria-label="ספי סיכון – היכרות והגדרות">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="shield">shield</span>
+</a>
+<a class="inline-flex p-1.5 rounded-lg hover:bg-surface-container-high transition-colors" href="01-onboarding-settings.html" title="היכרות והגדרות" aria-label="היכרות והגדרות">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="tune">tune</span>
+</a>
+</div>
 <div class="flex items-center gap-space-sm">
 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-container-highest border border-outline-variant text-primary font-bold">
 <span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="token">token</span>
@@ -156,19 +168,6 @@
 </nav>
 <!-- Trailing Actions & Profiling -->
 <div class="flex items-center gap-space-md">
-<div class="flex items-center gap-space-xs text-on-surface-variant">
-<a class="inline-flex p-1.5 rounded-lg hover:bg-surface-container-high transition-colors" href="01-onboarding-settings.html" title="היכרות והגדרות" aria-label="היכרות והגדרות">
-<span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="tune">tune</span>
-</a>
-<a class="inline-flex p-1.5 rounded-lg hover:bg-surface-container-high transition-colors" href="01-onboarding-settings.html" title="ספי סיכון – היכרות והגדרות" aria-label="ספי סיכון – היכרות והגדרות">
-<span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="shield">shield</span>
-</a>
-<a class="inline-flex p-1.5 rounded-lg hover:bg-surface-container-high relative transition-colors" href="07-notifications-history.html" title="התראות והיסטוריה" aria-label="התראות והיסטוריה">
-<span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="notifications">notifications</span>
-<span class="absolute top-1 right-1 h-2 w-2 rounded-full bg-tertiary"></span>
-</a>
-</div>
-<div class="h-5 w-[1px] bg-outline-variant hidden sm:block"></div>
 <div class="flex items-center gap-space-sm">
 <button class="hidden sm:inline-flex items-center gap-1.5 px-space-md py-1.5 rounded-lg border border-outline-variant text-on-surface font-label-md text-label-md hover:bg-surface-container-high active:scale-[0.99] transition-all">
 <span aria-hidden="true" class="material-symbols-outlined text-[16px] text-tertiary" data-icon="pause_circle">pause_circle</span>
@@ -182,9 +181,9 @@
 </div>
 </header>
 <!-- Main Viewport Layout: Right Docked Sidebar + Scrollable Core Dashboard -->
-<div class="flex-1 flex overflow-hidden">
+<div class="flex-1 flex">
 <!-- Primary Main Dashboard Canvas (Offset by right dock) -->
-<main class="flex-1 overflow-y-auto px-margin py-space-lg space-y-space-lg bg-surface-container-lowest lg:ms-64" id="main-content" tabindex="-1">
+<main class="flex-1 overflow-y-auto px-margin py-space-lg space-y-space-lg bg-surface-container-lowest min-w-0" id="main-content" tabindex="-1">
 <!-- SECTION 1: Top KPI Row (3 Institutional Grade Cards) -->
 <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
 <!-- Total Portfolio Card -->
@@ -695,7 +694,7 @@
 </footer>
 </main>
 <!-- SideNavBar (Shared Component Execution, Right Docked RTL) -->
-<aside class="fixed right-0 top-0 h-full w-64 flex flex-col justify-between p-space-md bg-surface-dim dark:bg-surface-dim z-40 rtl border-l border-outline-variant dark:border-outline-variant hidden lg:flex">
+<aside class="order-first shrink-0 self-start sticky top-[57px] h-[calc(100vh-57px)] overflow-y-auto [scrollbar-width:thin] [scrollbar-color:#3c4a42_transparent] w-64 flex flex-col justify-between p-space-md bg-surface-dim dark:bg-surface-dim z-30 rtl border-l border-outline-variant dark:border-outline-variant">
 <!-- Top Brand Anchor in Sidebar -->
 <div>
 <div class="flex items-center gap-space-sm pb-space-md border-b border-outline-variant">

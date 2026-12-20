@@ -56,3 +56,16 @@ test('header icons open the matching screen and have a Hebrew name', async () =>
     }
   }
 });
+
+test('the sidebar and the header icons are on the right, at every window width', async () => {
+  for (const file of appScreens) {
+    const html = await read(file);
+    assert.match(html, /<html[^>]*dir="rtl"/, file);
+    const body = html.slice(html.indexOf('<body'));
+    // In RTL, the first item in the header row is the rightmost one.
+    assert.match(body, /<(?:header|nav|div)\b[^>]*justify-between[^>]*>(?:\s|<!--.*?-->)*<div class="flex items-center gap-[^"]*">\s*<div [^>]*data-header-icons/, `${file}: header icons are not first`);
+    const sidebar = [...body.matchAll(/<(?:aside|nav)\b[^>]*class="([^"]*\bw-64\b[^"]*)"/g)];
+    assert.equal(sidebar.length, 1, `${file}: sidebar`);
+    assert.doesNotMatch(sidebar[0][1], /(^|\s)hidden(\s|$)/, `${file}: sidebar is hidden on narrow windows`);
+  }
+});
