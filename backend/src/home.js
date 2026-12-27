@@ -76,7 +76,7 @@ export async function getHome(query, now = Date.now()) {
     query('portfolios', { select: 'initial_capital,experiment_start,experiment_end', limit: '1' }),
     query('diversification_policies', { select: 'status', order: 'proposed_at.desc', limit: '1' }),
     query('recommendations', {
-      select: 'id,scope,agent_d_decision,agent_b_fact,agent_b_interpretation,rationale,proposed_quantity,proposed_amount_ils,version,created_at,response_window_ends,user_status,stocks(ticker,name,exchange)',
+      select: 'id,scope,agent_d_decision,agent_b_fact,agent_b_interpretation,rationale,action,proposed_quantity,proposed_amount_ils,version,created_at,response_window_ends,user_status,stocks(ticker,name,exchange)',
       order: 'created_at.desc'
     }),
     query('executions', { select: 'recommendation_id' }),

@@ -285,7 +285,7 @@
       localStorage.setItem('finai.alerts.last', id);
     } catch (e) { return; }
     window.FinAIAlerts.notifyNewOpportunity({
-      id: id, version: r.version, symbol: r.stocks.ticker, name: r.stocks.name, exchange: r.stocks.exchange,
+      id: id, recommendationId: r.id, action: r.action, version: r.version, symbol: r.stocks.ticker, name: r.stocks.name, exchange: r.stocks.exchange,
       scope: r.scope, amount: r.proposed_amount_ils, createdAt: r.created_at
     });
   }

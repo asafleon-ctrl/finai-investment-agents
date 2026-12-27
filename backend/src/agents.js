@@ -67,7 +67,7 @@ function pageKey(value) {
     if (url.protocol !== 'https:' || url.username || url.password) return null;
     for (const key of [...url.searchParams.keys()]) if (/^utm_/.test(key)) url.searchParams.delete(key);
     url.searchParams.sort();
-    return url.hostname.replace(/^www\./, '') + url.pathname.replace(/\/$/, '') + url.search;
+    return url.host.replace(/^www\./, '') + url.pathname.replace(/\/$/, '') + url.search;
   } catch {
     return null;
   }

@@ -310,6 +310,23 @@
 
   /* ---------- the alert card ---------- */
   var SCOPE_LABEL = { short: 'טווח קצר', medium: 'טווח בינוני' };
+  var ACTION_LABEL = { buy: 'קנייה', reduce: 'הקטנה', sell: 'מכירה' };
+  var REASONS = { high_risk: 'סיכון גבוה', liquidity_need: 'צורך בנזילות', wrong_horizon: 'טווח לא מתאים', other: 'סיבה אחרת' };
+
+  /** שומר דחייה בשרת ומחזיר את הטקסט להצגה. "נדחתה" נאמר רק אחרי שהשרת אישר. */
+  function reject(alert, reason) {
+    if (!alert.recommendationId) return Promise.resolve('זו התראה להדגמה, ולכן הדחייה לא נשמרה. לא בוצעה עסקה.');
+    if (!window.FinAIData) return Promise.resolve('הדחייה לא נשמרה. אפשר לדחות במסך ההמלצות.');
+    return window.FinAIData.post('recommendations/answer', { id: alert.recommendationId, answer: 'נדחה', reason: REASONS[reason] || null, note: null }).then(function () {
+      logStatus(alert, 'rejected', { reason: reason });
+      bumpBell(-1);
+      return 'ההצעה נדחתה. לא בוצעה עסקה ולא שונו מגבלות או מדיניות.';
+    }, function (err) {
+      return err.code === 'window_closed' ? 'חלון התגובה הסתיים, ולכן הדחייה לא נשמרה.'
+        : err.code === 'already_decided' ? 'כבר נשמרה תשובה להמלצה הזו.'
+        : 'הדחייה לא נשמרה. אפשר לנסות שוב במסך ההמלצות.';
+    });
+  }
 
   function render(alert) {
     var box = ensureUI();
@@ -330,7 +347,7 @@
           '<button type="button" class="finai-icon-btn" data-act="close" aria-label="סגירת ההתראה" title="סגירה"><span class="finai-ms" aria-hidden="true">close</span></button>' +
         '</span>' +
       '</div>' +
-      '<div class="finai-body">סוכן ד׳ ממליץ לשקול קנייה של <strong>' + esc(alert.name) + ' (' + esc(alert.symbol) + ')</strong>' +
+      '<div class="finai-body">סוכן ד׳ ממליץ לשקול ' + (ACTION_LABEL[alert.action] || 'פעולה') + ' של <strong>' + esc(alert.name) + ' (' + esc(alert.symbol) + ')</strong>' +
         ' · ' + esc(alert.exchange) + '<br>סכום מוצע: <strong class="finai-num">' + money(alert.amount, alert.currency) + '</strong>' +
         ' · ' + esc(SCOPE_LABEL[alert.scope] || alert.scope) + '</div>' +
       '<div class="finai-meta">הופקה ב-<span class="finai-num">' + hhmm(created) + '</span> · ' +
@@ -383,11 +400,11 @@
       } else if (act === 'reject-confirm' || act === 'reject-skip') {
         var chosen = el.querySelector('.finai-reasons input:checked');
         var reason = act === 'reject-confirm' && chosen ? chosen.value : null;
-        // נרשם כ"נדחתה" בלבד: לא נפתחה לביצוע, לא בוצעה, ואין שינוי במגבלות
-        logStatus(alert, 'rejected', { reason: reason });
-        bumpBell(-1);
-        el.innerHTML = '<div class="finai-done" role="status">ההצעה נדחתה. לא בוצעה עסקה ולא שונו מגבלות או מדיניות.</div>';
-        setTimeout(dismiss, 2600);
+        el.innerHTML = '<div class="finai-done" role="status">שומר את הדחייה…</div>';
+        reject(alert, reason).then(function (text) {
+          el.querySelector('.finai-done').textContent = text;
+          setTimeout(dismiss, 6000);
+        });
       } else if (act === 'later' || act === 'close') {
         dismiss(); // נשאר לא נקרא בפעמון ובמרכז ההתראות
       } else if (act === 'mute') {
@@ -413,6 +430,8 @@
     a = a || {};
     return {
       id: a.id || 'REC-' + Date.now(),
+      recommendationId: a.recommendationId || null,
+      action: a.action || 'buy',
       version: a.version || 1,
       symbol: a.symbol || '',
       name: a.name || a.symbol || '',
@@ -463,6 +482,7 @@
 
   window.FinAIAlerts = {
     notifyNewOpportunity: notifyNewOpportunity,
+    reject: reject,
     setAvailability: setAvailability,
     setMuted: function (m) { write(MUTE_KEY, !!m); },
     playCashSound: playCashSound,

@@ -81,8 +81,9 @@ export function createApp({ authUrl, dataApiUrl, agents = { ask: null, market: n
       // The run is already paid for, so a passing database fault gets more tries. A repeat cannot save twice: the run must still be open.
       await save().catch(() => delay(1000).then(save)).catch(() => delay(3000).then(save));
     } catch (err) {
-      console.error(`agent run ${run} failed:`, err.message);
       const code = err.name === 'TimeoutError' ? 'timeout' : /^openai_\w+$/.test(err.message) ? err.message : 'internal';
+      // Node can quote the request's headers in an error, and they hold the key, so an unknown message is not logged.
+      console.error(`agent run ${run} failed:`, code, err.message.startsWith('Neon Data API') ? err.message : err.name);
       await rpc('fail_agent_run', { p_run: run, p_error: code, p_details: { usage } })
         .catch((e) => console.error(`agent run ${run} could not be closed:`, e.message));
     }
