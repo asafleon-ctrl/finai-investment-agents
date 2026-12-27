@@ -15,6 +15,8 @@
   var AVAIL_KEY = 'finai.availability';
   var FAST_KEY = 'finai.fastUntil';
   var ROUTINE_KEY = 'finai.routine';
+  var SIMPLE_NICE_KEY = 'finai.simpleNice';
+  var SIMPLE_NVMI_KEY = 'finai.simpleNvmi';
   var LOCAL_NOTE = 'נשמר בדפדפן הזה בלבד.';
 
   /* ---------- עזרים ---------- */
@@ -280,8 +282,35 @@
     $('#report-no-data').classList.toggle('hidden', hasData);
   }
 
+  /* ---------- 03: מה עוד מחכה לתשובה ---------- */
+  function showSimple() {
+    var badge = $('.fs-badge');
+    if (!badge) return;
+    var answer = read(SIMPLE_NICE_KEY, null);
+    var waiting = (answer ? 0 : 1) + (read(SIMPLE_NVMI_KEY, false) ? 0 : 1);
+    badge.textContent = waiting || '';
+    badge.setAttribute('aria-label', waiting + ' הצעות ממתינות');
+    setText('.fs h1', waiting === 0 ? 'אין הצעות שמחכות לך' : waiting === 1 ? 'יש הצעה אחת שמחכה לך' : 'יש 2 דברים שמחכים להחלטה שלך');
+    $$('[data-action="simple-answer"]').forEach(function (b) { b.hidden = (b.id === 'simple-undo') !== Boolean(answer); });
+    $('#simple-accepted').hidden = answer !== 'accept';
+    $('#simple-rejected').hidden = answer !== 'reject';
+  }
+
   /* ---------- הפעולות ---------- */
   var ACTIONS = {
+    // 03 – התצוגה הפשוטה
+    'simple-forecast': function (b) {
+      var panel = document.getElementById('simple-forecast');
+      panel.hidden = !panel.hidden;
+      b.setAttribute('aria-expanded', String(!panel.hidden));
+      setText('#simple-forecast-label', panel.hidden ? 'הצגת תחזית' : 'הסתרת התחזית');
+    },
+    'simple-answer': function (b) {
+      write(SIMPLE_NICE_KEY, b.getAttribute('data-value') || null);
+      showSimple();
+    },
+    'simple-seen': function () { write(SIMPLE_NVMI_KEY, true); showSimple(); },
+
     'freeze': function () {
       var paused = !read(AVAIL_KEY, true);
       dialog('הקפאת מערכת', [
@@ -521,6 +550,7 @@
       input.value = '';
       chat(text);
     });
+    showSimple();
     showFast();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
