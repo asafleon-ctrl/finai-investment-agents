@@ -13,6 +13,7 @@ Academic project: a Hebrew RTL UI for a multi-agent investment-recommendation **
 - `frontend/public/shared/` – scripts and CSS shared by the screens.
 - `frontend/public/code.html` – original dashboard (Tailwind CDN, standalone).
 - `backend/src/` – API. Verifies the Neon Auth token, then reads the Neon Data API with that same user token, so RLS applies and no connection string is needed.
+- `database/` – numbered SQL migrations, their tests (run on an in-process PostgreSQL) and `README.md`. Never edit a migration that already ran; add a new one.
 - `e2e/` – tests that run both servers against a fake Neon (`backend/test/fake-neon.js`).
 
 Screen numbering (follows PRD §8): 01 onboarding-settings, 02 home-v2, 03 recommendation, 04 simulated-execution, 05 holdings, 06 personal-assistant, 07 notifications-history, 08 reports.
@@ -23,6 +24,8 @@ Screen numbering (follows PRD §8): 01 onboarding-settings, 02 home-v2, 03 recom
 - Run locally: `npm run backend` (port 3001, needs `backend/.env`) and `npm run frontend` (port 8765). Run all tests with `npm test`.
 - Screens get data only through `FinAIData.get(...)` → `/api/...`; never call the Neon Data API from the browser.
 - Screens wired to live data: 02 home (`/api/home`, calculated in `backend/src/home.js`) and 05 holdings. The others still show static sample data. When wiring a screen, remove its sample numbers, and show no numbers if loading fails.
+- Neon has two branches: `production` for the production site, and `dev` for the dev site and local runs. Each has its own data, users and addresses. Run a migration on `dev` first; on `production` only at release and only after the user approves it.
+- The database blocks invalid simulated trades (trigger `check_execution`). The backend must still check first and explain the reason to the user.
 - Target Railway setup: one project with two environments, each with a `frontend` and a `backend` service. `production` deploys from `main`, `dev` deploys from `dev`.
 - The GitHub repo is public. Never commit secrets, connection strings or tokens; keep them in Railway environment variables, and never expose them to the frontend.
 
