@@ -145,6 +145,7 @@
     }
   </style>
 <link href="../shared/a11y.css" rel="stylesheet"/>
+<link href="../shared/screen-actions.css" rel="stylesheet"/>
 <script src="../shared/config.js"></script>
 <script src="../shared/finai-auth.js"></script>
 </head>
@@ -323,10 +324,10 @@
 </div>
 <!-- Lower Dock Section / CTA / Regulatory Footers -->
 <div class="p-3 border-t border-outline-variant/60 flex flex-col gap-2">
-<button class="w-full bg-surface-container-high hover:bg-surface-variant text-on-surface py-2 px-3 rounded text-label-md font-label-md font-semibold border border-outline-variant flex items-center justify-center gap-2 transition-colors">
+<a href="08-reports.html#detailed" class="w-full bg-surface-container-high hover:bg-surface-variant text-on-surface py-2 px-3 rounded text-label-md font-label-md font-semibold border border-outline-variant flex items-center justify-center gap-2 transition-colors">
 <span aria-hidden="true" class="material-symbols-outlined text-sm">verified_user</span>
 <span>בדיקת תקינות מודלים</span>
-</button>
+</a>
 <div class="flex flex-col text-label-sm font-label-sm">
 <a class="px-2 py-1.5 text-on-surface-variant hover:text-on-surface flex items-center gap-2 rounded" href="01-onboarding-settings.html">
 <span aria-hidden="true" class="material-symbols-outlined text-sm">settings</span>
@@ -474,7 +475,7 @@
                 </p>
 </div>
 <!-- 2. למה זה מתאים לך -->
-<div class="space-y-2">
+<div id="deep-profile" class="space-y-2">
 <div class="flex items-center justify-between text-label-md font-label-md font-bold text-secondary">
 <div class="flex items-center gap-1.5">
 <span aria-hidden="true" class="material-symbols-outlined text-sm">person_check</span>
@@ -564,17 +565,17 @@
 <div class="p-5 border-t border-outline-variant bg-surface-container-low space-y-3">
 <div class="flex flex-col gap-2">
 <!-- Primary Action -->
-<button class="w-full py-3 px-4 rounded-lg bg-primary-container hover:bg-primary text-on-primary-container font-headline-md font-bold flex items-center justify-center gap-2 shadow-lg transition-all duration-150 active:scale-[0.99]">
+<a href="04-simulated-execution.html" class="w-full py-3 px-4 rounded-lg bg-primary-container hover:bg-primary text-on-primary-container font-headline-md font-bold flex items-center justify-center gap-2 shadow-lg transition-all duration-150 active:scale-[0.99]">
 <span aria-hidden="true" class="material-symbols-outlined">play_circle</span>
 <span>התקדם לביצוע מדומה (בדיקת תוקף מחודשת)</span>
-</button>
+</a>
 <!-- Secondary Actions -->
 <div class="grid grid-cols-2 gap-2">
-<button class="py-2.5 px-3 rounded bg-surface-container hover:bg-surface-container-high border border-outline-variant text-on-surface text-label-md font-label-md font-semibold flex items-center justify-center gap-1.5 transition-colors">
+<a href="06-personal-assistant.html" class="py-2.5 px-3 rounded bg-surface-container hover:bg-surface-container-high border border-outline-variant text-on-surface text-label-md font-label-md font-semibold flex items-center justify-center gap-1.5 transition-colors">
 <span aria-hidden="true" class="material-symbols-outlined text-sm">chat_paste_go</span>
 <span>שאל את סוכן ד׳ להסבר</span>
-</button>
-<button class="py-2.5 px-3 rounded bg-surface-container hover:bg-error/20 border border-error/40 text-error text-label-md font-label-md font-semibold flex items-center justify-center gap-1.5 transition-colors">
+</a>
+<button data-action="scroll" data-value="reject-form" type="button" class="py-2.5 px-3 rounded bg-surface-container hover:bg-error/20 border border-error/40 text-error text-label-md font-label-md font-semibold flex items-center justify-center gap-1.5 transition-colors">
 <span aria-hidden="true" class="material-symbols-outlined text-sm">block</span>
 <span>דחה הצעה</span>
 </button>
@@ -594,31 +595,31 @@
 <div class="bg-surface-container-low border border-outline-variant rounded-xl overflow-hidden shadow-lg">
 <!-- Tabs Navigation Bar -->
 <div class="border-b border-outline-variant bg-surface-container-lowest flex items-center overflow-x-auto">
-<button class="px-4 py-3.5 text-label-md font-label-md font-bold text-primary border-b-2 border-primary bg-surface-container flex items-center gap-2 shrink-0">
+<button data-action="section-tab" data-value="deep-questions" aria-pressed="true" type="button" class="px-4 py-3.5 text-label-md font-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors flex items-center gap-2 shrink-0">
 <span aria-hidden="true" class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">quiz</span>
 <span>ניתוח מעמיק (4 השאלות)</span>
 </button>
-<button class="px-4 py-3.5 text-label-md font-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors flex items-center gap-2 shrink-0">
+<button data-action="section-tab" data-value="deep-sources" aria-pressed="false" type="button" class="px-4 py-3.5 text-label-md font-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors flex items-center gap-2 shrink-0">
 <span aria-hidden="true" class="material-symbols-outlined text-sm">fact_check</span>
 <span>מקורות ואמינות (3)</span>
 </button>
-<button class="px-4 py-3.5 text-label-md font-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors flex items-center gap-2 shrink-0">
+<button data-action="section-tab" data-value="deep-debate" aria-pressed="false" type="button" class="px-4 py-3.5 text-label-md font-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors flex items-center gap-2 shrink-0">
 <span aria-hidden="true" class="material-symbols-outlined text-sm">balance</span>
 <span>מחלוקות סוכנים והכרעה</span>
 </button>
-<button class="px-4 py-3.5 text-label-md font-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors flex items-center gap-2 shrink-0">
+<button data-action="section-tab" data-value="deep-profile" aria-pressed="false" type="button" class="px-4 py-3.5 text-label-md font-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors flex items-center gap-2 shrink-0">
 <span aria-hidden="true" class="material-symbols-outlined text-sm">rule</span>
 <span>התאמת פרופיל (סוכני ג׳)</span>
 </button>
-<button class="px-4 py-3.5 text-label-md font-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors flex items-center gap-2 shrink-0">
+<button data-action="section-tab" data-value="deep-costs" aria-pressed="false" type="button" class="px-4 py-3.5 text-label-md font-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors flex items-center gap-2 shrink-0">
 <span aria-hidden="true" class="material-symbols-outlined text-sm">calculate</span>
 <span>עלויות וסימולציה</span>
 </button>
 </div>
 <!-- Tab Content Panel -->
 <div class="p-6 space-y-5">
-<!-- Tab 1 Active: The 4 Core Institutional Questions -->
-<div class="space-y-4">
+<!-- The 4 Core Institutional Questions -->
+<div id="deep-questions" class="space-y-4">
 <div class="flex items-center justify-between pb-3 border-b border-outline-variant/60">
 <div class="flex items-center gap-2">
 <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
@@ -674,7 +675,7 @@
 </div>
 </div>
 <!-- Multi-Agent Debate Snapshot Box -->
-<div class="mt-4 p-4 rounded-xl bg-surface-container-lowest border border-outline-variant space-y-3">
+<div id="deep-debate" class="mt-4 p-4 rounded-xl bg-surface-container-lowest border border-outline-variant space-y-3">
 <div class="flex items-center justify-between">
 <div class="flex items-center gap-2">
 <span aria-hidden="true" class="material-symbols-outlined text-primary text-base">forum</span>
@@ -701,7 +702,7 @@
 </div>
 </div>
 <!-- Verified Data Sources & Trust Ledger Preview -->
-<div class="space-y-2 pt-2">
+<div id="deep-sources" class="space-y-2 pt-2">
 <div class="flex items-center justify-between text-label-sm font-label-sm text-on-surface-variant">
 <span class="font-bold text-on-surface flex items-center gap-1.5">
 <span aria-hidden="true" class="material-symbols-outlined text-sm text-primary">verified</span>
@@ -746,7 +747,7 @@
 </div>
 </div>
 <!-- Simulation Costs Breakdown Table -->
-<div class="p-3 bg-surface-container rounded-lg border border-outline-variant text-label-sm font-label-sm">
+<div id="deep-costs" class="p-3 bg-surface-container rounded-lg border border-outline-variant text-label-sm font-label-sm">
 <div class="flex items-center justify-between mb-1.5">
 <span class="font-bold text-on-surface">פירוט עלויות עסקה מדומות (תנאי בורסת ת״א):</span>
 <span class="text-primary font-bold">סך עלות: ₪2.56</span>
@@ -806,7 +807,7 @@
 </div>
 </div>
 <!-- Interactive Reject Reason Modal / Feedback Drawer Simulation (Embedded) -->
-<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-4 shadow-md relative overflow-hidden">
+<div id="reject-form" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 space-y-4 shadow-md relative overflow-hidden">
 <div class="flex items-center justify-between border-b border-outline-variant pb-3">
 <div class="flex items-center gap-2">
 <span aria-hidden="true" class="material-symbols-outlined text-tertiary">rate_review</span>
@@ -814,25 +815,27 @@
 </div>
 <span class="text-label-sm font-label-sm text-outline">פעולה לא מחייבת</span>
 </div>
-<div class="space-y-3">
+<div class="hidden space-y-3" id="reject-done">
+<p class="text-body-md font-body-md text-on-surface" id="reject-result" role="status" tabindex="-1"></p>
+<button class="py-2 px-4 rounded border border-outline-variant text-on-surface text-label-md font-label-md hover:bg-surface-container-high" data-action="reject-undo" type="button">ביטול הדחייה</button>
+</div>
+<div class="space-y-3" id="reject-fields">
 <div class="text-body-sm font-body-sm text-on-surface-variant">
                 אם ברצונך לדחות את הצעת <strong class="text-on-surface">נייס</strong>, בחר סיבה לסיוע בדיוק ההמלצות הבאות:
               </div>
 <!-- Selectable Chips -->
 <div class="flex flex-wrap gap-2">
-<button class="px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant hover:border-primary text-on-surface text-label-sm font-label-sm transition-colors">
+<button data-action="reason" data-value="high_risk" aria-pressed="false" type="button" class="px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant hover:border-primary text-on-surface text-label-sm font-label-sm transition-colors">
                   סיכון גבוה מדי
                 </button>
-<button class="px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant hover:border-primary text-on-surface text-label-sm font-label-sm transition-colors">
+<button data-action="reason" data-value="liquidity_need" aria-pressed="false" type="button" class="px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant hover:border-primary text-on-surface text-label-sm font-label-sm transition-colors">
                   צורך בנזילות קרובה
                 </button>
-<button class="px-3 py-1.5 rounded-lg bg-surface-container border border-primary text-primary font-bold text-label-sm font-label-sm transition-colors">
-                  טווח לא מתאים ✓
-                </button>
-<button class="px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant hover:border-primary text-on-surface text-label-sm font-label-sm transition-colors">
+<button data-action="reason" data-value="wrong_horizon" aria-pressed="false" type="button" class="px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant hover:border-primary text-on-surface text-label-sm font-label-sm transition-colors">טווח לא מתאים</button>
+<button data-action="reason" data-value="bad_experience" aria-pressed="false" type="button" class="px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant hover:border-primary text-on-surface text-label-sm font-label-sm transition-colors">
                   היכרות שלילית עם החברה
                 </button>
-<button class="px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant hover:border-primary text-on-surface text-label-sm font-label-sm transition-colors">
+<button data-action="reason" data-value="other" aria-pressed="false" type="button" class="px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant hover:border-primary text-on-surface text-label-sm font-label-sm transition-colors">
                   אחר
                 </button>
 </div>
@@ -843,10 +846,10 @@
 <!-- Action buttons for rejection modal -->
 <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
 <div class="flex items-center gap-2">
-<button class="py-2 px-4 rounded bg-error/20 hover:bg-error/30 text-error font-semibold text-label-md font-label-md border border-error/40 transition-colors">
-                    אישור דחייה ושליחת משוב
+<button data-action="reject" type="button" class="py-2 px-4 rounded bg-error/20 hover:bg-error/30 text-error font-semibold text-label-md font-label-md border border-error/40 transition-colors">
+                    דחיית ההצעה
                   </button>
-<button class="py-2 px-3 text-on-surface-variant hover:text-on-surface text-label-sm font-label-sm transition-colors">
+<button data-action="reject" data-value="skip" type="button" class="py-2 px-3 text-on-surface-variant hover:text-on-surface text-label-sm font-label-sm transition-colors">
                     דלג על משוב ודחה ישירות
                   </button>
 </div>
@@ -862,5 +865,6 @@
 </main>
 </div>
 <script src="../shared/opportunity-alert.js" defer></script>
+<script src="../shared/screen-actions.js" defer></script>
 <script src="../shared/accessibility.js" defer></script>
 </body></html>
