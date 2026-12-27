@@ -47,6 +47,57 @@
 .fs .row{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:64px;padding:12px 16px}
 .fs .row strong{display:block;color:var(--text)}
 
+/* דף הבית */
+.fs .hidden{display:none}
+.fs .units{display:grid;gap:14px;margin-top:14px}
+.fs .units h3,.fs .agent h3{display:flex;align-items:center;gap:8px}
+.fs .head{color:var(--green)}
+.fs .pill{border:1px solid var(--line);background:var(--panel-2);border-radius:4px;padding:2px 10px;font-size:14px}
+.fs .down,.fs .pill.down,.fs .chip.down{color:var(--red);font-weight:600}
+.fs .pill.up,.fs .chip.up{color:var(--green);font-weight:600}
+.fs .kv{display:flex;justify-content:space-between;gap:8px;padding-top:6px}
+.fs .kv b{color:var(--text)}
+.fs .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;border-top:1px solid var(--line);margin-top:10px;padding-top:8px;font-size:13px;color:var(--muted)}
+.fs .alert{display:flex;gap:12px;margin-top:12px;border-color:var(--amber)}
+.fs .alert .head{color:var(--amber)}
+.fs .alert.stop{border-color:var(--red)}
+.fs .alert.stop .head{color:var(--red)}
+.fs .quiet{opacity:.75}
+.fs .term{display:inline-block;font-size:13px;font-weight:400;border:1px solid var(--line);border-radius:4px;padding:0 8px}
+.fs .go{display:inline-flex;align-items:center;min-height:40px;color:var(--green);font-weight:600}
+.fs #home-lines{min-height:120px}
+.fs #home-lines svg{display:block}
+.fs .grid{stroke:var(--line)}
+.fs .zero{stroke:#cbd5e1;stroke-dasharray:6 5}
+.fs .axis{fill:var(--muted);font-size:12px}
+.fs .series{cursor:pointer;stroke:var(--green);fill:var(--green)}
+.fs .series.down{stroke:var(--red);fill:var(--red)}
+.fs .series .ln{fill:none;stroke-width:2.5;stroke-linejoin:round;pointer-events:none}
+.fs .series .hit{fill:none;stroke:transparent;stroke-width:14}
+.fs .series text{stroke:none;font-size:13px;font-weight:600}
+.fs .series:hover .ln,.fs .picked .series.on .ln{stroke-width:5}
+.fs .picked .series:not(.on){opacity:.2}
+.fs .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fs .chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel-2)}
+.fs .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;margin-top:8px}
+.fs .agent-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fs .agent dl{margin-top:8px;font-size:15px}
+.fs .agent dt{display:inline;color:var(--muted)}
+.fs .agent dd{display:inline}
+.fs .more-numbers{margin-top:24px}
+.fs .more-numbers summary{min-height:48px;display:flex;align-items:center;color:var(--green);font-weight:600}
+.fs .table-wrap{overflow-x:auto}
+.fs table{width:100%;text-align:start;font-size:14px}
+.fs th{text-align:start;font-weight:600;padding:6px 8px}
+.fs .decisions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+dialog.fs{margin:auto;width:min(440px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+dialog.fs::backdrop{background:rgba(0,0,0,.65)}
+@media (max-width:860px){
+  .fs .agent-grid{grid-template-columns:1fr}
+  .fs .decisions{grid-template-columns:1fr 1fr}
+  aside[aria-label="תפריט ניווט ראשי"] nav a>span:not(.material-symbols-outlined):not(.fs-badge){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+
 .fs-full{border-top:1px solid #3c4a42;padding-top:8px}
 .fs-full>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:600;color:#4edea3}
 .fs-full[open]>summary{margin-bottom:16px}

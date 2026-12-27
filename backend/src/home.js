@@ -32,6 +32,26 @@ function summarizeUnit(unit, holdings, prices, fx, now) {
   return { scope: unit.scope, capital, cash, positions, value, drawdown, reviewThreshold, pauseThreshold, status };
 }
 
+/** Each held stock with its value in ILS and its change from what was paid, at every price since the purchase. */
+function stockSeries(holdings, prices, fx, now) {
+  return holdings.filter((h) => h.quantity > 0).map((h) => {
+    const cost = Number(h.cost_ils);
+    const opened = Date.parse(h.opened_at);
+    const points = [{ at: h.opened_at, pct: 0 }];
+    for (const row of [...(prices.get(h.stock_id) ?? [])].reverse()) {
+      const time = Date.parse(row.as_of);
+      if (time <= opened || time > now) continue;
+      const value = marketValue([h], prices, fx, time);
+      if (value !== null) points.push({ at: row.as_of, pct: value / cost - 1 });
+    }
+    return {
+      ticker: h.stocks.ticker, name: h.stocks.name, exchange: h.stocks.exchange, scope: h.scope,
+      quantity: h.quantity, cost, value: marketValue([h], prices, fx, now),
+      priceAsOf: at(prices.get(h.stock_id) ?? [], now)?.as_of ?? null, series: points
+    };
+  });
+}
+
 /** Portfolio value over time. Holdings are only ever bought here, so cash is the capital minus what was bought by then. */
 function valueHistory(portfolio, holdings, prices, fx) {
   if (!portfolio) return [];
@@ -50,7 +70,7 @@ function valueHistory(portfolio, holdings, prices, fx) {
 /** Everything the home screen shows, calculated from the user's own view of the database. */
 export async function getHome(query, now = Date.now()) {
   const [holdings, fx, scopes, portfolios, policies, recommendations, executions, riskEvents, users, stocks] = await Promise.all([
-    query('holdings', { select: 'scope,quantity,cost_ils,opened_at,stock_id,stocks(currency)' }),
+    query('holdings', { select: 'scope,quantity,cost_ils,opened_at,stock_id,stocks(ticker,name,exchange,currency)' }),
     query('fx_rates', { select: 'rate,as_of', pair: 'eq.USD/ILS', order: 'as_of.desc', limit: '400' }),
     query('scopes', { select: 'id,scope,initial_capital,review_threshold,pause_threshold,status' }),
     query('portfolios', { select: 'initial_capital,experiment_start,experiment_end', limit: '1' }),
@@ -90,6 +110,7 @@ export async function getHome(query, now = Date.now()) {
     units,
     pricesAsOf: latest[0] ?? null,
     fx: at(fx, now) ?? null,
+    holdings: stockSeries(holdings, prices, fx, now),
     history: valueHistory(portfolios[0], holdings, prices, fx),
     experimentEnd: portfolios[0]?.experiment_end ?? null,
     riskReviews: riskEvents.map(({ scope_id, ...event }) => ({ ...event, scope: scopes.find((s) => s.id === scope_id)?.scope ?? null })),

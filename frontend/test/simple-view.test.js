@@ -71,6 +71,17 @@ test('opening the second suggestion clears it, and with nothing left the badge i
   assert.equal(page.els.title.textContent, 'אין הצעות שמחכות לך');
 });
 
+test('a screen with only the badge, like the home screen, is left alone', () => {
+  const badge = { textContent: 'x' };
+  vm.runInNewContext(script, {
+    window: {},
+    document: { readyState: 'complete', querySelector: (s) => (s === '.fs-badge' ? badge : null), querySelectorAll: () => [], addEventListener() {} },
+    localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    location: { hash: '' }, Intl, Date, setTimeout, clearTimeout
+  });
+  assert.equal(badge.textContent, 'x');
+});
+
 test('accepting says nothing was bought, and execution stays a separate link', () => {
   const view = screen.slice(screen.indexOf('<div class="fs">'), screen.indexOf('<details class="fs-full">'));
   assert.match(view, /id="simple-accepted" hidden>[^<]*עדיין לא נקנה כלום[^<]*בדפדפן הזה בלבד/);

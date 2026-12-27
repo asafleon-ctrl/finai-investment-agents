@@ -45,7 +45,10 @@ test('a signed-in user sees the portfolio from the database', async () => {
   const { elements: el } = await openHome();
   assert.match(el['home-status'].textContent, /נתונים חיים/);
   assert.ok(!el['home-content'].classList.contains('hidden'));
-  assert.match(el['home-units'].innerHTML, /30,360/);
+  assert.match(el['home-headline'].textContent, /30,360/);
+  assert.match(el['home-units'].innerHTML, /20,370/);
+  assert.equal(el['home-lines'].innerHTML.match(/class="series /g).length, 2);
+  assert.match(el['home-chips'].innerHTML, /Alpha ▲/);
   assert.match(el['home-chart'].innerHTML, /<path d="M0\.00 /);
   assert.equal(el['home-risk'].innerHTML.match(/<tr>/g).length, 3);
   assert.equal(el['home-risk-summary'].textContent, 'כל התיקים במצב תקין');
@@ -65,6 +68,7 @@ test('an open risk review and an unexecuted approval ask for attention', async (
 test('text from the database is never treated as HTML', async () => {
   const bad = '<img src=x onerror=alert(1)>';
   Object.assign(neon.state.tables.recommendations[0], { agent_d_decision: 'להמליץ', user_status: 'אושר', rationale: bad, agent_b_fact: bad, agent_b_interpretation: bad, stocks: { ticker: bad, name: bad } });
+  Object.assign(neon.state.tables.holdings[0].stocks, { ticker: bad, name: bad });
   neon.state.tables.risk_events = [{ scope_id: 2, level: bad, drawdown_ils: bad, triggered_at: '2026-11-27T17:00:00Z', action: bad }];
   neon.state.tables.app_users[0].availability = bad;
   neon.state.tables.diversification_policies[0].status = bad;
@@ -82,6 +86,18 @@ test('a failed load shows no numbers, and retry recovers', async () => {
   neon.state.failTable = null;
   el['home-retry'].click();
   await settled();
-  assert.match(el['home-units'].innerHTML, /30,360/);
+  assert.match(el['home-headline'].textContent, /30,360/);
   assert.ok(!el['home-content'].classList.contains('hidden'));
+});
+
+test('pressing a line or a name opens the details of that stock', async () => {
+  const { elements: el } = await openHome();
+  let shown = false;
+  el['home-stock'].showModal = () => { shown = true; };
+  el['home-lines'].querySelectorAll = () => [];
+  el['home-stocks'].click({ target: { closest: () => ({ getAttribute: () => '0' }) } });
+  assert.ok(shown);
+  assert.equal(el['home-stock-name'].textContent, 'Alpha (AAA)');
+  assert.match(el['home-stock-value'].textContent, /4,070/);
+  assert.match(el['home-stock-diff'].textContent, /רווח/);
 });
