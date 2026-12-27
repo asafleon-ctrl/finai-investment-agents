@@ -11,7 +11,8 @@
 (function () {
   'use strict';
 
-  var AUTH_URL = 'https://ep-little-field-bhju77hw.neonauth.c-10.eu-central-1.aws.neon.tech/neondb/auth';
+  // config.js מגיע מהשרת ומגדיר את ענף Neon של הסביבה. ברירת המחדל היא production.
+  var AUTH_URL = (window.FINAI_CONFIG && window.FINAI_CONFIG.authUrl) || 'https://ep-little-field-bhju77hw.neonauth.c-10.eu-central-1.aws.neon.tech/neondb/auth';
   var LOGIN_PAGE = '00-auth.html';
   var JWT_KEY = 'finai.userJwt';
   var MARGIN_SEC = 60;
