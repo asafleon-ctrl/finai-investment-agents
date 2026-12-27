@@ -36,10 +36,23 @@ async function proxy(req, res, url, backendUrl) {
   const headers = { accept: 'application/json' };
   // Only the bearer token is forwarded; cookies stay out of the backend.
   if (req.headers.authorization) headers.authorization = req.headers.authorization;
+  const isPost = req.method === 'POST';
+  let body;
+  if (isPost) {
+    const chunks = [];
+    let size = 0;
+    for await (const chunk of req) {
+      size += chunk.length;
+      if (size > 10_000) return sendJson(res, 413, { error: 'too_large' });
+      chunks.push(chunk);
+    }
+    body = Buffer.concat(chunks);
+    headers['content-type'] = 'application/json';
+  }
   try {
-    const upstream = await fetch(target, { headers, redirect: 'manual', signal: AbortSignal.timeout(20_000) });
-    const body = Buffer.from(await upstream.arrayBuffer());
-    send(res, upstream.status, body, {
+    const upstream = await fetch(target, { method: isPost ? 'POST' : 'GET', headers, body, redirect: 'manual', signal: AbortSignal.timeout(20_000) });
+    const answer = Buffer.from(await upstream.arrayBuffer());
+    send(res, upstream.status, answer, {
       'Content-Type': upstream.headers.get('content-type') ?? TYPES['.json'],
       'Cache-Control': 'no-store'
     });
@@ -67,7 +80,8 @@ export function createApp({ backendUrl, authUrl }) {
   // Each environment signs users in against its own Neon branch. Unset means the default in finai-auth.js.
   const config = `window.FINAI_CONFIG = ${JSON.stringify({ authUrl: authUrl ? new URL(authUrl).href : undefined })};\n`;
   return createServer(async (req, res) => {
-    if (req.method !== 'GET' && req.method !== 'HEAD') {
+    const isApiPost = req.method === 'POST' && req.url.startsWith('/api/');
+    if (req.method !== 'GET' && req.method !== 'HEAD' && !isApiPost) {
       return send(res, 405, 'Method not allowed', { 'Content-Type': 'text/plain', Allow: 'GET, HEAD' });
     }
     let url, pathname;
