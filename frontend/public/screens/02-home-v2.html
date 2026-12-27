@@ -11,6 +11,7 @@
 <!-- Material Symbols Outlined -->
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="../shared/simple-view.css" rel="stylesheet"/>
 <!-- Tailwind CSS with Forms and Container Queries -->
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <!-- Verbatim Tailwind Config -->
@@ -186,91 +187,50 @@
 <!-- Primary Main Dashboard Canvas (Offset by right dock) -->
 <main class="flex-1 overflow-y-auto px-margin py-space-lg space-y-space-lg bg-surface-container-lowest min-w-0" id="main-content" tabindex="-1">
 <!-- Filled by shared/home-live.js from /api/home. No sample numbers here, so a failed load never shows wrong data. -->
-<h1 class="sr-only">דף הבית</h1>
-<div class="flex flex-wrap items-center gap-space-sm">
-<p class="font-body-sm text-body-sm text-on-surface-variant" id="home-status" role="status">טוען נתונים…</p>
-<button class="hidden px-space-md py-1.5 rounded-lg border border-outline-variant text-on-surface font-label-md text-label-md hover:bg-surface-container-high" id="home-retry" type="button">נסה שוב</button>
+<div class="fs">
+<h1 id="home-headline">דף הבית</h1>
+<p id="home-change"></p>
+<p id="home-status" class="stamp" role="status">טוען נתונים…</p>
+<button id="home-retry" type="button" class="btn hidden">נסה שוב</button>
+<div id="home-content" class="hidden">
+<p id="home-stamp" class="stamp"></p>
+<section id="home-units" class="units" aria-label="לפי טווח"></section>
+<div id="home-risk-alert"></div>
+<h2 id="home-actions-title"></h2>
+<div id="home-actions" class="list"></div>
+<h2>המניות שלך: מה עולה ומה יורד</h2>
+<p class="stamp">כל קו הוא מניה. מעל הקו המקווקו: ברווח (ירוק). מתחתיו: בהפסד (אדום). החישוב בשקלים, כולל שינוי בשער הדולר. לחיצה על קו או על שם פותחת פירוט.</p>
+<div id="home-stocks" class="card"><div id="home-lines" dir="ltr"></div><div id="home-chips" class="chips"></div></div>
+<h2>איך השתנה שווי התיק</h2>
+<div class="card"><div id="home-chart"></div><div id="home-chart-legend" class="legend"></div></div>
+<h2>מה עשו הסוכנים</h2>
+<div id="home-agents" class="agent-grid"></div>
+<details class="more-numbers">
+<summary>כל המספרים: ספי סיכון והחלטות סוכן ד׳</summary>
+<p id="home-risk-summary"></p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">תיק</th><th scope="col">הון התחלתי</th><th scope="col">ירידה מההון</th><th scope="col">בדיקה (5%)</th><th scope="col">עצירת קניות (10%)</th><th scope="col">מצב</th></tr></thead>
+<tbody id="home-risk"></tbody>
+</table></div>
+<h3>החלטות סוכן ד׳ מתחילת הניסוי</h3>
+<div id="home-decisions" class="decisions"></div>
+</details>
+<p class="stamp">הספים אינם תקרת הפסד מובטחת. התאוששות במחיר אינה מבטלת השהיה בלי החלטה מפורשת. אישור המלצה אינו מבצע עסקה.</p>
 </div>
-<div class="hidden space-y-space-lg" id="home-content">
-<!-- Portfolio value: total and per scope -->
-<section aria-label="שווי התיק" class="grid grid-cols-1 xl:grid-cols-3 gap-gutter" id="home-units"></section>
-<!-- What needs the user, Agent D's decisions and the value chart -->
-<section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
-<div class="lg:col-span-7 space-y-space-md">
-<h3 class="font-title text-title text-on-surface font-bold border-b border-outline-variant pb-space-xs" id="home-actions-title"></h3>
-<div class="space-y-space-md" id="home-actions"></div>
-<div class="bg-surface-container border border-outline-variant rounded-lg p-space-md space-y-space-md">
-<h4 class="font-title text-title text-on-surface flex items-center gap-1.5"><span aria-hidden="true" class="material-symbols-outlined text-primary text-[18px]">filter_alt</span>הכרעות סוכן ד׳ מתחילת הניסוי</h4>
-<div class="grid grid-cols-2 sm:grid-cols-4 gap-space-sm" id="home-decisions"></div>
-<!-- Institutional Principle Callout Note -->
-<div class="p-space-sm rounded bg-surface-container-lowest border-r-2 border-primary border border-outline-variant/60 flex items-center gap-space-sm text-on-surface-variant">
-<span aria-hidden="true" class="material-symbols-outlined text-primary text-[20px]" data-icon="verified">verified</span>
-<p class="font-body-sm text-body-sm">
-<strong class="text-on-surface font-semibold">עיקרון ליבה:</strong>
-                המערכת אינה חייבת להציע עסקה רק כי יש כסף פנוי. שרידות ההון קודמת לתשואה.
-              </p>
+<dialog id="home-stock" class="fs" aria-labelledby="home-stock-name">
+<h3 id="home-stock-name"></h3>
+<p id="home-stock-term" class="stamp"></p>
+<p id="home-stock-about"></p>
+<div class="kv"><span>שווה עכשיו</span><b id="home-stock-value"></b></div>
+<div class="kv"><span>קנינו ב-</span><b id="home-stock-cost"></b></div>
+<div class="kv"><span>רווח או הפסד</span><b id="home-stock-diff"></b></div>
+<p id="home-stock-stamp" class="stamp"></p>
+<div class="actions"><a class="btn" href="05-holdings.html">לכל ההחזקות</a><form method="dialog"><button type="submit" class="btn">סגירה</button></form></div>
+</dialog>
 </div>
-</div>
-</div>
-<!-- Value over time -->
-<div class="lg:col-span-5 bg-surface-container border border-outline-variant rounded-lg p-space-md space-y-space-md">
-<h3 class="font-title text-title text-on-surface font-bold flex items-center gap-1.5"><span aria-hidden="true" class="material-symbols-outlined text-primary text-[18px]">show_chart</span>שווי התיק לאורך הניסוי</h3>
-<div class="bg-surface-container-lowest rounded border border-outline-variant/50 p-2 text-on-surface-variant" id="home-chart"></div>
-<div class="flex flex-wrap gap-x-space-md gap-y-1 font-label-sm text-label-sm text-on-surface-variant" id="home-chart-legend"></div>
-</div>
-</section>
-<!-- SECTION 3: Risk Thresholds & Drawdown Governance Panel -->
-<section class="bg-surface-container border border-outline-variant rounded-lg p-space-md space-y-space-sm">
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-space-sm">
-<span aria-hidden="true" class="material-symbols-outlined text-[20px] text-tertiary" data-icon="gavel">gavel</span>
-<h3 class="font-title text-title text-on-surface font-bold">ספי סיכון ובקרת ירידה מההון (Drawdown Governance)</h3>
-</div>
-<span class="font-label-sm text-label-sm" id="home-risk-summary"></span>
-</div>
-<!-- Institutional Data Table -->
-<div class="overflow-x-auto">
-<table class="w-full text-right text-body-sm font-body-sm border-collapse">
-<thead>
-<tr class="border-b border-outline-variant text-on-surface-variant font-label-md text-label-md bg-surface-container-low">
-<th class="py-2.5 px-space-sm font-semibold">שם היחידה המנוהלת</th>
-<th class="py-2.5 px-space-sm font-semibold">הון התחלתי</th>
-<th class="py-2.5 px-space-sm font-semibold">ירידה נוכחית מההון</th>
-<th class="py-2.5 px-space-sm font-semibold">סף בדיקה 5% (ביקורת)</th>
-<th class="py-2.5 px-space-sm font-semibold">סף השהיה 10% (הקפאה)</th>
-<th class="py-2.5 px-space-sm font-semibold text-center">סטטוס בקרה</th>
-</tr>
-</thead>
-<tbody class="divide-y divide-outline-variant/40 font-numeric-metric" id="home-risk"></tbody>
-</table>
-</div>
-<!-- Mandatory Footnote -->
-<div class="pt-space-xs border-t border-outline-variant/40 flex items-start gap-space-xs text-on-surface-variant font-body-sm text-body-sm">
-<span aria-hidden="true" class="material-symbols-outlined text-[16px] text-tertiary mt-0.5" data-icon="info">info</span>
-<p>
-            הספים אינם תקרת הפסד מובטחת. התאוששות במחיר אינה מבטלת השהיה ללא החלטה מפורשת ואישור מנהל התיק.
-          </p>
-</div>
-</section>
-<!-- What each agent last contributed -->
-<section class="space-y-space-xs">
-<h3 class="font-title text-title text-on-surface font-bold flex items-center gap-1.5"><span aria-hidden="true" class="material-symbols-outlined text-[18px] text-primary">hub</span>הסוכנים (א׳–ד׳)</h3>
-<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter" id="home-agents"></div>
-</section>
-</div>
-<!-- Institutional Footer Bar -->
-<footer class="pt-space-md pb-space-lg border-t border-outline-variant text-center text-on-surface-variant font-body-sm text-body-sm flex flex-col sm:flex-row items-center justify-between gap-space-sm">
-<div class="flex items-center gap-2">
-<span aria-hidden="true" class="material-symbols-outlined text-[16px] text-primary" data-icon="lock">lock</span>
-<span>0 עסקאות ללא אישור ידני · 100% בדיקות תוקף לפני ביצוע</span>
-</div>
-<div class="font-label-sm text-label-sm text-on-surface-variant/70">
-          פרוטוקול שקיפות ובקרה אנושית ISO-FIN-2026 · FinAI ארכיטקטורה אוטונומית
-        </div>
-</footer>
 </main>
 <!-- SideNavBar (Shared Component Execution, Right Docked RTL) -->
-<aside class="order-first shrink-0 self-start sticky top-[57px] h-[calc(100vh-57px)] overflow-y-auto [scrollbar-width:thin] [scrollbar-color:#3c4a42_transparent] w-64 flex flex-col justify-between p-space-md bg-surface-dim dark:bg-surface-dim z-30 rtl border-l border-outline-variant dark:border-outline-variant">
+<aside aria-label="תפריט ניווט ראשי" class="order-first shrink-0 self-start sticky top-[57px] h-[calc(100vh-57px)] overflow-y-auto [scrollbar-width:thin] [scrollbar-color:#3c4a42_transparent] w-64 flex flex-col justify-between p-space-md bg-surface-dim dark:bg-surface-dim z-30 rtl border-l border-outline-variant dark:border-outline-variant">
 <!-- Top Brand Anchor in Sidebar -->
 <div>
 <div class="flex items-center gap-space-sm pb-space-md border-b border-outline-variant">
@@ -301,6 +261,7 @@
 <a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container dark:hover:bg-surface-container transition-colors active:scale-[0.98]" href="03-recommendation.html">
 <span aria-hidden="true" class="material-symbols-outlined text-[20px]" data-icon="smart_toy">smart_toy</span>
 <span>המלצות</span>
+<span class="fs-badge" id="home-badge"></span>
 </a>
 <!-- Item 3: ביצוע מדומה -->
 <a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container dark:hover:bg-surface-container transition-colors active:scale-[0.98]" href="04-simulated-execution.html">

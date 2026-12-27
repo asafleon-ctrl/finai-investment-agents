@@ -79,6 +79,17 @@ test('recommendations are sorted by what the user can still do', async () => {
   assert.deepEqual(data.decisions, { recommend: 5, follow: 0, reject: 1 });
 });
 
+test('each held stock carries its change since it was bought, and a gap is never 0', async () => {
+  const [alpha, beta] = (await home()).holdings;
+  near(alpha.value, 4070);
+  near(alpha.series.at(-1).pct, 0.1);
+  assert.deepEqual(alpha.series[0], { at: '2026-12-01T10:00:00Z', pct: 0 });
+  assert.equal(beta.series.length, 1); // its only price is older than the purchase
+  tables.fx_rates = [];
+  const [unknown] = (await home()).holdings;
+  assert.deepEqual([unknown.value, unknown.series.length], [null, 1]);
+});
+
 test('open risk reviews name their scope', async () => {
   tables.risk_events = [{ scope_id: 2, level: 5, drawdown_ils: 1020, triggered_at: '2026-11-27T17:00:00Z', action: 'a' }];
   assert.deepEqual((await home()).riskReviews, [{ scope: 'short', level: 5, drawdown_ils: 1020, triggered_at: '2026-11-27T17:00:00Z', action: 'a' }]);

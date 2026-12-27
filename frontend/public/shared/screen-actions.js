@@ -285,7 +285,7 @@
   /* ---------- 03: מה עוד מחכה לתשובה ---------- */
   function showSimple() {
     var badge = $('.fs-badge');
-    if (!badge) return;
+    if (!badge || !$('#simple-accepted')) return; // the home screen has its own badge, filled from live data
     var answer = read(SIMPLE_NICE_KEY, null);
     var waiting = (answer ? 0 : 1) + (read(SIMPLE_NVMI_KEY, false) ? 0 : 1);
     badge.textContent = waiting || '';
