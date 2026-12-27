@@ -63,6 +63,7 @@
 .finai-chat-text { padding: 8px 16px; border: 1px solid #3c4a42; border-radius: 12px; background: #262a34; color: #dfe2ef; overflow-wrap: anywhere; }
 
 @media print {
+  body::before { content: 'FinAI – כסף מדומה בלבד'; display: block; font-weight: 700; }
   aside, header, nav, button, select, .finai-toast, .finai-dialog, .finai-alerts, .finai-a11y-btn { display: none !important; }
   html, body, body * { overflow: visible !important; height: auto !important; max-height: none !important; }
   main, body, body > div, body > div > div { margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: none !important; }

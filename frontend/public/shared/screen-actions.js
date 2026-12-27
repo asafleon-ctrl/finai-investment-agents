@@ -28,6 +28,7 @@
       if (value == null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(value));
     } catch (e) { /* ignore */ }
   }
+  function readTime(key) { var t = read(key, null); return typeof t === 'number' && t > 0 && t < 8.64e15 ? t : null; }
   function el(tag, attrs, text) {
     var e = document.createElement(tag);
     Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
@@ -97,7 +98,7 @@
   /* ---------- ייצוא: רק מה שמוצג במסך ---------- */
   function csvCell(v) {
     var s = String(v);
-    if (/^[=@\t\r]|^[+-](?![\d₪$.])/.test(s)) s = "'" + s; // שאקסל לא יפרש כנוסחה
+    if (/^[=@\t\r]/.test(s) || (/^[+-]/.test(s) && !/^[+-][\d₪$.,%\s()+-]*$/.test(s))) s = "'" + s; // שאקסל לא יפרש כנוסחה
     return '"' + s.replace(/"/g, '""') + '"';
   }
   function toCsv(rows) { return '\ufeff' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n'); }
@@ -130,12 +131,12 @@
   }
   function showAvailability() {
     var available = read(AVAIL_KEY, true);
-    var until = read(ABSENT_KEY, null);
+    var until = readTime(ABSENT_KEY);
     setText('[data-avail="title"]', available ? 'משתמש זמין כעת' : 'משתמש לא זמין');
     setText('[data-avail="heading"]', available ? 'סטטוס נוכחי: זמין כעת' : 'סטטוס נוכחי: לא זמין');
     var fast = fastUntil();
     setText('[data-avail="detail"]', !available
-      ? (until ? 'עד ' + hhmm(until) + '. ' : '') + 'הצעות חדשות ימתינו עד ללחיצה על ״חזרתי״.'
+      ? (!until ? '' : until > Date.now() ? 'עד ' + hhmm(until) + '. ' : 'ההיעדרות המתוכננת הסתיימה. ') + 'הצעות חדשות ימתינו עד ללחיצה על ״חזרתי״.'
       : fast ? 'חלון מהיר פעיל עד ' + hhmm(fast) : 'חלון תגובה נוכחי: עד 60 דק׳');
   }
   function absent(until) {
@@ -151,7 +152,7 @@
   }
 
   function fastUntil() {
-    var t = read(FAST_KEY, null);
+    var t = readTime(FAST_KEY);
     if (t && t <= Date.now()) { write(FAST_KEY, null); t = null; }
     return t;
   }
@@ -179,7 +180,7 @@
     cell.setAttribute('data-on', String(on));
   }
   function loadRoutine() {
-    var saved = read(ROUTINE_KEY, {});
+    var saved = (read(ROUTINE_KEY, null) || {});
     routineCells().forEach(function (c, i) { if (typeof saved[i] === 'boolean') paintCell(c, saved[i]); });
   }
 
@@ -196,7 +197,7 @@
     say('user', text);
     var m = /(?:^|\s)עד\s*(?:השעה\s*)?(\d{1,2})(?::(\d{2}))?(?![\d:])/.exec(text);
     var h = m && Number(m[1]), min = m && Number(m[2] || 0);
-    if (/חזרתי/.test(text)) {
+    if (/^(?:אני\s+)?(?:כבר\s+)?חזרתי[\s.!]*$/.test(text)) {
       setAvailable(true);
       say('agent', 'סומן שחזרת. ' + LOCAL_NOTE);
     } else if (m && h < 24 && min < 60 && !/מחר/.test(text)) {
@@ -350,7 +351,7 @@
     // 05
     'export-holdings': function () {
       var table = $('#live-holdings-body').closest('table');
-      download('finai-holdings.csv', toCsv([['FinAI – כסף מדומה', $('#live-status').textContent.trim()], []].concat(tableRows(table).map(function (r) { return r.slice(0, -1); }))), 'text/csv');
+      download('finai-holdings.csv', toCsv([['FinAI – כסף מדומה', $('#live-status').textContent.trim()], []].concat(tableRows(table).map(function (r) { return r.length > 1 ? r.slice(0, -1) : r; }))), 'text/csv');
     },
     'dismiss-reduce': function (b) {
       b.disabled = true;
@@ -408,7 +409,7 @@
       label.textContent = editing ? 'ערוך שגרה שבועית' : 'שמור שגרה';
       var cells = routineCells();
       if (editing) {
-        var saved = read(ROUTINE_KEY, {});
+        var saved = (read(ROUTINE_KEY, null) || {});
         cells.forEach(function (c, i) {
           if (c.hasAttribute('data-on')) saved[i] = c.getAttribute('data-on') === 'true';
           ['role', 'tabindex', 'aria-label', 'data-action'].forEach(function (a) { c.removeAttribute(a); });
@@ -443,7 +444,7 @@
     'filter-category': function (b) { pick(b, $$('[data-action="filter-category"]')); filters.category = b.getAttribute('data-value'); applyFilters(); },
     'filter-scope': function (b) { pick(b, $$('[data-action="filter-scope"]')); filters.scope = b.getAttribute('data-value'); applyFilters(); },
     'filter-range': function (b) {
-      pick(b, $$('[data-action="filter-range"]'));
+      pick(b, $$('[data-action="filter-range"], [data-action="filter-custom"]'));
       filters.from = b.getAttribute('data-value'); filters.to = '';
       applyFilters();
     },
