@@ -148,6 +148,7 @@
     }
   </style>
 <link href="../shared/a11y.css" rel="stylesheet"/>
+<link href="../shared/screen-actions.css" rel="stylesheet"/>
 <script src="../shared/config.js"></script>
 <script src="../shared/finai-auth.js"></script>
 </head>
@@ -362,13 +363,13 @@
 <!-- Main Bento / Structured Grid Workspace -->
 <div class="grid grid-cols-12 gap-5">
 <!-- Card A: תקציב וחלוקת טווחים (6 Cols) -->
-<section class="col-span-12 lg:col-span-6 bg-surface-container-low border border-outline-variant rounded p-5 space-y-4">
+<section id="settings-start" class="col-span-12 lg:col-span-6 bg-surface-container-low border border-outline-variant rounded p-5 space-y-4">
 <div class="flex items-center justify-between border-b border-outline-variant pb-3">
 <div class="flex items-center gap-2">
 <span aria-hidden="true" class="material-symbols-outlined text-primary">account_balance</span>
 <h2 class="text-title font-title text-on-surface">א׳. תקציב וחלוקת טווחים</h2>
 </div>
-<button class="text-label-sm font-label-sm text-primary hover:text-primary-fixed flex items-center gap-1">
+<button data-action="edit-policy" data-title="עריכת חלוקת התקציב" type="button" class="text-label-sm font-label-sm text-primary hover:text-primary-fixed flex items-center gap-1">
 <span aria-hidden="true" class="material-symbols-outlined" style="font-size: 15px;">edit</span>
 <span>ערוך חלוקה</span>
 </button>
@@ -417,7 +418,7 @@
 <span aria-hidden="true" class="material-symbols-outlined text-primary">assessment</span>
 <h2 class="text-title font-title text-on-surface">ב׳. פרופיל סיכון, מועד נזילות ושווקים</h2>
 </div>
-<button class="text-label-sm font-label-sm text-on-surface-variant hover:text-on-surface flex items-center gap-1">
+<button data-action="edit-policy" data-title="עריכת פרופיל הסיכון" type="button" class="text-label-sm font-label-sm text-on-surface-variant hover:text-on-surface flex items-center gap-1">
 <span aria-hidden="true" class="material-symbols-outlined" style="font-size: 15px;">edit</span>
 <span>עריכה</span>
 </button>
@@ -543,10 +544,10 @@
 <span aria-hidden="true" class="material-symbols-outlined text-primary">schedule</span>
 <h2 class="text-title font-title text-on-surface">ד׳. שגרת זמינות שבועית וזמני תגובה</h2>
 </div>
-<button class="text-label-sm font-label-sm text-on-surface-variant hover:text-on-surface flex items-center gap-1">
+<a href="06-personal-assistant.html#weekly-routine" class="text-label-sm font-label-sm text-on-surface-variant hover:text-on-surface flex items-center gap-1">
 <span aria-hidden="true" class="material-symbols-outlined" style="font-size: 15px;">edit</span>
 <span>עדכן שעות</span>
-</button>
+</a>
 </div>
 <div class="space-y-3">
 <!-- Default Response Time -->
@@ -567,8 +568,8 @@
 </div>
 <!-- Simulated Custom RTL Toggle -->
 <div class="flex items-center gap-2">
-<span class="text-label-sm font-label-sm text-on-surface-variant">כבוי כעת</span>
-<div aria-checked="false" aria-label="חלון מהיר ידני מוגבל בזמן" class="w-9 h-5 bg-surface-container-high border border-outline rounded-full relative flex items-center px-0.5 cursor-pointer" role="switch" tabindex="0">
+<span class="text-label-sm font-label-sm text-on-surface-variant" data-fast-label>כבוי כעת</span>
+<div data-action="fast-toggle" data-value="15" aria-checked="false" aria-label="חלון מהיר ידני מוגבל בזמן" class="w-9 h-5 bg-surface-container-high border border-outline rounded-full relative flex items-center px-0.5 cursor-pointer" role="switch" tabindex="0">
 <div class="w-3.5 h-3.5 bg-outline-variant rounded-full"></div>
 </div>
 </div>
@@ -713,7 +714,7 @@
 </div>
 <!-- Mandatory Acknowledgement Checkbox -->
 <label class="flex items-center gap-3 cursor-pointer py-1 select-none">
-<input checked="" class="w-5 h-5 rounded border-outline bg-surface-container text-primary focus:ring-primary focus:ring-offset-surface cursor-pointer" type="checkbox"/>
+<input id="policy-ack" class="w-5 h-5 rounded border-outline bg-surface-container text-primary focus:ring-primary focus:ring-offset-surface cursor-pointer" type="checkbox"/>
 <span class="text-body-md font-body-md font-medium text-on-surface">
             קראתי ואישרתי את מסגרת הניסוי, יעדי המדיניות של סוכן ג׳, וספי הסיכון המוגדרים (5% ביקורת, 10% הקפאה).
           </span>
@@ -722,25 +723,26 @@
 <div class="flex flex-wrap items-center justify-between pt-2 border-t border-outline-variant gap-4">
 <div class="flex items-center gap-3">
 <!-- Primary CTA -->
-<button class="px-6 py-3 bg-primary-container text-on-primary-container text-body-md font-body-md font-bold rounded hover:bg-primary transition-all duration-150 flex items-center gap-2 shadow-md shadow-primary/20 active:scale-[0.99]">
+<button data-action="approve-policy" type="button" class="px-6 py-3 bg-primary-container text-on-primary-container text-body-md font-body-md font-bold rounded hover:bg-primary transition-all duration-150 flex items-center gap-2 shadow-md shadow-primary/20 active:scale-[0.99]">
 <span aria-hidden="true" class="material-symbols-outlined" style="font-size: 20px;">task_alt</span>
 <span>אשר מדיניות והפעל ניסוי (כסף מדומה)</span>
 </button>
 <!-- Secondary Outline CTA -->
-<button class="px-5 py-3 border border-outline-variant text-on-surface hover:bg-surface-container-high text-body-md font-body-md font-medium rounded transition-colors flex items-center gap-2">
+<button data-action="scroll" data-value="settings-start" type="button" class="px-5 py-3 border border-outline-variant text-on-surface hover:bg-surface-container-high text-body-md font-body-md font-medium rounded transition-colors flex items-center gap-2">
 <span aria-hidden="true" class="material-symbols-outlined" style="font-size: 18px;">arrow_forward</span>
 <span>חזרה לעריכת שלבים קודמים</span>
 </button>
 </div>
 <!-- Ghost CTA -->
-<button class="text-on-surface-variant hover:text-on-surface text-label-md font-label-md flex items-center gap-1.5 transition-colors px-3 py-2">
+<button data-action="print" type="button" class="text-on-surface-variant hover:text-on-surface text-label-md font-label-md flex items-center gap-1.5 transition-colors px-3 py-2">
 <span aria-hidden="true" class="material-symbols-outlined" style="font-size: 18px;">picture_as_pdf</span>
-<span>ייצוא פרוטוקול PDF חתום</span>
+<span>הדפסה / שמירה כ-PDF</span>
 </button>
 </div>
 </div>
 </main>
 </div>
 <script src="../shared/opportunity-alert.js" defer></script>
+<script src="../shared/screen-actions.js" defer></script>
 <script src="../shared/accessibility.js" defer></script>
 </body></html>

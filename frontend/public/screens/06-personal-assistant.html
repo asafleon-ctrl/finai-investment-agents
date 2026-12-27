@@ -135,6 +135,7 @@
     }
   </style>
 <link href="../shared/a11y.css" rel="stylesheet"/>
+<link href="../shared/screen-actions.css" rel="stylesheet"/>
 <script src="../shared/config.js"></script>
 <script src="../shared/finai-auth.js"></script>
 </head>
@@ -213,10 +214,10 @@
 </div>
 <!-- Quick Trailing Controls from JSON Anchors -->
 <div class="flex items-center gap-space-xs">
-<button class="bg-primary hover:bg-primary-fixed-dim text-on-primary-fixed font-title text-label-md px-space-md py-1.5 rounded-lg font-bold transition-all shadow-sm active:scale-[0.99] flex items-center gap-1.5" type="button">
+<a href="04-simulated-execution.html" class="bg-primary hover:bg-primary-fixed-dim text-on-primary-fixed font-title text-label-md px-space-md py-1.5 rounded-lg font-bold transition-all shadow-sm active:scale-[0.99] flex items-center gap-1.5">
 <span aria-hidden="true" class="material-symbols-outlined text-[16px]">play_circle</span>
 <span>הפעלה מדומה</span>
-</button>
+</a>
 </div>
 </div>
 </header>
@@ -333,8 +334,8 @@
 <span class="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
 </span>
 <div class="text-right">
-<div class="font-title text-label-md text-on-surface font-bold">משתמש זמין כעת</div>
-<div class="font-body-sm text-body-sm text-on-surface-variant">חלון תגובה נוכחי: עד 60 דק׳</div>
+<div class="font-title text-label-md text-on-surface font-bold" data-avail="title">משתמש זמין כעת</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant" data-avail="detail">חלון תגובה נוכחי: עד 60 דק׳</div>
 </div>
 </div>
 </section>
@@ -366,7 +367,7 @@
 </div>
 </div>
 <!-- Chat Stream / Message Feed -->
-<div class="flex-1 overflow-y-auto p-space-md space-y-space-md custom-scrollbar bg-surface-dim/40">
+<div class="flex-1 overflow-y-auto p-space-md space-y-space-md custom-scrollbar bg-surface-dim/40" data-chat>
 <!-- System Context Notice -->
 <div class="text-center my-2">
 <span class="text-label-sm font-label-sm text-outline bg-surface-container px-space-md py-1 rounded-full border border-outline-variant">
@@ -422,13 +423,13 @@
 </div>
 <!-- Interactive Inline Clarification Buttons -->
 <div class="flex flex-wrap gap-2 pt-1 pr-7">
-<button class="px-space-md py-1 bg-surface-container-high hover:bg-tertiary/20 hover:text-tertiary hover:border-tertiary text-on-surface border border-outline-variant rounded-md font-label-md text-label-md transition-colors" type="button">
+<button data-action="evening" aria-pressed="false" class="px-space-md py-1 bg-surface-container-high hover:bg-tertiary/20 hover:text-tertiary hover:border-tertiary text-on-surface border border-outline-variant rounded-md font-label-md text-label-md transition-colors" type="button">
                           18:00
                         </button>
-<button class="px-space-md py-1 bg-surface-container-high hover:bg-tertiary/20 hover:text-tertiary hover:border-tertiary text-on-surface border border-outline-variant rounded-md font-label-md text-label-md transition-colors" type="button">
+<button data-action="evening" aria-pressed="false" class="px-space-md py-1 bg-surface-container-high hover:bg-tertiary/20 hover:text-tertiary hover:border-tertiary text-on-surface border border-outline-variant rounded-md font-label-md text-label-md transition-colors" type="button">
                           20:00
                         </button>
-<button class="px-space-md py-1 bg-surface-container-high hover:bg-surface-bright text-on-surface-variant border border-outline-variant rounded-md font-label-md text-label-md transition-colors" type="button">
+<button data-action="evening-other" class="px-space-md py-1 bg-surface-container-high hover:bg-surface-bright text-on-surface-variant border border-outline-variant rounded-md font-label-md text-label-md transition-colors" type="button">
                           אחר (הקלדה חופשית)
                         </button>
 </div>
@@ -436,9 +437,9 @@
 </div>
 <!-- Primary Confirmation Button in Message -->
 <div class="pt-2 border-t border-outline-variant/60 flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
-<button class="bg-primary hover:bg-primary-fixed-dim text-on-primary-fixed font-title text-label-md font-bold px-space-md py-2 rounded-lg flex items-center justify-center gap-2 transition-all active:scale-[0.98]" type="button">
+<button data-action="confirm-availability" class="bg-primary hover:bg-primary-fixed-dim text-on-primary-fixed font-title text-label-md font-bold px-space-md py-2 rounded-lg flex items-center justify-center gap-2 transition-all active:scale-[0.98]" type="button">
 <span aria-hidden="true" class="material-symbols-outlined text-[18px]">done_all</span>
-<span>אשר עדכון זמינות ליומן המערכת</span>
+<span>אשר עדכון זמינות</span>
 </button>
 <span class="text-body-sm font-body-sm text-on-surface-variant">
                       *עדכון זמני גובר על השגרה השבועית
@@ -450,32 +451,32 @@
 <!-- Quick Action Floating Bar (Docked above input) -->
 <div class="px-space-md py-2 bg-surface-container border-t border-outline-variant flex flex-wrap items-center gap-2">
 <span class="font-label-sm text-label-sm text-outline ml-1">פעולות מהירות:</span>
-<button class="px-space-sm py-1 bg-surface-container-high hover:bg-surface-bright text-on-surface border border-outline-variant rounded text-label-sm font-label-sm flex items-center gap-1 transition-colors" type="button">
+<button data-action="absent-hour" class="px-space-sm py-1 bg-surface-container-high hover:bg-surface-bright text-on-surface border border-outline-variant rounded text-label-sm font-label-sm flex items-center gap-1 transition-colors" type="button">
 <span aria-hidden="true" class="material-symbols-outlined text-[14px]">timer</span>
 <span>לא זמין לשעה</span>
 <span class="bg-surface-container-lowest px-1 rounded text-[10px] text-tertiary border border-outline-variant">60 דק׳</span>
 </button>
-<button class="px-space-sm py-1 bg-surface-container-high hover:bg-surface-bright text-on-surface border border-outline-variant rounded text-label-sm font-label-sm flex items-center gap-1 transition-colors" type="button">
+<button data-action="absent-until" class="px-space-sm py-1 bg-surface-container-high hover:bg-surface-bright text-on-surface border border-outline-variant rounded text-label-sm font-label-sm flex items-center gap-1 transition-colors" type="button">
 <span aria-hidden="true" class="material-symbols-outlined text-[14px]">event_busy</span>
 <span>לא זמין עד…</span>
 </button>
 <!-- Prominent "חזרתי" CTA -->
-<button class="px-space-md py-1 bg-primary text-on-primary-fixed hover:bg-primary-fixed-dim border border-primary rounded text-label-sm font-title font-bold flex items-center gap-1 transition-all shadow-sm active:scale-[0.97]" type="button">
+<button data-action="back" class="px-space-md py-1 bg-primary text-on-primary-fixed hover:bg-primary-fixed-dim border border-primary rounded text-label-sm font-title font-bold flex items-center gap-1 transition-all shadow-sm active:scale-[0.97]" type="button">
 <span aria-hidden="true" class="material-symbols-outlined text-[16px]">how_to_reg</span>
 <span>חזרתי (איפוס מיידי)</span>
 </button>
-<button class="px-space-sm py-1 bg-surface-container-low hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface border border-outline-variant rounded text-label-sm font-label-sm mr-auto flex items-center gap-1 transition-colors" type="button">
+<a href="05-holdings.html" class="px-space-sm py-1 bg-surface-container-low hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface border border-outline-variant rounded text-label-sm font-label-sm mr-auto flex items-center gap-1 transition-colors">
 <span aria-hidden="true" class="material-symbols-outlined text-[14px]">analytics</span>
 <span>בדיקת מצב תיק כעת</span>
-</button>
+</a>
 </div>
 <!-- Chat Input Bar -->
 <div class="p-space-md bg-surface-container-high border-t border-outline-variant">
-<form class="flex items-center gap-space-sm" onsubmit="event.preventDefault();">
-<button class="p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-lg transition-colors" title="הקלטה קולית בשפה טבעית" type="button" aria-label="הקלטה קולית בשפה טבעית">
+<form class="flex items-center gap-space-sm" id="chat-form" onsubmit="event.preventDefault();">
+<button data-action="mic" class="p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-lg transition-colors" title="הקלטה קולית בשפה טבעית" type="button" aria-label="הקלטה קולית בשפה טבעית">
 <span aria-hidden="true" class="material-symbols-outlined text-[20px]">mic</span>
 </button>
-<input aria-label="הקלדת הודעה לעוזר האישי" class="flex-1 bg-surface-dim border border-outline-variant rounded-lg px-space-md py-2.5 text-body-md font-body-md text-on-surface placeholder-outline focus:outline-none focus:border-primary transition-colors text-right" placeholder="הקלד עדכון זמינות חופשי (למשל: 'אני בפגישה עד 16:00' או 'שנה טווח')..." type="text"/>
+<input id="chat-input" maxlength="500" aria-label="הקלדת הודעה לעוזר האישי" class="flex-1 bg-surface-dim border border-outline-variant rounded-lg px-space-md py-2.5 text-body-md font-body-md text-on-surface placeholder-outline focus:outline-none focus:border-primary transition-colors text-right" placeholder="הקלד עדכון זמינות חופשי (למשל: 'אני בפגישה עד 16:00' או 'שנה טווח')..." type="text"/>
 <button class="bg-primary hover:bg-primary-fixed-dim text-on-primary-fixed px-space-md py-2.5 rounded-lg flex items-center justify-center transition-all font-title font-bold" type="submit" aria-label="שליחה">
 <span aria-hidden="true" class="material-symbols-outlined text-[20px]">send</span>
 </button>
@@ -492,7 +493,7 @@
 <div>
 <div class="flex items-center gap-space-sm">
 <span class="w-3 h-3 rounded-full bg-primary animate-pulse"></span>
-<h3 class="font-headline-md text-headline-md font-bold text-on-surface">סטטוס נוכחי: זמין כעת</h3>
+<h3 class="font-headline-md text-headline-md font-bold text-on-surface" data-avail="heading">סטטוס נוכחי: זמין כעת</h3>
 </div>
 <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
                     חלון תגובה רגיל: <span class="text-on-surface font-semibold">עד שעה</span> (ברירת מחדל של הניסוי המוסדי).
@@ -502,7 +503,7 @@
 <div class="flex items-center gap-2 bg-surface-container px-3 py-1.5 rounded-lg border border-outline-variant">
 <span class="text-label-sm font-label-sm text-on-surface-variant">מצב מהיר</span>
 <!-- RTL Switch: Active toggles towards right -->
-<button aria-checked="true" aria-label="מצב מהיר (חלון תגובה קצר)" class="w-10 h-6 bg-primary rounded-full relative flex items-center p-0.5 transition-colors" role="switch" type="button">
+<button data-action="fast-toggle" data-value="60" aria-checked="false" aria-label="מצב מהיר (חלון תגובה קצר)" class="w-10 h-6 bg-primary rounded-full relative flex items-center p-0.5 transition-colors" role="switch" type="button">
 <span class="w-5 h-5 bg-on-primary-fixed rounded-full shadow-sm transform transition-transform translate-x-0"></span>
 </button>
 </div>
@@ -511,13 +512,11 @@
 <div class="space-y-space-xs pt-1">
 <label class="font-label-sm text-label-sm text-on-surface-variant">הגדרת חלון תגובה מהיר (Fast-Response Mode):</label>
 <div class="grid grid-cols-3 gap-space-sm">
-<button class="py-2 px-space-sm rounded-lg border border-outline-variant bg-surface-container hover:bg-surface-container-high text-body-md font-body-md text-on-surface text-center transition-colors" type="button">
+<button data-action="fast-duration" data-value="30" aria-pressed="false" type="button" class="py-2 px-space-sm rounded-lg border border-outline-variant bg-surface-container hover:bg-surface-container-high text-body-md font-body-md text-on-surface text-center transition-colors">
                     30 דקות
                   </button>
-<button class="py-2 px-space-sm rounded-lg border-2 border-primary bg-primary/10 text-primary text-body-md font-title font-bold text-center transition-colors" type="button">
-                    שעה אחת (נבחר)
-                  </button>
-<button class="py-2 px-space-sm rounded-lg border border-outline-variant bg-surface-container hover:bg-surface-container-high text-body-md font-body-md text-on-surface text-center transition-colors" type="button">
+<button data-action="fast-duration" data-value="60" aria-pressed="false" type="button" class="py-2 px-space-sm rounded-lg border border-outline-variant bg-surface-container hover:bg-surface-container-high text-body-md font-body-md text-on-surface text-center transition-colors">שעה אחת</button>
+<button data-action="fast-duration" data-value="120" aria-pressed="false" type="button" class="py-2 px-space-sm rounded-lg border border-outline-variant bg-surface-container hover:bg-surface-container-high text-body-md font-body-md text-on-surface text-center transition-colors">
                     שעתיים
                   </button>
 </div>
@@ -542,7 +541,7 @@
                 </span>
 </div>
 <!-- Mini Matrix Visualizer -->
-<div class="space-y-2 pt-2">
+<div class="space-y-2 pt-2" data-routine id="weekly-routine">
 <!-- Time Slot Headers -->
 <div class="grid grid-cols-8 text-center text-label-sm font-label-sm text-outline border-b border-outline-variant pb-1">
 <div>יום</div>
@@ -594,9 +593,9 @@
 </div>
 <div class="flex items-center justify-between pt-2 border-t border-outline-variant">
 <span class="font-body-sm text-body-sm text-on-surface-variant">* יום ג׳ מושפע מחריג זמני שהוגדר על ידך</span>
-<button class="text-primary hover:text-primary-fixed text-label-md font-title font-semibold flex items-center gap-1 transition-colors" type="button">
+<button data-action="edit-routine" aria-pressed="false" class="text-primary hover:text-primary-fixed text-label-md font-title font-semibold flex items-center gap-1 transition-colors" type="button">
 <span aria-hidden="true" class="material-symbols-outlined text-[16px]">edit_calendar</span>
-<span>ערוך שגרה שבועית</span>
+<span data-label>ערוך שגרה שבועית</span>
 </button>
 </div>
 </section>
@@ -604,21 +603,21 @@
 <section class="bg-surface-container-low border border-outline-variant rounded-xl p-space-md space-y-space-sm">
 <div class="flex items-center justify-between">
 <h4 class="font-title text-title font-bold text-on-surface">חריגים מתוכננים פעילים</h4>
-<span class="text-label-sm font-label-sm text-outline">1 מוגדר</span>
+<span class="text-label-sm font-label-sm text-outline" id="exception-count" role="status">1 מוגדר</span>
 </div>
-<div class="p-space-sm bg-surface-container rounded-lg border border-tertiary/40 flex items-center justify-between">
+<div id="exception" class="p-space-sm bg-surface-container rounded-lg border border-tertiary/40 flex items-center justify-between">
 <div class="flex items-center gap-space-sm">
 <span aria-hidden="true" class="material-symbols-outlined text-tertiary text-[20px]">event_busy</span>
 <div>
-<div class="font-title text-label-md text-on-surface font-semibold">
-                      חריג פעיל: מחר (יום ג׳) 09:00–13:00 הרצאות
+<div class="font-title text-label-md text-on-surface font-semibold" id="exception-title">
+                      חריג לדוגמה: מחר (יום ג׳) 09:00–13:00 הרצאות
                     </div>
 <div class="font-body-sm text-body-sm text-tertiary">
                       סטטוס: גובר על השגרה השבועית | חסימת כניסות מופעלת
                     </div>
 </div>
 </div>
-<button class="px-space-sm py-1 bg-surface-container-high hover:bg-error-container hover:text-error text-on-surface-variant rounded border border-outline-variant text-label-sm font-label-sm transition-colors" type="button">
+<button data-action="cancel-exception" class="px-space-sm py-1 bg-surface-container-high hover:bg-error-container hover:text-error text-on-surface-variant rounded border border-outline-variant text-label-sm font-label-sm transition-colors" type="button">
                   ביטול חריג
                 </button>
 </div>
@@ -721,5 +720,6 @@
 </main>
 </div>
 <script src="../shared/opportunity-alert.js" defer></script>
+<script src="../shared/screen-actions.js" defer></script>
 <script src="../shared/accessibility.js" defer></script>
 </body></html>
