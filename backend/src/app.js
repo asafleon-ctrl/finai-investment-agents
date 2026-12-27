@@ -1,9 +1,25 @@
 import { createServer } from 'node:http';
-import { createAuthenticator, Unauthorized } from './auth.js';
+import { setTimeout as delay } from 'node:timers/promises';
+import { getLatestRun, runAgents, STOCK } from './agents.js';
+import { createAuthenticator, tokenExpiry, Unauthorized } from './auth.js';
 import { getHoldings } from './holdings.js';
 import { getHome } from './home.js';
+import { emptyUsage } from './openai.js';
 
-const ROUTES = { '/api/holdings': getHoldings, '/api/home': (query) => getHome(query) };
+/** A refusal with a reason the screen can explain. */
+class Refused extends Error {
+  constructor(status, code) {
+    super(code);
+    this.status = status;
+  }
+}
+
+// The database functions of 0005 refuse with these codes.
+const DATABASE_REFUSALS = {
+  not_operator: 403, already_running: 409, daily_limit: 429, user_unavailable: 409,
+  nothing_to_decide: 409, already_decided: 409, window_closed: 409
+};
+const REASONS = ['סיכון גבוה', 'צורך בנזילות', 'טווח לא מתאים', 'סיבה אחרת'];
 
 function sendJson(res, status, data) {
   res.writeHead(status, {
@@ -14,32 +30,102 @@ function sendJson(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
-/** Read-only Neon Data API client that acts as the token's user. */
-function createQuery(dataApiUrl, token) {
-  return async (table, params) => {
-    const res = await fetch(`${dataApiUrl}/${table}?${new URLSearchParams(params)}`, {
-      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
-      signal: AbortSignal.timeout(10_000)
-    });
-    if (!res.ok) throw new Error(`Neon Data API: ${table} returned ${res.status}`);
-    return res.json();
+async function readJson(req) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > 10_000) throw new Refused(413, 'too_large');
+    chunks.push(chunk);
+  }
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString('utf8')) ?? {};
+  } catch {
+    throw new Refused(400, 'bad_request');
+  }
+}
+
+/** Neon Data API client that acts as the token's user. */
+function createDatabase(dataApiUrl, token) {
+  const headers = { Authorization: `Bearer ${token}`, Accept: 'application/json' };
+  return {
+    async query(table, params) {
+      const res = await fetch(`${dataApiUrl}/${table}?${new URLSearchParams(params)}`, { headers, signal: AbortSignal.timeout(10_000) });
+      if (!res.ok) throw new Error(`Neon Data API: ${table} returned ${res.status}`);
+      return res.json();
+    },
+    async rpc(name, args) {
+      const res = await fetch(`${dataApiUrl}/rpc/${name}`, {
+        method: 'POST',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify(args),
+        signal: AbortSignal.timeout(10_000)
+      });
+      const body = await res.json().catch(() => null);
+      if (res.ok) return body;
+      if (Object.hasOwn(DATABASE_REFUSALS, body?.message)) throw new Refused(DATABASE_REFUSALS[body.message], body.message);
+      throw new Error(`Neon Data API: ${name} returned ${res.status}`);
+    }
   };
 }
 
-export function createApp({ authUrl, dataApiUrl }) {
+export function createApp({ authUrl, dataApiUrl, agents = { ask: null, market: null } }) {
   const authenticate = createAuthenticator(authUrl);
+
+  /** Runs after the answer was sent: a cycle takes minutes, and the screen checks for the result. */
+  async function work(run, { query, rpc }) {
+    const usage = emptyUsage();
+    try {
+      const { details, findings, recommendation } = await runAgents({ ...agents, query, usage });
+      const save = () => rpc('finish_agent_run', { p_run: run, p_details: details, p_findings: findings, p_recommendation: recommendation });
+      // The run is already paid for, so a passing database fault gets more tries. A repeat cannot save twice: the run must still be open.
+      await save().catch(() => delay(1000).then(save)).catch(() => delay(3000).then(save));
+    } catch (err) {
+      console.error(`agent run ${run} failed:`, err.message);
+      const code = err.name === 'TimeoutError' ? 'timeout' : /^openai_\w+$/.test(err.message) ? err.message : 'internal';
+      await rpc('fail_agent_run', { p_run: run, p_error: code, p_details: { usage } })
+        .catch((e) => console.error(`agent run ${run} could not be closed:`, e.message));
+    }
+  }
+
+  const ROUTES = {
+    'GET /api/holdings': ({ query }) => getHoldings(query),
+    'GET /api/home': ({ query }) => getHome(query),
+    'GET /api/agents': ({ query, rpc }) => getLatestRun(query, rpc, { enabled: Boolean(agents.ask), hasPrices: Boolean(agents.market?.hasPrices) }),
+    'POST /api/agents': async (db, req, token) => {
+      if (!agents.ask) throw new Refused(503, 'agents_off');
+      // The result is saved with this token, so it must outlive the run. The screen then retries with a new one.
+      if (tokenExpiry(token) - Date.now() < 8 * 60_000) throw new Unauthorized('token too old for a run');
+      const run = await db.rpc('start_agent_run', { p_ticker: STOCK.ticker, p_scope: STOCK.scope });
+      work(run, db);
+      return { run };
+    },
+    'POST /api/recommendations/answer': async ({ rpc }, req) => {
+      const { id, answer, reason = null, note = null } = await readJson(req);
+      const valid = Number.isInteger(id) && ['אושר', 'נדחה'].includes(answer) && (reason === null || REASONS.includes(reason)) &&
+        (note === null || (typeof note === 'string' && note.length <= 500));
+      if (!valid) throw new Refused(400, 'bad_request');
+      await rpc('decide_recommendation', { p_id: id, p_answer: answer, p_reason: reason, p_note: note });
+      return { saved: true };
+    }
+  };
+  const PATHS = new Set(Object.keys(ROUTES).map((r) => r.split(' ')[1]));
 
   return createServer(async (req, res) => {
     const path = req.url.split('?')[0];
-    if (req.method !== 'GET') return sendJson(res, 405, { error: 'method_not_allowed' });
-    if (path === '/health') return sendJson(res, 200, { status: 'ok' });
-    if (!Object.hasOwn(ROUTES, path)) return sendJson(res, 404, { error: 'not_found' });
+    const route = `${req.method} ${path}`;
+    if (route === 'GET /health') return sendJson(res, 200, { status: 'ok' });
+    if (!Object.hasOwn(ROUTES, route)) {
+      if (PATHS.has(path) || !['GET', 'POST'].includes(req.method)) return sendJson(res, 405, { error: 'method_not_allowed' });
+      return sendJson(res, 404, { error: 'not_found' });
+    }
 
     try {
       const token = await authenticate(req);
-      sendJson(res, 200, await ROUTES[path](createQuery(dataApiUrl, token)));
+      sendJson(res, req.method === 'POST' ? 202 : 200, await ROUTES[route](createDatabase(dataApiUrl, token), req, token));
     } catch (err) {
       if (err instanceof Unauthorized) return sendJson(res, 401, { error: 'unauthorized' });
+      if (err instanceof Refused) return sendJson(res, err.status, { error: err.message });
       // Details go to the log only.
       console.error(`${path} failed:`, err.message);
       sendJson(res, 502, { error: 'data_unavailable' });

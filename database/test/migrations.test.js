@@ -176,8 +176,106 @@ test('signed-in users can only read, and visitors cannot even read', async () =>
       has_table_privilege('authenticated', c.oid, 'INSERT, UPDATE, DELETE, TRUNCATE') AS user_writes,
       has_table_privilege('anonymous', c.oid, 'SELECT, INSERT, UPDATE, DELETE') AS visitor
     FROM pg_class c WHERE relnamespace = 'public'::regnamespace AND relkind = 'r'`);
-  assert.equal(rows.length, 14);
+  assert.equal(rows.length, 17);
   for (const { relname, ...access } of rows) {
-    assert.deepEqual(access, { rls: true, user_reads: true, user_writes: false, visitor: false }, relname);
+    // The list of operators stays private.
+    assert.deepEqual(access, { rls: true, user_reads: relname !== 'agent_operators', user_writes: false, visitor: false }, relname);
   }
+});
+
+// ---------- agent runs (0005) ----------
+const OWNER = `INSERT INTO agent_operators (user_sub) VALUES ('owner'); SET LOCAL request.jwt.claims = '{"sub":"owner"}'; SET LOCAL ROLE authenticated;`;
+const one = async (sql, params) => Object.values((await db.query(sql, params)).rows[0])[0];
+const start = () => one("SELECT start_agent_run('BBB', 'short')");
+const FINDINGS = [
+  { agent: 'ב׳', kind: 'עובדה', topic: 'דוח', content: 'תוכן', effect: 'חיובית', source_title: 'כותרת', source_url: 'https://www.example.com/a', published_on: '2026-01-01' },
+  { agent: 'א׳', kind: 'לא ידוע', topic: 'פער', content: 'תוכן', effect: 'לא ברורה', source_title: null, source_url: null, published_on: null }
+];
+const REC = { decision: 'להמליץ', rationale: 'נימוק', action: 'buy', quantity: 2, price: 100, amount_ils: 700, main_risk: 'סיכון', holding_period: 'ימים', change_conditions: 'תנאים' };
+const finish = (run, rec = REC, findings = FINDINGS) =>
+  one('SELECT finish_agent_run($1, $2, $3, $4)', [run, { usage: {} }, JSON.stringify(findings), rec]);
+const answer = (id, value, reason = null) => db.query('SELECT decide_recommendation($1, $2, $3, NULL)', [id, value, reason]);
+
+test('a run is saved with its findings, sources and a waiting recommendation', async () => {
+  await db.exec(OWNER);
+  const id = await finish(await start());
+  const rec = (await db.query('SELECT * FROM recommendations WHERE id = $1', [id])).rows[0];
+  assert.deepEqual([rec.user_status, rec.version, rec.is_synthetic, rec.proposed_quantity], ['ממתין', 1, false, 2]);
+  assert.equal(rec.response_window_ends - rec.created_at, 3600_000);
+  assert.deepEqual((await db.query('SELECT publisher, kind FROM recommendation_sources WHERE recommendation_id = $1', [id])).rows, [{ publisher: 'example.com', kind: 'עובדה' }]);
+  assert.equal(await one('SELECT count(*)::int FROM agent_findings'), 2);
+  assert.equal(await one('SELECT status FROM agent_runs'), 'done');
+});
+
+test('only an operator may start, save or answer, and nobody may write to the tables', async () => {
+  await db.exec("INSERT INTO agent_operators (user_sub) VALUES ('owner'); SET LOCAL ROLE authenticated; SAVEPOINT s");
+  for (const claims of ['{"sub":"someone"}', '{"sub":null}', '{}', '']) {
+    for (const sql of ["SELECT start_agent_run('BBB', 'short')", "SELECT finish_agent_run(1, '{}', '[]', '{}')", "SELECT fail_agent_run(1, 'x', '{}')", "SELECT decide_recommendation(1, 'אושר', NULL, NULL)"]) {
+      await db.exec(`SET LOCAL request.jwt.claims = '${claims}'`);
+      await refuses(sql, /not_operator/);
+      await db.exec('ROLLBACK TO s');
+    }
+  }
+  for (const sql of ["INSERT INTO agent_operators VALUES ('someone')", 'SELECT * FROM agent_operators', 'DELETE FROM agent_runs', "UPDATE recommendations SET user_status = 'נדחה'", 'DELETE FROM agent_findings']) {
+    await refuses(sql, /permission denied/);
+    await db.exec('ROLLBACK TO s');
+  }
+  await db.exec('SET LOCAL ROLE anonymous');
+  await refuses("SELECT start_agent_run('BBB', 'short')", /permission denied/);
+});
+
+test('one run at a time, five a day, and an interrupted run does not block', async () => {
+  await db.exec(OWNER);
+  await start();
+  await db.exec('SAVEPOINT s');
+  await refuses("SELECT start_agent_run('BBB', 'short')", /already_running/);
+  await db.exec("ROLLBACK TO s; RESET ROLE; UPDATE agent_runs SET started_at = now() - interval '11 minutes'; SET LOCAL ROLE authenticated");
+  for (let i = 0; i < 4; i++) await db.query("SELECT fail_agent_run($1, 'x', '{}')", [await start()]);
+  assert.equal(await one("SELECT error FROM agent_runs ORDER BY id LIMIT 1"), 'interrupted');
+  await refuses("SELECT start_agent_run('BBB', 'short')", /daily_limit/);
+});
+
+test('no run while the user is unavailable, or for an unknown stock', async () => {
+  await db.exec(OWNER + 'SAVEPOINT s');
+  await refuses("SELECT start_agent_run('ZZZ', 'short')", /unknown_stock/);
+  await db.exec("ROLLBACK TO s; RESET ROLE; UPDATE app_users SET availability = 'לא זמין'; SET LOCAL ROLE authenticated");
+  await refuses("SELECT start_agent_run('BBB', 'short')", /user_unavailable/);
+});
+
+test('a bad result saves nothing', async () => {
+  await db.exec(OWNER);
+  const run = await start();
+  await db.exec('SAVEPOINT s');
+  await assert.rejects(finish(run, { ...REC, main_risk: null }), /recommendations_complete/);
+  await db.exec('ROLLBACK TO s');
+  await assert.rejects(finish(run, REC, [{ ...FINDINGS[0], source_url: null }]), /agent_findings/);
+  await db.exec('ROLLBACK TO s');
+  await assert.rejects(finish(run, REC, [{ ...FINDINGS[0], source_url: 'javascript:alert(1)' }]), /source_url/);
+  await db.exec('ROLLBACK TO s');
+  assert.equal(await one('SELECT count(*)::int FROM agent_findings'), 0);
+});
+
+test('a second run replaces the first answer', async () => {
+  await db.exec(OWNER);
+  const first = await finish(await start());
+  const second = await finish(await start(), { decision: 'להמשיך לעקוב', rationale: 'נימוק' });
+  const { rows } = await db.query('SELECT user_status, version, replaces_id FROM recommendations WHERE id IN ($1, $2) ORDER BY id', [first, second]);
+  assert.deepEqual(rows, [{ user_status: 'פג תוקף', version: 1, replaces_id: null }, { user_status: 'ממתין', version: 2, replaces_id: first }]);
+});
+
+test('an answer is recorded once, in time, and never executes', async () => {
+  await db.exec(OWNER);
+  const id = await finish(await start());
+  await db.exec('SAVEPOINT s');
+  await answer(id, 'נדחה', 'סיכון גבוה');
+  assert.equal(await one('SELECT rejection_reason FROM recommendations WHERE id = $1', [id]), 'סיכון גבוה');
+  await db.exec('ROLLBACK TO s');
+  await answer(id, 'אושר');
+  assert.equal(await one('SELECT count(*)::int FROM executions'), 0);
+  await db.exec('SAVEPOINT s2');
+  await assert.rejects(answer(id, 'נדחה'), /already_decided/);
+  await db.exec('ROLLBACK TO s2');
+  await assert.rejects(answer(1, 'נדחה'), /nothing_to_decide/); // demo data
+  await db.exec(`ROLLBACK TO s; RESET ROLE; UPDATE recommendations SET created_at = now() - interval '2 hours', response_window_ends = now() - interval '1 hour' WHERE id = ${id}; SET LOCAL ROLE authenticated`);
+  await assert.rejects(answer(id, 'אושר'), /window_closed/);
 });

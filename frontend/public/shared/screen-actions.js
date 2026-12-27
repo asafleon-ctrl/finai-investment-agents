@@ -4,7 +4,7 @@
  * כל כפתור מסומן ב-data-action, ולכל שם יש פונקציה ב-ACTIONS.
  * מעבר למסך אחר נעשה בקישור רגיל (<a href>), לא כאן.
  *
- * אין עדיין שמירה בשרת. לכן:
+ * הפעולות כאן לא נשמרות בשרת (אישור ודחייה של המלצה נשמרים, ב-recommendation-live.js). לכן:
  *  - ביצוע, אישור מדיניות והקפאה לא מדווחים על הצלחה, אלא מסבירים שלא נשמר דבר.
  *  - זמינות, חלון מהיר ושגרה נשמרים בדפדפן הזה בלבד.
  */
@@ -15,8 +15,6 @@
   var AVAIL_KEY = 'finai.availability';
   var FAST_KEY = 'finai.fastUntil';
   var ROUTINE_KEY = 'finai.routine';
-  var SIMPLE_NICE_KEY = 'finai.simpleNice';
-  var SIMPLE_NVMI_KEY = 'finai.simpleNvmi';
   var LOCAL_NOTE = 'נשמר בדפדפן הזה בלבד.';
 
   /* ---------- עזרים ---------- */
@@ -282,35 +280,8 @@
     $('#report-no-data').classList.toggle('hidden', hasData);
   }
 
-  /* ---------- 03: מה עוד מחכה לתשובה ---------- */
-  function showSimple() {
-    var badge = $('.fs-badge');
-    if (!badge) return;
-    var answer = read(SIMPLE_NICE_KEY, null);
-    var waiting = (answer ? 0 : 1) + (read(SIMPLE_NVMI_KEY, false) ? 0 : 1);
-    badge.textContent = waiting || '';
-    badge.setAttribute('aria-label', waiting + ' הצעות ממתינות');
-    setText('.fs h1', waiting === 0 ? 'אין הצעות שמחכות לך' : waiting === 1 ? 'יש הצעה אחת שמחכה לך' : 'יש 2 דברים שמחכים להחלטה שלך');
-    $$('[data-action="simple-answer"]').forEach(function (b) { b.hidden = (b.id === 'simple-undo') !== Boolean(answer); });
-    $('#simple-accepted').hidden = answer !== 'accept';
-    $('#simple-rejected').hidden = answer !== 'reject';
-  }
-
   /* ---------- הפעולות ---------- */
   var ACTIONS = {
-    // 03 – התצוגה הפשוטה
-    'simple-forecast': function (b) {
-      var panel = document.getElementById('simple-forecast');
-      panel.hidden = !panel.hidden;
-      b.setAttribute('aria-expanded', String(!panel.hidden));
-      setText('#simple-forecast-label', panel.hidden ? 'הצגת תחזית' : 'הסתרת התחזית');
-    },
-    'simple-answer': function (b) {
-      write(SIMPLE_NICE_KEY, b.getAttribute('data-value') || null);
-      showSimple();
-    },
-    'simple-seen': function () { write(SIMPLE_NVMI_KEY, true); showSimple(); },
-
     'freeze': function () {
       var paused = !read(AVAIL_KEY, true);
       dialog('הקפאת מערכת', [
@@ -323,10 +294,6 @@
     },
     'print': function () { window.print(); },
     'scroll': function (b) { goTo(document.getElementById(b.getAttribute('data-value'))); },
-    'section-tab': function (b) {
-      pick(b, $$('[data-action="section-tab"]'));
-      goTo(document.getElementById(b.getAttribute('data-value')));
-    },
 
     // 01
     'edit-policy': function (b) {
@@ -341,25 +308,6 @@
         'שמירת אישור המדיניות עדיין לא מחוברת לשרת. לכן המדיניות לא אושרה והניסוי לא הופעל.',
         'אפשר להמשיך לדף הבית ולראות את מצב התיק.'
       ], [{ label: 'לדף הבית', href: '02-home-v2.html' }]);
-    },
-
-    // 03
-    'reason': function (b) {
-      var was = b.getAttribute('aria-pressed') === 'true';
-      pick(was ? null : b, $$('[data-action="reason"]'));
-    },
-    'reject': function (b) {
-      var chosen = $('[data-action="reason"][aria-pressed="true"]');
-      var reason = b.getAttribute('data-value') === 'skip' || !chosen ? '' : ' סיבה: ' + chosen.textContent.trim() + '.';
-      $('#reject-fields').classList.add('hidden');
-      $('#reject-done').classList.remove('hidden');
-      setText('#reject-result', 'סימנת דחייה של ההצעה.' + reason + ' זו הדגמה: הדחייה לא נשמרה בשרת, לא בוצעה עסקה ולא השתנו מגבלות.');
-      $('#reject-result').focus();
-    },
-    'reject-undo': function () {
-      $('#reject-fields').classList.remove('hidden');
-      $('#reject-done').classList.add('hidden');
-      $('[data-action="reason"]').focus();
     },
 
     // 04
@@ -550,7 +498,6 @@
       input.value = '';
       chat(text);
     });
-    showSimple();
     showFast();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

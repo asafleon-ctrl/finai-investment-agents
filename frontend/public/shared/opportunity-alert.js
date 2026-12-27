@@ -27,7 +27,6 @@
   var MUTE_KEY = 'finai.alerts.muted';
   var AVAIL_KEY = 'finai.availability';
   var QUEUE_KEY = 'finai.alerts.queue';
-  var DEMO_KEY = 'finai.alerts.demoShown';
   var RECOMMENDATION_URL = '03-recommendation.html';
 
   /* ---------- storage (best effort) ---------- */
@@ -473,7 +472,6 @@
 
   /* ---------- demo trigger ----------
    * ?demo-alert בכתובת – התראת הדגמה.
-   * בדף הבית – התראת הדגמה אחת לכל סשן.
    * כדי שהצליל יישמע בדיוק כשההתראה קופצת, ההדגמה ממתינה עד שהדפדפן מתיר צליל
    * (מיד אם כבר לחצו בעמוד קודם באתר; אחרת אחרי הלחיצה הראשונה בעמוד).
    */
@@ -485,14 +483,6 @@
   function boot() {
     var params = new URLSearchParams(location.search);
     if (params.has('demo-alert')) { demoWithSound(300); return; }
-    if (/02-home/.test(location.pathname)) {
-      var seen = false;
-      try { seen = sessionStorage.getItem(DEMO_KEY) === '1'; } catch (e) { /* ignore */ }
-      if (!seen) {
-        try { sessionStorage.setItem(DEMO_KEY, '1'); } catch (e) { /* ignore */ }
-        demoWithSound(3800);
-      }
-    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

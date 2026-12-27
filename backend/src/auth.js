@@ -1,6 +1,9 @@
-import { createRemoteJWKSet, errors, jwtVerify } from 'jose';
+import { createRemoteJWKSet, decodeJwt, errors, jwtVerify } from 'jose';
 
 export class Unauthorized extends Error {}
+
+/** When an already verified token stops working, in milliseconds. */
+export const tokenExpiry = (token) => decodeJwt(token).exp * 1000;
 
 /** Returns a function that checks a request's Neon Auth token and returns the raw token. */
 export function createAuthenticator(authUrl) {
