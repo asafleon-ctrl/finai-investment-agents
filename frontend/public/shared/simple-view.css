@@ -131,3 +131,21 @@ dialog.fs::backdrop{background:rgba(0,0,0,.65)}
   .fs-badge{position:absolute;top:0;inset-inline-end:0;margin:0}
   #main-content{padding:12px}
 }
+
+/* ביצוע מדומה */
+.fs.narrow{max-width:720px}
+.fs [hidden]{display:none!important}
+.fs .list .row{flex-wrap:wrap}
+.fs .stepper{display:flex;align-items:center;justify-content:center;gap:24px;margin:8px 0}
+.fs .stepper button{width:56px;height:56px;border-radius:50%;border:1px solid var(--green);color:var(--green);font-size:28px}
+.fs .stepper button:disabled{opacity:.35}
+.fs .stepper output{font-size:44px;font-weight:700;min-width:64px;text-align:center;color:var(--text)}
+.fs input[type=range]{width:100%;accent-color:var(--green);min-height:32px}
+.fs .amount{width:130px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:#0f131c!important;color:var(--text);text-align:center}
+.fs .big-row{font-size:20px}
+@media (max-width:860px){
+  body>header>div:only-child{display:flex!important}
+  body>header>div:only-child>:not(:first-child){display:none}
+  body>header>div:only-child>:first-child>:not([data-header-icons]){display:none}
+}
+
