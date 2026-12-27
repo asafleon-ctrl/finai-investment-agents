@@ -1,0 +1,81 @@
+/* FinAI – התצוגה הפשוטה בראש מסך ההמלצות. */
+.fs{--panel:#121826;--panel-2:#1a2233;--line:#2a344a;--text:#f8fafc;--body:#d5dce8;--muted:#a3b0c4;--green:#34d399;--amber:#fbbf24;--red:#f87171;
+  max-width:1040px;margin-inline:auto;color:var(--body);font-size:16px;line-height:1.55;font-variant-numeric:tabular-nums}
+.fs h1{font-size:28px;font-weight:700;color:var(--text);line-height:1.3}
+.fs h2{font-size:20px;font-weight:600;color:var(--text);margin:32px 0 12px}
+.fs h3{font-size:18px;font-weight:600;color:var(--text)}
+.fs h4{font-size:16px;font-weight:600;color:var(--text);margin-bottom:4px}
+.fs .stamp,.fs .label,.fs .note{color:var(--muted);font-size:14px}
+.fs .note{margin-top:8px}
+.fs .card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.fs .money{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px;margin-top:20px}
+.fs .big{font-size:34px;font-weight:700;color:var(--text);line-height:1.25}
+.fs .mid{font-size:24px;font-weight:600;color:var(--text)}
+.fs .up{color:var(--green);font-weight:600}
+.fs .down{color:var(--red)}
+.fs summary{cursor:pointer;list-style:none}
+.fs summary::-webkit-details-marker{display:none}
+.fs .help summary{display:inline-flex;align-items:center;min-height:36px;color:var(--green);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.fs .help p{background:var(--panel-2);border-radius:8px;padding:10px 12px;font-size:14px}
+.fs .rec{border-color:#10b981}
+.fs .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center}
+.fs .tag{border:1px solid var(--amber);color:var(--amber);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600}
+.fs .explain{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.fs .explain .box:first-child{grid-column:1/-1}
+.fs .box{background:var(--panel-2);border-radius:8px;padding:14px 16px}
+.fs .scen{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.fs .scen div{border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}
+.fs .scen b{display:block;font-size:20px}
+.fs .agents{margin-top:16px}
+.fs .agents details{border-top:1px solid var(--line)}
+.fs .agents summary{display:flex;gap:12px;align-items:center;min-height:56px}
+.fs .agents summary::after{content:'expand_more';font-family:'Material Symbols Outlined';margin-inline-start:auto;font-size:22px}
+.fs .agents details[open] summary::after{content:'expand_less'}
+.fs .glyph{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--green);color:var(--green);font-weight:600}
+.fs .agents strong{display:block;color:var(--text)}
+.fs .agents .q{color:var(--muted);font-size:14px}
+.fs .agents ul{padding-inline-start:48px;padding-bottom:14px;font-size:15px}
+.fs .kind{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:4px;padding:0 6px;margin-inline-end:6px;color:var(--text)}
+.fs .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.fs .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:8px;border:1px solid var(--line);color:var(--text);font-weight:600}
+.fs .btn.primary{background:#10b981;border-color:#10b981;color:#04130d}
+.fs .wide{flex:1 1 100%}
+.fs .result{margin:12px 0 8px;color:var(--text)}
+.fs .result a{color:var(--green);text-decoration:underline}
+.fs [hidden]{display:none}
+.fs .list{display:grid;gap:8px}
+.fs .row{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:64px;padding:12px 16px}
+.fs .row strong{display:block;color:var(--text)}
+
+.fs-full{border-top:1px solid #3c4a42;padding-top:8px}
+.fs-full>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:600;color:#4edea3}
+.fs-full[open]>summary{margin-bottom:16px}
+
+.fs-badge{margin-inline-start:auto;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#fbbf24;color:#1c1300;font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.fs-badge:empty{display:none}
+
+@media (max-width:860px){
+  .fs h1{font-size:24px}
+  .fs .money{grid-template-columns:1fr 1fr}
+  .fs .money .total{grid-column:1/-1}
+  .fs .explain{grid-template-columns:1fr}
+  .fs .card{padding:14px}
+  .fs .actions .btn{flex:1 1 100%}
+  .fs .agents ul{padding-inline-start:16px}
+}
+
+/* טלפון: תפריט הצד נשאר מימין ומתכווץ לאייקונים, והכותרת מתקצרת. */
+@media (max-width:860px){
+  body>aside>div:first-child>*:nth-child(n+4){display:none}
+  body>aside>div:first-child{white-space:normal}
+  body>header{padding:8px}
+  body>header>div:last-child,body>header>div:first-child>div:not([data-header-icons]),body>header nav{display:none}
+  aside[aria-label="תפריט ניווט ראשי"]{width:60px}
+  aside[aria-label="תפריט ניווט ראשי"]>div:last-child,
+  aside[aria-label="תפריט ניווט ראשי"]>div:first-child>*:not(nav){display:none}
+  aside[aria-label="תפריט ניווט ראשי"] nav{padding:4px}
+  aside[aria-label="תפריט ניווט ראשי"] nav a{position:relative;justify-content:center;min-height:48px;padding:0}
+  aside[aria-label="תפריט ניווט ראשי"] nav .font-label-md{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .fs-badge{position:absolute;top:0;inset-inline-end:0;margin:0}
+  #main-content{padding:12px}
+}

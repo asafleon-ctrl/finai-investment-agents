@@ -146,6 +146,7 @@
   </style>
 <link href="../shared/a11y.css" rel="stylesheet"/>
 <link href="../shared/screen-actions.css" rel="stylesheet"/>
+<link href="../shared/simple-view.css" rel="stylesheet"/>
 <script src="../shared/config.js"></script>
 <script src="../shared/finai-auth.js"></script>
 </head>
@@ -270,6 +271,7 @@
 <a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg bg-surface-container-high text-primary font-title border-e-2 border-primary" href="03-recommendation.html" aria-current="page">
 <span aria-hidden="true" class="material-symbols-outlined text-lg">smart_toy</span>
 <span class="font-label-md text-label-md font-bold">המלצות</span>
+<span class="fs-badge"></span>
 </a>
 <a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" href="04-simulated-execution.html">
 <span aria-hidden="true" class="material-symbols-outlined text-lg">candlestick_chart</span>
@@ -345,6 +347,129 @@
 </aside>
 <!-- Main Content Canvas (Scrollable) -->
 <main class="flex-1 overflow-y-auto bg-surface p-6 space-y-6" id="main-content" tabindex="-1">
+<div class="fs">
+    <h1>יש 2 דברים שמחכים להחלטה שלך</h1>
+    <p class="stamp">נתוני דוגמה · עודכנו ב-10:42 · מצב: זמינות לתגובה תוך שעה</p>
+
+    <section class="money" aria-label="מצב הכסף">
+      <div class="card total">
+        <div class="label">כמה שווה התיק עכשיו</div>
+        <div class="big">₪31,420</div>
+        <div class="up">▲ רווח של ₪1,420 מאז ההתחלה (4.73%)</div>
+        <div class="label">התחלנו עם ₪30,000. הרווח לפני מס.</div>
+      </div>
+      <div class="card">
+        <div class="label">מושקע במניות</div>
+        <div class="mid">₪25,180</div>
+      </div>
+      <div class="card">
+        <div class="label">מזומן שעוד לא הושקע</div>
+        <div class="mid">₪6,240</div>
+      </div>
+    </section>
+
+    <details class="help">
+      <summary>מתי המערכת עוצרת אם מפסידים?</summary>
+      <p>אם התיק יירד ל-₪28,500 (הפסד של 5%), המערכת תבקש לבדוק מה קורה. אם יירד ל-₪27,000 (10%), היא תפסיק להציע קניות חדשות עד החלטה מפורשת. זו לא תקרה מובטחת: ההפסד יכול להיות גדול יותר.</p>
+    </details>
+
+    <h2>1. הצעה לקנות: נייס (NICE)</h2>
+    <article class="card rec">
+      <div class="top">
+        <h3>לקנות בסכום של ₪3,200, לטווח קצר</h3>
+        <span class="tag amber">נותרו 38 דקות להגיב</span>
+      </div>
+
+      <div class="explain">
+        <div class="box">
+          <h4>מה זו נייס?</h4>
+          <p>חברת תוכנה ישראלית. היא מוכרת לארגונים מערכות לניהול שירות לקוחות ולאיתור הונאות.</p>
+        </div>
+        <div class="box">
+          <h4>למה מציעים?</h4>
+          <p>ההכנסות משירותי הענן שלה גדלות מהר, והמחיר נראה נמוך ביחס לרווח הצפוי.</p>
+        </div>
+        <div class="box">
+          <h4>מה עלול להשתבש?</h4>
+          <p>אם חברות בארה״ב ידחו קניות של תוכנה, הגדילה עלולה להאט והמניה לרדת.</p>
+        </div>
+      </div>
+
+      <div class="agents">
+        <h4 style="color:var(--text);margin-bottom:8px">איך הגענו להצעה? אפשר להתעמק בכל קבוצה</h4>
+        <details>
+          <summary><span class="glyph">א׳</span><span><strong>מה קורה בשוק?</strong><span class="q">מחקר וניתוח שוק</span></span></summary>
+          <ul>
+            <li><span class="kind">עובדה</span>ההכנסות משירותי ענן גדלו ב-18% בשנה.</li>
+            <li><span class="kind">פרשנות</span>המחיר נמוך יחסית לחברות דומות.</li>
+          </ul>
+        </details>
+        <details>
+          <summary><span class="glyph">ב׳</span><span><strong>מה קורה בעולם?</strong><span class="q">מודיעין וחדשות</span></span></summary>
+          <ul>
+            <li><span class="kind">פרשנות</span>ייתכן שחברות גדולות בארה״ב יצמצמו תקציבי תוכנה.</li>
+            <li><span class="kind">לא ידוע</span>איך הרכישה האחרונה באירופה תשפיע על הרווח.</li>
+          </ul>
+        </details>
+        <details>
+          <summary><span class="glyph">ג׳</span><span><strong>האם זה מתאים לך?</strong><span class="q">התאמה אישית</span></span></summary>
+          <ul>
+            <li>יש מספיק מזומן בתיק לטווח קצר: ₪3,850.</li>
+            <li>רמת הסיכון שבחרת: בינונית.</li>
+            <li>מגבלת הפיזור למניה אחת היא הצעה שממתינה לאישור שלך.</li>
+          </ul>
+        </details>
+        <details>
+          <summary><span class="glyph">ד׳</span><span><strong>מה כדאי לעשות?</strong><span class="q">ניהול והחלטה</span></span></summary>
+          <ul>
+            <li>החלטה על המניה: להמליץ.</li>
+            <li>פעולה מוצעת: לקנות ב-₪3,200.</li>
+            <li>אפשר גם לא לעשות כלום ולהשאיר את הכסף במזומן.</li>
+          </ul>
+        </details>
+      </div>
+
+      <div class="actions">
+        <button class="btn wide" type="button" data-action="simple-forecast" aria-expanded="false" aria-controls="simple-forecast"><span class="material-symbols-outlined" aria-hidden="true">query_stats</span><span id="simple-forecast-label">הצגת תחזית</span></button>
+      </div>
+      <div class="box" id="simple-forecast" style="margin-top:10px" hidden>
+        <h4>מה עשוי לקרות ב-3 עד 5 ימים, עם ₪3,200</h4>
+        <div class="scen">
+          <div>אם הולך טוב: המניה עולה ב-4.1%<b class="up">+ ₪131</b></div>
+          <div>אם הולך פחות טוב: המניה יורדת ב-2.8%<b class="down">− ₪90</b></div>
+        </div>
+        <p class="note">זו הערכה של הסוכנים ולא הבטחה. המספרים לפני עמלות, והמניה יכולה לרדת גם יותר. עודכן ב-10:42.</p>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" type="button" data-action="simple-answer" data-value="accept">קבלת ההצעה</button>
+        <button class="btn" type="button" data-action="simple-answer" data-value="reject">דחייה</button>
+      </div>
+      <p class="note">קבלה עדיין לא קונה כלום. הביצוע נעשה במסך נפרד, אחרי בדיקה מחדש.</p>
+      <div role="status">
+        <p class="result" id="simple-accepted" hidden>ההצעה התקבלה. עדיין לא נקנה כלום, והבחירה נשמרה בדפדפן הזה בלבד. <a href="04-simulated-execution.html">מעבר לביצוע מדומה</a></p>
+        <p class="result" id="simple-rejected" hidden>ההצעה נדחתה. לא בוצעה שום פעולה, והבחירה נשמרה בדפדפן הזה בלבד.</p>
+      </div>
+      <button class="btn" type="button" data-action="simple-answer" data-value="" id="simple-undo" hidden>ביטול</button>
+    </article>
+
+    <h2>2. הצעה להקטין: נובה (NVMI)</h2>
+    <a class="card row" href="05-holdings.html" data-action="simple-seen">
+      <span><strong>כדאי לשקול למכור חלק מהמניות</strong>הסיבה שבגללה קנינו נחלשה.</span>
+      <span class="btn">לפרטים</span>
+    </a>
+
+    <h2>המניות שלך</h2>
+    <div class="list">
+      <div class="card row"><span><strong>טבע</strong>תרופות</span><span class="up">▲ רווח ₪480</span></div>
+      <div class="card row"><span><strong>מגדל</strong>ביטוח</span><span class="up">▲ רווח ₪410</span></div>
+      <div class="card row"><span><strong>נובה</strong>ציוד לייצור שבבים</span><span class="up">▲ רווח ₪210</span></div>
+    </div>
+    <p class="note">רווח "לא ממומש": הוא משתנה עם המחיר ויהפוך לסופי רק במכירה.</p>
+</div>
+<details class="fs-full">
+<summary>הניתוח המלא של ההצעה לנייס (מקורות, מחלוקות, עלויות ודחייה עם משוב)</summary>
+<div class="space-y-6">
 <!-- Breadcrumbs & Screen Title Section -->
 <div class="flex flex-col gap-2">
 <nav aria-label="נתיב ניווט" class="flex items-center gap-2 text-label-sm font-label-sm text-on-surface-variant">
@@ -357,9 +482,9 @@
 <div class="flex flex-wrap items-center justify-between gap-4">
 <div>
 <div class="flex items-center gap-3">
-<h1 class="text-headline-lg font-headline-lg font-bold text-on-surface tracking-tight">
+<h2 class="text-headline-lg font-headline-lg font-bold text-on-surface tracking-tight">
                 המלצת השקעה מנומקת: נייס בע״מ (NICE)
-              </h1>
+              </h2>
 <span class="bg-primary/10 border border-primary/30 text-primary text-label-sm font-label-sm px-2.5 py-0.5 rounded font-bold">
                 קנייה מומלצת
               </span>
@@ -862,6 +987,8 @@
 </div>
 </section>
 </div>
+</div>
+</details>
 </main>
 </div>
 <script src="../shared/opportunity-alert.js" defer></script>
