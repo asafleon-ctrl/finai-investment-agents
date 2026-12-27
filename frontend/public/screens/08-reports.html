@@ -110,6 +110,7 @@
     }
   </script>
 <link href="../shared/a11y.css" rel="stylesheet"/>
+<link href="../shared/screen-actions.css" rel="stylesheet"/>
 <script src="../shared/config.js"></script>
 <script src="../shared/finai-auth.js"></script>
 </head>
@@ -251,11 +252,11 @@
 </div>
 <!-- Trailing Actions -->
 <div class="flex items-center gap-space-sm">
-<button class="px-space-md py-1.5 rounded-lg bg-surface-container-high border border-outline-variant text-on-surface text-label-md font-label-md hover:bg-surface-container-highest flex items-center gap-1.5 transition-colors">
+<button data-action="export-report" aria-label="ייצוא דוח" type="button" class="px-space-md py-1.5 rounded-lg bg-surface-container-high border border-outline-variant text-on-surface text-label-md font-label-md hover:bg-surface-container-highest flex items-center gap-1.5 transition-colors">
 <span aria-hidden="true" class="material-symbols-outlined text-base" data-icon="file_download">file_download</span>
 <span class="hidden sm:inline">ייצוא דוח מלא (PDF/CSV)</span>
 </button>
-<button class="px-space-md py-1.5 rounded-lg bg-error-container/20 border border-error text-error text-label-md font-label-md hover:bg-error-container/40 flex items-center gap-1.5 transition-colors">
+<button data-action="freeze" type="button" class="px-space-md py-1.5 rounded-lg bg-error-container/20 border border-error text-error text-label-md font-label-md hover:bg-error-container/40 flex items-center gap-1.5 transition-colors">
 <span aria-hidden="true" class="material-symbols-outlined text-base" data-icon="ac_unit">ac_unit</span>
 <span>הקפאת מערכת</span>
 </button>
@@ -289,35 +290,36 @@
 </div>
 <!-- Export controls & Time select -->
 <div class="flex items-center gap-space-sm flex-wrap">
-<select aria-label="בחירת טווח זמן לדוח" class="bg-surface-container-high border border-outline-variant text-on-surface text-label-md font-label-md rounded-lg px-space-md py-1.5 focus:border-primary focus:ring-0">
-<option>מתחילת הניסוי (מצטבר)</option>
-<option>חודש אחרון (אוקטובר 2026)</option>
-<option>שבוע אחרון</option>
+<select id="report-range" aria-label="בחירת טווח זמן לדוח" class="bg-surface-container-high border border-outline-variant text-on-surface text-label-md font-label-md rounded-lg px-space-md py-1.5 focus:border-primary focus:ring-0">
+<option value="all">מתחילת הניסוי (מצטבר)</option>
+<option value="month">חודש אחרון (אוקטובר 2026)</option>
+<option value="week">שבוע אחרון</option>
 </select>
-<button class="px-space-md py-1.5 rounded-lg bg-surface-container-high border border-outline-variant hover:bg-surface-container-highest text-on-surface text-label-md font-label-md flex items-center gap-1 transition-colors">
+<button data-action="report-csv" type="button" class="px-space-md py-1.5 rounded-lg bg-surface-container-high border border-outline-variant hover:bg-surface-container-highest text-on-surface text-label-md font-label-md flex items-center gap-1 transition-colors">
 <span aria-hidden="true" class="material-symbols-outlined text-base" data-icon="download">download</span>
 <span>הורדת נתוני גלם (CSV)</span>
 </button>
-<button class="px-space-md py-1.5 rounded-lg bg-primary text-on-primary font-title text-label-md hover:bg-primary-container flex items-center gap-1 transition-all shadow-sm">
+<button data-action="print" type="button" class="px-space-md py-1.5 rounded-lg bg-primary text-on-primary font-title text-label-md hover:bg-primary-container flex items-center gap-1 transition-all shadow-sm">
 <span aria-hidden="true" class="material-symbols-outlined text-base" data-icon="verified">verified</span>
-<span>ייצוא דוח חתום דיגיטלית (Audit PDF)</span>
+<span>הדפסה / שמירה כ-PDF</span>
 </button>
 </div>
 </div>
 <!-- Report Tabs -->
 <div class="flex items-center gap-space-lg border-b border-outline-variant">
-<button class="text-primary border-b-2 border-primary pb-2.5 font-title font-bold flex items-center gap-2 text-label-md">
+<button data-action="report-tab" data-value="short" aria-pressed="true" type="button" class="text-on-surface-variant hover:text-on-surface pb-2.5 text-label-md font-medium transition-colors flex items-center gap-2">
 <span aria-hidden="true" class="material-symbols-outlined text-lg" data-icon="analytics">analytics</span>
               דוח קצר (תמצית כספית ותקינות)
             </button>
-<button class="text-on-surface-variant hover:text-on-surface pb-2.5 text-label-md font-medium transition-colors flex items-center gap-2">
+<button data-action="report-tab" data-value="detailed" aria-pressed="false" type="button" class="text-on-surface-variant hover:text-on-surface pb-2.5 text-label-md font-medium transition-colors flex items-center gap-2">
 <span aria-hidden="true" class="material-symbols-outlined text-lg" data-icon="troubleshoot">troubleshoot</span>
               דוח אבחון מפורט (עסקאות, משוב ותקלות)
             </button>
 </div>
 </section>
+<p class="hidden p-space-md rounded-lg border border-outline-variant bg-surface-container text-body-md text-on-surface" id="report-no-data" role="status">לא ניתן להערכה: נתוני הדוגמה הם מצטברים מתחילת הניסוי, ואין פילוח לטווח הזה.</p>
 <!-- 2. Section 1: KPI Tiles (תמונת מצב כספית מצרפית) -->
-<section class="space-y-space-sm">
+<section data-report="short" class="space-y-space-sm">
 <div class="flex items-center justify-between">
 <h3 class="text-title font-title text-on-surface flex items-center gap-2">
 <span class="w-1.5 h-4 bg-primary rounded-full"></span>
@@ -397,7 +399,7 @@
 </div>
 </section>
 <!-- 3. Section 2: טבלת השוואת תיקי משנה -->
-<section class="space-y-space-sm">
+<section data-report="short" class="space-y-space-sm">
 <div class="flex items-center justify-between">
 <h3 class="text-title font-title text-on-surface flex items-center gap-2">
 <span class="w-1.5 h-4 bg-primary rounded-full"></span>
@@ -483,7 +485,7 @@
 </div>
 </section>
 <!-- 4. Section 3: טבלת יעדים מספריים ובקרת איכות הניסוי -->
-<section class="space-y-space-sm">
+<section data-report="short" class="space-y-space-sm">
 <div class="space-y-0.5">
 <h3 class="text-title font-title text-on-surface flex items-center gap-2">
 <span class="w-1.5 h-4 bg-primary rounded-full"></span>
@@ -601,7 +603,7 @@
 </div>
 </section>
 <!-- 5. Section 4: תצוגה מקדימה לאבחון (Diagnostic Funnel, משוב ותקרית לדוגמה) -->
-<section class="grid grid-cols-1 lg:grid-cols-2 gap-space-lg">
+<section data-report="detailed" class="grid grid-cols-1 lg:grid-cols-2 gap-space-lg">
 <!-- Left Column: משפך המלצות וביצועים (סוכן ד׳) -->
 <div class="bg-surface-container border border-outline-variant rounded-lg p-space-md space-y-space-md flex flex-col justify-between">
 <div class="space-y-space-sm">
@@ -748,5 +750,6 @@
 </div>
 </div>
 <script src="../shared/opportunity-alert.js" defer></script>
+<script src="../shared/screen-actions.js" defer></script>
 <script src="../shared/accessibility.js" defer></script>
 </body></html>

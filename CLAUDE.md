@@ -71,6 +71,7 @@ Screen numbering (follows PRD §8): 01 onboarding-settings, 02 home-v2, 03 recom
 
 ## UI conventions
 - Sidebar (`<nav aria-label="תפריט צד">`, same 8 items and order on every screen, static `href`s): דף הבית, המלצות, ביצוע מדומה, החזקות, עוזר אישי, התראות והיסטוריה, דוחות, היכרות והגדרות. The sidebar and the header icons (`data-header-icons`, first in the header) sit on the right at every width. No `href="#"` placeholders; `frontend/test/navigation.test.js` enforces this.
+- Every button does something: navigation is an `<a href>`, any other action is a `data-action` handled in `frontend/public/shared/screen-actions.js` (`frontend/test/buttons.test.js` fails on a dead button). An action that is not saved on the server must say so and never report success.
 - `dir="rtl" lang="he"`, Rubik font, dark theme, tokens from DESIGN.md.
 - Colors: emerald = positive/active, amber = 5% review and human-in-the-loop, crimson only for 10% freeze, breaches and losses.
 - Use tabular numbers. Use CSS logical properties (`inline-start`/`inline-end`), not left/right.

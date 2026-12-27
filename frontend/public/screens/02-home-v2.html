@@ -114,6 +114,7 @@
     }
   </script>
 <link href="../shared/a11y.css" rel="stylesheet"/>
+<link href="../shared/screen-actions.css" rel="stylesheet"/>
 <script src="../shared/config.js"></script>
 <script src="../shared/finai-auth.js"></script>
 </head>
@@ -169,14 +170,14 @@
 <!-- Trailing Actions & Profiling -->
 <div class="flex items-center gap-space-md">
 <div class="flex items-center gap-space-sm">
-<button class="hidden sm:inline-flex items-center gap-1.5 px-space-md py-1.5 rounded-lg border border-outline-variant text-on-surface font-label-md text-label-md hover:bg-surface-container-high active:scale-[0.99] transition-all">
+<button data-action="freeze" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-space-md py-1.5 rounded-lg border border-outline-variant text-on-surface font-label-md text-label-md hover:bg-surface-container-high active:scale-[0.99] transition-all">
 <span aria-hidden="true" class="material-symbols-outlined text-[16px] text-tertiary" data-icon="pause_circle">pause_circle</span>
 <span>הקפאת מערכת</span>
 </button>
-<button class="inline-flex items-center gap-1.5 px-space-md py-1.5 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md font-bold hover:brightness-110 active:scale-[0.99] transition-all shadow-sm">
+<a href="04-simulated-execution.html" class="inline-flex items-center gap-1.5 px-space-md py-1.5 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md font-bold hover:brightness-110 active:scale-[0.99] transition-all shadow-sm">
 <span aria-hidden="true" class="material-symbols-outlined text-[16px]" data-icon="play_arrow">play_arrow</span>
 <span>הפעלה מדומה</span>
-</button>
+</a>
 </div>
 </div>
 </header>
@@ -358,5 +359,6 @@
 <script src="../shared/finai-data.js" defer></script>
 <script src="../shared/home-live.js" defer></script>
 <script src="../shared/opportunity-alert.js" defer></script>
+<script src="../shared/screen-actions.js" defer></script>
 <script src="../shared/accessibility.js" defer></script>
 </body></html>

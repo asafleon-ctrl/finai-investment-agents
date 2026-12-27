@@ -131,6 +131,7 @@
     }
   </style>
 <link href="../shared/a11y.css" rel="stylesheet"/>
+<link href="../shared/screen-actions.css" rel="stylesheet"/>
 <script src="../shared/config.js"></script>
 <script src="../shared/finai-auth.js"></script>
 </head>
@@ -376,16 +377,17 @@
                     סכום מוקצה להשקעה (₪):
                   </label>
 <div class="relative mt-2">
-<input class="w-full bg-surface-container-low border border-outline focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2 text-headline-md font-bold text-on-surface font-mono text-start rtl:text-start" id="allocAmount" type="text" value="3,200"/>
+<input class="w-full bg-surface-container-low border border-outline focus:border-primary focus:ring-1 focus:ring-primary rounded px-3 py-2 text-headline-md font-bold text-on-surface font-mono text-start rtl:text-start" id="allocAmount" inputmode="decimal" aria-describedby="alloc-error" type="text" value="3,200"/>
 <span class="absolute inset-y-0 end-0 flex items-center pe-3 text-outline font-bold">₪ ILS</span>
 </div>
+<p class="text-label-sm text-error mt-1" id="alloc-error" role="status"></p>
 <!-- Quick Chips -->
 <div class="flex items-center gap-2 mt-3 flex-wrap">
 <span class="text-label-sm text-outline">בחירה מהירה:</span>
-<button class="px-2.5 py-1 text-label-sm rounded bg-surface-container hover:bg-surface-container-high border border-outline-variant text-on-surface transition-colors tabular-numbers" type="button">₪1,600</button>
-<button class="px-2.5 py-1 text-label-sm rounded bg-surface-container hover:bg-surface-container-high border border-outline-variant text-on-surface transition-colors tabular-numbers" type="button">₪2,400</button>
-<button class="px-2.5 py-1 text-label-sm rounded bg-primary/20 text-primary border border-primary/40 font-bold transition-colors tabular-numbers" type="button">₪3,200 (מומלץ)</button>
-<button class="px-2.5 py-1 text-label-sm rounded bg-surface-container hover:bg-surface-container-high border border-outline-variant text-on-surface transition-colors tabular-numbers" type="button">מקסימום ₪3,850</button>
+<button data-action="amount" data-value="1600" aria-pressed="false" class="px-2.5 py-1 text-label-sm rounded bg-surface-container hover:bg-surface-container-high border border-outline-variant text-on-surface transition-colors tabular-numbers" type="button">₪1,600</button>
+<button data-action="amount" data-value="2400" aria-pressed="false" class="px-2.5 py-1 text-label-sm rounded bg-surface-container hover:bg-surface-container-high border border-outline-variant text-on-surface transition-colors tabular-numbers" type="button">₪2,400</button>
+<button data-action="amount" data-value="3200" aria-pressed="true" class="px-2.5 py-1 text-label-sm rounded bg-surface-container hover:bg-surface-container-high border border-outline-variant text-on-surface transition-colors tabular-numbers" type="button">₪3,200 (מומלץ)</button>
+<button data-action="amount" data-value="3850" aria-pressed="false" class="px-2.5 py-1 text-label-sm rounded bg-surface-container hover:bg-surface-container-high border border-outline-variant text-on-surface transition-colors tabular-numbers" type="button">מקסימום ₪3,850</button>
 </div>
 </div>
 <!-- Price and Units Breakdown -->
@@ -398,17 +400,17 @@
 <div class="mt-3 p-2.5 bg-surface-container rounded border border-outline-variant/60">
 <div class="flex items-center justify-between">
 <span class="text-body-sm text-on-surface">כמות מניות מחושבת:</span>
-<span class="text-headline-md font-bold text-primary font-mono tabular-numbers">4 מניות</span>
+<span class="text-headline-md font-bold text-primary font-mono tabular-numbers" data-calc="units">4 מניות</span>
 </div>
 <div class="text-label-sm text-outline mt-1 flex justify-between">
 <span>סך שווי קנייה ביחידות שלמות:</span>
-<span class="font-mono text-on-surface tabular-numbers">₪2,738.00</span>
+<span class="font-mono text-on-surface tabular-numbers" data-calc="value">₪2,738.00</span>
 </div>
 </div>
 </div>
 <div class="mt-2 text-label-sm text-on-surface-variant flex items-center justify-between bg-surface-container-low px-2 py-1.5 rounded">
 <span>יתרת מזומן שלא נוצלה מעיגול:</span>
-<span class="font-mono text-tertiary tabular-numbers">+₪462.00 תישאר במזומן</span>
+<span class="font-mono text-tertiary tabular-numbers" data-calc="left">+₪462.00 תישאר במזומן</span>
 </div>
 </div>
 </div>
@@ -422,23 +424,22 @@
 <div class="flex items-center justify-between text-body-sm mb-2">
 <div class="flex items-center gap-2">
 <span class="font-semibold text-on-surface">מדד ריכוז תיק לאחר ביצוע נייס (NICE):</span>
-<span class="text-xs bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 rounded">עומד במדיניות הפיזור</span>
+<span class="text-xs bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 rounded">מדיניות הפיזור ממתינה לאישור</span>
 </div>
 <div class="text-label-sm font-mono">
-<strong class="text-primary tabular-numbers">13.7%</strong> <span class="text-outline">/ תקרה מרבית 20.0%</span>
+<strong class="text-primary tabular-numbers" data-calc="share">13.7%</strong> <span class="text-outline">· תקרה: הצעה – ממתין לאישור</span>
 </div>
 </div>
 <!-- Custom Progress Bar -->
 <div class="w-full bg-surface-container-high h-2.5 rounded-full overflow-hidden relative">
 <!-- Permitted zone indicator -->
-<div class="bg-primary h-full rounded-full transition-all duration-300" style="width: 68.5%;"></div>
-<!-- Safety Marker at 20% limit (relative position) -->
-<div class="absolute top-0 bottom-0 right-[100%] w-0.5 bg-error"></div>
+<div class="bg-primary h-full rounded-full transition-all duration-300" data-calc-bar style="width: 13.7%;"></div>
+
 </div>
 <div class="flex justify-between items-center text-label-sm text-outline mt-1.5 font-mono">
 <span>משקל בתיק קצר נוכחי: 0%</span>
-<span>צפי לאחר ביצוע: 13.7% (₪2,738 מתוך ₪20,000)</span>
-<span class="text-on-surface-variant">מגבלת ביקורת: 20.0%</span>
+<span data-calc="forecast">צפי לאחר ביצוע: 13.7% (₪2,738 מתוך ₪20,000)</span>
+<span class="text-on-surface-variant">מתוך הון התיק הקצר</span>
 </div>
 </div>
 </div>
@@ -475,10 +476,10 @@
 </thead>
 <tbody class="divide-y divide-outline-variant/40 font-mono">
 <tr>
-<td class="py-2.5 text-on-surface font-sans">שווי מניות נרכשות (4 יח׳ NICE)</td>
-<td class="py-2.5 text-outline">4 × ₪684.50</td>
+<td class="py-2.5 text-on-surface font-sans" data-calc="row">שווי מניות נרכשות (4 יח׳ NICE)</td>
+<td class="py-2.5 text-outline" data-calc="basis">4 × ₪684.50</td>
 <td class="py-2.5 text-outline">ILS ₪</td>
-<td class="py-2.5 text-end text-on-surface font-bold tabular-numbers">₪2,738.00</td>
+<td class="py-2.5 text-end text-on-surface font-bold tabular-numbers" data-calc="value">₪2,738.00</td>
 </tr>
 <tr>
 <td class="py-2.5 text-on-surface font-sans">
@@ -487,7 +488,7 @@
 </td>
 <td class="py-2.5 text-outline">0.08% על שווי הפקודה</td>
 <td class="py-2.5 text-outline">ILS ₪</td>
-<td class="py-2.5 text-end text-on-surface tabular-numbers">₪2.19</td>
+<td class="py-2.5 text-end text-on-surface tabular-numbers" data-calc="fee">₪2.19</td>
 </tr>
 <tr>
 <td class="py-2.5 text-on-surface font-sans">
@@ -501,7 +502,7 @@
 <td class="py-3 text-on-surface font-sans text-title">סך חיוב כולל ממזומן התיק</td>
 <td class="py-3 text-outline font-sans text-xs">מנוכה ישירות מיתרת השקלים</td>
 <td class="py-3 text-outline">ILS ₪</td>
-<td class="py-3 text-end text-primary text-title tabular-numbers">₪2,740.19</td>
+<td class="py-3 text-end text-primary text-title tabular-numbers" data-calc="total">₪2,740.19</td>
 </tr>
 </tbody>
 </table>
@@ -521,11 +522,11 @@
 </div>
 <div class="flex justify-between text-primary">
 <span>אחרי ביצוע מדומה:</span>
-<span class="font-bold tabular-numbers">₪3,499.81</span>
+<span class="font-bold tabular-numbers" data-calc="after">₪3,499.81</span>
 </div>
 <div class="border-t border-outline-variant/50 pt-1 flex justify-between text-xs text-outline">
 <span>בתוך תיק טווח קצר:</span>
-<span>מ-₪3,850.00 ➔ <strong>₪1,109.81</strong></span>
+<span>מ-₪3,850.00 ➔ <strong data-calc="afterShort">₪1,109.81</strong></span>
 </div>
 </div>
 </div>
@@ -572,12 +573,12 @@
 </div>
 <!-- Action Cluster -->
 <div class="flex items-center gap-3 w-full md:w-auto flex-shrink-0">
-<button class="px-4 py-2.5 rounded bg-transparent hover:bg-surface-container-high border border-outline-variant text-on-surface text-label-md font-label-md transition-colors" type="button">
+<a href="03-recommendation.html" class="px-4 py-2.5 rounded bg-transparent hover:bg-surface-container-high border border-outline-variant text-on-surface text-label-md font-label-md transition-colors">
                   ביטול וחזרה למרכז ההמלצות
-                </button>
-<button class="w-full md:w-auto px-6 py-2.5 rounded bg-primary-container hover:bg-primary text-surface-container-lowest font-bold text-title flex items-center justify-center gap-2 transition-transform duration-150 active:scale-[0.98] shadow-md shadow-primary/20" type="button">
+                </a>
+<button data-action="execute" class="w-full md:w-auto px-6 py-2.5 rounded bg-primary-container hover:bg-primary text-surface-container-lowest font-bold text-title flex items-center justify-center gap-2 transition-transform duration-150 active:scale-[0.98] shadow-md shadow-primary/20" type="button">
 <span aria-hidden="true" class="material-symbols-outlined text-xl" data-icon="bolt">bolt</span>
-<span>⚡ בצע רישום מדומה (קניית 4 יח׳ NICE ב-₪2,740.19)</span>
+<span data-calc="cta">בצע רישום מדומה (קניית 4 יח׳ NICE ב-₪2,740.19)</span>
 </button>
 </div>
 </div>
@@ -658,7 +659,7 @@
 </div>
 <span class="text-xs bg-surface-container px-2 py-0.5 rounded text-outline font-mono">מודול ביקורת</span>
 </div>
-<form class="p-space-md flex flex-col gap-3">
+<form class="p-space-md flex flex-col gap-3" onsubmit="event.preventDefault();">
 <div>
 <label class="block text-label-sm text-on-surface font-medium mb-1" for="repPrice">מחיר ביצוע שנצפה (באגורות או ₪):</label>
 <input class="w-full bg-surface-container-low border border-outline focus:border-primary rounded px-3 py-1.5 text-body-sm font-mono text-on-surface" id="repPrice" type="text" value="68,450"/>
@@ -676,16 +677,18 @@
 <!-- Dropzone for Execution Screenshot -->
 <div>
 <span class="block text-label-sm text-on-surface font-medium mb-1">העלאת צילום מסך מתוך הברוקר:</span>
-<div class="border-2 border-dashed border-outline-variant hover:border-outline rounded-lg p-4 text-center cursor-pointer transition-colors bg-surface-container-lowest/50">
+<label class="block border-2 border-dashed border-outline-variant hover:border-outline focus-within:border-primary rounded-lg p-4 text-center cursor-pointer transition-colors bg-surface-container-lowest/50">
+<input accept="image/*" aria-label="בחירת צילום מסך (נשאר במחשב)" class="sr-only" id="price-shot" type="file"/>
 <span aria-hidden="true" class="material-symbols-outlined text-outline text-2xl" data-icon="cloud_upload">cloud_upload</span>
-<div class="text-body-sm text-on-surface font-medium mt-1">גרור צילום מסך או לחץ להעלאה</div>
-<div class="text-label-sm text-outline mt-0.5">ללא פרטי חשבון, מספר חשבון או פרטים מזהים (שקיפות מבוקרת בלבד).</div>
+<span class="block text-body-sm text-on-surface font-medium mt-1" id="price-shot-name">לחצו לבחירת צילום מסך</span>
+<span class="block text-label-sm text-outline mt-0.5">ללא פרטי חשבון, מספר חשבון או פרטים מזהים (שקיפות מבוקרת בלבד).</span>
+</label>
 </div>
-</div>
-<button class="w-full py-2 rounded bg-surface-container-high hover:bg-surface-bright border border-outline text-on-surface text-label-md font-label-md font-medium transition-colors flex items-center justify-center gap-1.5 mt-1" type="button">
+<button data-action="check-price" class="w-full py-2 rounded bg-surface-container-high hover:bg-surface-bright border border-outline text-on-surface text-label-md font-label-md font-medium transition-colors flex items-center justify-center gap-1.5 mt-1" type="button">
 <span aria-hidden="true" class="material-symbols-outlined text-base" data-icon="sync_saved_locally">sync_saved_locally</span>
-<span>עדכן מחיר מאומת</span>
+<span>בדיקת הפרטים</span>
 </button>
+<p class="text-label-sm text-on-surface-variant" id="price-result" role="status"></p>
 </form>
 </div>
 <!-- Quick Agent Status Badge Cluster -->
@@ -811,5 +814,6 @@
 </aside>
 </div>
 <script src="../shared/opportunity-alert.js" defer></script>
+<script src="../shared/screen-actions.js" defer></script>
 <script src="../shared/accessibility.js" defer></script>
 </body></html>

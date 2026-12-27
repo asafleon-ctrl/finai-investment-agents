@@ -229,7 +229,7 @@
   }
   function onSwitchClick(e) {
     var el = e.target.closest && e.target.closest('[role="switch"]');
-    if (el && !/^(BUTTON|INPUT)$/.test(el.tagName)) {
+    if (el && !el.hasAttribute('data-action') && !/^(BUTTON|INPUT)$/.test(el.tagName)) {
       el.setAttribute('aria-checked', String(el.getAttribute('aria-checked') !== 'true'));
     }
   }
