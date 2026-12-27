@@ -6,9 +6,16 @@
   'use strict';
 
   var SCOPE = {
-    total: { label: 'התיק הכולל', icon: 'account_balance' },
-    short: { label: 'טווח קצר', icon: 'timelapse' },
-    medium: { label: 'טווח בינוני', icon: 'event_note' }
+    total: { label: 'התיק הכולל', the: 'התיק כולו', icon: 'account_balance' },
+    short: { label: 'טווח קצר', the: 'הטווח הקצר', icon: 'timelapse' },
+    medium: { label: 'טווח בינוני', the: 'הטווח הבינוני', icon: 'event_note' }
+  };
+  // מה כל חברה עושה, במילים פשוטות. במסד הנתונים אין תיאור, ולכן חברה שאינה כאן מוצגת בלי תיאור.
+  var ABOUT = {
+    AAPL: 'טלפונים, מחשבים ושירותים דיגיטליים', MSFT: 'תוכנה ושירותי ענן', NVDA: 'שבבים למחשוב ולבינה מלאכותית',
+    JNJ: 'תרופות וציוד רפואי', NICE: 'תוכנה לארגונים, בעיקר לשירות לקוחות', NVMI: 'ציוד מדידה לייצור שבבים',
+    TEVA: 'תרופות', TSEM: 'ייצור שבבים', ESLT: 'מערכות ביטחוניות', ICL: 'דשנים וכימיקלים',
+    LUMI: 'בנק', POLI: 'בנק', MGDL: 'ביטוח וחיסכון'
   };
   // אמרלד = תקין, ענבר = בדיקת 5%, ארגמן = השהיית 10%
   var STATUS = {
@@ -17,50 +24,67 @@
     paused: { text: 'כניסות מושהות (10%)', icon: 'pause_circle', cls: 'bg-error/10 text-error border-error/40' }
   };
   var NA = 'לא ניתן להערכה';
-  var D, f, esc;
+  var D, f, esc, stocks = [];
 
   function $(id) { return document.getElementById(id); }
   function setText(id, text) { $(id).textContent = text; }
   function ils(n) { return n == null ? NA : f.ils(n); }
-  function tone(n) { return n == null ? 'text-on-surface-variant' : n < 0 ? 'text-error' : 'text-primary'; }
+  function tone(n) { return n == null ? '' : n < 0 ? 'down' : 'up'; }
+  function change(value, base) {
+    if (value == null) return NA;
+    var d = value - base;
+    return (d < 0 ? '▼ ירידה של ' : d > 0 ? '▲ עלייה של ' : 'ללא שינוי: ') + f.ils(Math.abs(d)) + ' (' + f.pct(d / base).replace(/[+\-−‎‏]/g, '') + ')';
+  }
   function icon(name, cls) { return '<span aria-hidden="true" class="material-symbols-outlined ' + cls + '">' + name + '</span>'; }
   function scopeLabel(scope) { return SCOPE[scope] ? SCOPE[scope].label : 'לא ידוע'; }
-
-  function row(label, value) {
-    return '<div class="flex items-center justify-between gap-2 font-body-sm text-body-sm"><span class="text-on-surface-variant">' + label +
-      '</span><span class="text-on-surface font-semibold tabular-nums">' + value + '</span></div>';
-  }
 
   function badge(status) {
     var s = STATUS[status];
     return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border font-label-sm text-label-sm font-bold ' + s.cls + '">' + icon(s.icon, 'text-[14px]') + s.text + '</span>';
   }
 
+  function stampLine(d) {
+    return ['מחירים: ' + (d.pricesAsOf ? f.dateTime(d.pricesAsOf) : 'אין'),
+      'שער דולר: ' + (d.fx ? '₪' + Number(d.fx.rate).toFixed(4) + ' · ' + f.dateTime(d.fx.as_of) : 'אין')];
+  }
+
+  function kv(label, value) { return '<div class="kv"><span>' + label + '</span><b>' + value + '</b></div>'; }
+
   function unitCard(u, d) {
-    var pnl = u.value == null ? null : u.value - u.capital;
-    return '<article class="bg-surface-container border border-outline-variant rounded-lg p-space-md flex flex-col justify-between gap-space-sm">' +
-      '<div><div class="flex flex-wrap items-center justify-between gap-1 text-on-surface-variant mb-space-xs">' +
-      '<span class="font-label-md text-label-md flex items-center gap-1">' + icon(SCOPE[u.scope].icon, 'text-[16px] text-primary') + SCOPE[u.scope].label + '</span>' +
-      '<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container-highest border border-outline-variant tabular-nums ' + tone(pnl) + '">' +
-      (pnl == null ? NA : f.signedIls(pnl) + ' (' + f.pct(pnl / u.capital) + ')') + '</span></div>' +
-      '<div class="flex flex-wrap items-baseline gap-x-space-sm"><h2 class="font-numeric-metric text-numeric-metric text-on-surface tracking-tight tabular-nums">' + ils(u.value) + '</h2>' +
-      '<span class="font-label-sm text-label-sm text-on-surface-variant">מתוך הון התחלתי ' + f.ils(u.capital) + '</span></div></div>' +
-      '<div class="pt-space-sm border-t border-outline-variant/50 space-y-1">' + row('מזומן פנוי:', f.ils(u.cash)) + row('שווי המניות:', ils(u.positions)) +
-      '<div class="pt-1 flex flex-wrap items-center justify-between gap-x-2 text-[11px] text-on-surface-variant border-t border-outline-variant/30 mt-1">' +
-      '<span>מחירים: ' + (d.pricesAsOf ? f.dateTime(d.pricesAsOf) : 'אין') + '</span>' +
-      '<span>שער דולר: ' + (d.fx ? '₪' + Number(d.fx.rate).toFixed(4) + ' · ' + f.dateTime(d.fx.as_of) : 'אין') + '</span></div></div></article>';
+    var stamp = stampLine(d);
+    return '<article class="card"><div class="top"><h3>' + icon(SCOPE[u.scope].icon, 'head') + SCOPE[u.scope].label + '</h3>' +
+      '<span class="pill ' + tone(u.value == null ? null : u.value - u.capital) + '">' + change(u.value, u.capital) + '</span></div>' +
+      '<p><span class="big">' + ils(u.value) + '</span> <span class="stamp">מתוך הון התחלתי ' + f.ils(u.capital) + '</span></p>' +
+      kv('מזומן פנוי:', f.ils(u.cash)) + kv('שווי המניות:', ils(u.positions)) +
+      '<div class="foot"><span>' + stamp[0] + '</span><span>' + stamp[1] + '</span></div></article>';
+  }
+
+  function renderHeadline(d) {
+    var total = d.units.filter(function (u) { return u.scope === 'total'; })[0];
+    if (!total) return;
+    setText('home-headline', total.value == null ? 'שווי התיק: ' + NA : 'התיק שלך שווה ' + f.ils(total.value));
+    setText('home-change', change(total.value, total.capital) + ' מתוך ' + f.ils(total.capital));
+    $('home-change').className = tone(total.value == null ? null : total.value - total.capital);
+    setText('home-stamp', stampLine(d).join(' · '));
+  }
+
+  function renderAlert(d) {
+    $('home-risk-alert').innerHTML = d.units.filter(function (u) { return u.status !== 'active'; }).map(function (u) {
+      var paused = u.status === 'paused';
+      return '<div class="card alert ' + (paused ? 'stop' : '') + '">' + icon(paused ? 'pause_circle' : 'rate_review', 'head') + '<p><strong>' +
+        (paused ? 'הקניות ב' + SCOPE[u.scope].label + ' מושהות.</strong> הירידה עברה את סף 10% (' + f.ils(u.pauseThreshold) + '). עלייה במחיר לא מבטלת את ההשהיה בלי החלטה מפורשת.'
+          : SCOPE[u.scope].the + ' דורש בדיקה.</strong> הירידה עברה את סף 5% (' + f.ils(u.reviewThreshold) + '). קניות עדיין אפשריות, ובירידה של ' + f.ils(u.pauseThreshold) + ' הן יושהו.') +
+        '</p></div>';
+    }).join('');
   }
 
   function actionCard(opts) {
-    return '<article class="bg-surface-container border border-outline-variant rounded-lg p-space-md space-y-space-sm border-s-4 ' + (opts.quiet ? 'border-s-outline' : 'border-s-tertiary') + '">' +
-      '<div class="flex flex-wrap items-center justify-between gap-space-sm"><h4 class="font-title text-title font-bold text-on-surface">' + opts.title + '</h4>' +
-      '<span class="font-label-sm text-label-sm ' + (opts.quiet ? 'text-on-surface-variant' : 'text-tertiary') + '">' + opts.when + '</span></div>' +
-      '<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">' + opts.text + '</p>' +
-      (opts.href ? '<a class="inline-flex px-space-md py-1.5 rounded-lg border border-outline-variant text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors" href="' + opts.href + '">' + opts.link + '</a>' : '') + '</article>';
+    return '<article class="card' + (opts.quiet ? ' quiet' : '') + '"><div class="top"><h3>' + opts.title + '</h3><span class="stamp">' + opts.when + '</span></div>' +
+      '<p>' + opts.text + '</p>' + (opts.href ? '<a class="go" href="' + opts.href + '">' + opts.link + ' ‹</a>' : '') + '</article>';
   }
 
   function recTitle(r) {
-    return esc(r.stocks.name) + ' (' + esc(r.stocks.ticker) + ') · ' + scopeLabel(r.scope) + (r.proposed_quantity ? ' · ' + Number(r.proposed_quantity) + ' יח׳' : '');
+    return '<span class="term">' + scopeLabel(r.scope) + '</span> ' + esc(r.stocks.name) + ' (' + esc(r.stocks.ticker) + ')' + (r.proposed_quantity ? ' · ' + Number(r.proposed_quantity) + ' יח׳' : '');
   }
 
   function renderActions(d) {
@@ -89,6 +113,7 @@
         text: 'חלון התגובה הסתיים בלי תשובה, ולכן לא בוצעה עסקה.'
       });
     });
+    setText('home-badge', d.toDecide.length ? String(d.toDecide.length) : '');
     setText('home-actions-title', open.length ? 'דורש את תשומת ליבך (' + open.length + ')' : 'אין פעולות שממתינות לך');
     $('home-actions').innerHTML = open.concat(missed).join('');
   }
@@ -102,13 +127,85 @@
       box('להמשיך לעקוב', c.follow, 'text-tertiary') + box('לפסול', c.reject, 'text-on-surface-variant');
   }
 
+  // ---------- קו לכל מניה ----------
+  function points(s) { return s.series.map(function (p) { return { t: Date.parse(p.at), v: p.pct * 100 }; }); }
+  function last(s) { return s.series[s.series.length - 1].pct; }
+  function arrow(n) { return n < 0 ? '▼ ' : '▲ '; }
+  function pctText(n) { return Math.abs(n * 100).toFixed(1) + '%'; }
+
+  function stockLabel(s) {
+    var twice = stocks.filter(function (o) { return o.ticker === s.ticker; }).length > 1;
+    return s.name + (twice ? ' (' + SCOPE[s.scope].label + ')' : '');
+  }
+
+  function renderStocks(d) {
+    stocks = d.holdings;
+    if (!stocks.length) {
+      $('home-lines').innerHTML = '<p class="stamp" dir="rtl">אין כרגע מניות בתיק.</p>';
+      $('home-chips').innerHTML = '';
+      return;
+    }
+    var W = $('home-lines').clientWidth || 700, H = W < 500 ? 280 : 360, left = 46, right = W < 500 ? 84 : 110, top = 12, bottom = 26;
+    var all = [], times = [];
+    stocks.forEach(function (s) { points(s).forEach(function (p) { all.push(p.v); times.push(p.t); }); });
+    var hi = Math.max.apply(null, all.concat(1)), lo = Math.min.apply(null, all.concat(-1));
+    var step = Math.max(1, Math.ceil((hi - lo) / 6));
+    hi = Math.ceil(hi / step) * step; lo = Math.floor(lo / step) * step;
+    var t0 = Math.min.apply(null, times), t1 = Math.max.apply(null, times);
+    var x = function (t) { return (left + (t - t0) / (t1 - t0 || 1) * (W - left - right)).toFixed(1); };
+    var y = function (v) { return +(top + (hi - v) / (hi - lo) * (H - top - bottom)).toFixed(1); };
+    var svg = '<svg width="' + W + '" height="' + H + '" role="img" aria-label="השינוי באחוזים בכל מניה מאז הקנייה. הפרטים בכפתורים שמתחת לגרף.">';
+    for (var v = lo; v <= hi; v += step) {
+      svg += '<line class="' + (v === 0 ? 'zero' : 'grid') + '" x1="' + left + '" x2="' + (W - right) + '" y1="' + y(v) + '" y2="' + y(v) + '"/>' +
+        '<text class="axis" text-anchor="end" x="' + (left - 6) + '" y="' + (y(v) + 4) + '">' + (v > 0 ? '+' : '') + v + '%</text>';
+    }
+    svg += '<text class="axis" x="' + left + '" y="' + (H - 6) + '">' + f.date(t0).slice(0, 5) + '</text>' +
+      '<text class="axis" text-anchor="end" x="' + (W - right) + '" y="' + (H - 6) + '">' + f.date(t1).slice(0, 5) + '</text>';
+    // שמות בקצה הקווים, בהפרש קבוע כדי שלא יעלו זה על זה
+    var labelY = [], prev = -Infinity;
+    stocks.map(function (s, i) { return [y(last(s) * 100), i]; }).sort(function (a, b) { return a[0] - b[0]; })
+      .forEach(function (p) { prev = Math.max(p[0], prev + 18); labelY[p[1]] = prev; });
+    stocks.forEach(function (s, i) {
+      var pts = points(s), end = pts[pts.length - 1], cls = last(s) < 0 ? 'down' : 'up';
+      var path = pts.map(function (p, j) { return (j ? 'L' : 'M') + x(p.t) + ' ' + y(p.v); }).join(' ');
+      svg += '<g class="series ' + cls + '" data-stock="' + i + '"><path class="hit" d="' + path + '"/><path class="ln" d="' + path + '"/>' +
+        '<circle r="4" cx="' + x(end.t) + '" cy="' + y(end.v) + '"/>' +
+        '<text text-anchor="end" x="' + (W - 4) + '" y="' + (labelY[i] + 4) + '">' + arrow(last(s)) + esc(s.name.length <= 10 ? s.name : s.ticker) + '</text></g>';
+    });
+    $('home-lines').innerHTML = svg + '</svg>';
+    $('home-chips').innerHTML = stocks.map(function (s, i) {
+      return '<button type="button" class="chip ' + (s.value == null ? '' : tone(s.value - s.cost)) + '" data-stock="' + i + '">' + esc(stockLabel(s)) + ' ' +
+        (s.value == null ? NA : arrow(s.value - s.cost) + pctText(s.value / s.cost - 1)) + '</button>';
+    }).join('');
+  }
+
+  function openStock(e) {
+    var hit = e.target.closest('[data-stock]');
+    if (!hit) return;
+    var i = Number(hit.getAttribute('data-stock')), s = stocks[i];
+    var diff = s.value == null ? null : s.value - s.cost;
+    setText('home-stock-name', s.name + ' (' + s.ticker + ')');
+    setText('home-stock-term', SCOPE[s.scope].label + ' · ' + Number(s.quantity) + ' יח׳');
+    setText('home-stock-about', ABOUT[s.ticker] ? 'מה החברה עושה: ' + ABOUT[s.ticker] + '.' : 'אין עדיין תיאור של החברה.');
+    setText('home-stock-value', ils(s.value));
+    setText('home-stock-cost', f.ils(s.cost));
+    setText('home-stock-diff', diff == null ? NA : (diff < 0 ? '▼ הפסד ' : '▲ רווח ') + f.ils(Math.abs(diff)) + ' (' + pctText(diff / s.cost) + ')');
+    $('home-stock-diff').className = tone(diff);
+    setText('home-stock-stamp', 'מחיר מ-' + (s.priceAsOf ? f.dateTime(s.priceAsOf) : 'אין') + ' · מחיר סינתטי');
+    $('home-lines').querySelectorAll('.series').forEach(function (g) {
+      g.classList.toggle('on', g.getAttribute('data-stock') === String(i));
+    });
+    $('home-lines').classList.add('picked');
+    $('home-stock').showModal();
+  }
+
   function renderChart(d) {
     var total = d.units.filter(function (u) { return u.scope === 'total'; })[0];
     if (!total || d.history.length < 2) { $('home-chart').textContent = 'אין מספיק נתונים להצגת גרף'; return; }
     var lines = [
-      { y: total.capital, label: 'הון התחלתי', color: '#86948a', cls: 'text-on-surface' },
-      { y: total.capital - total.reviewThreshold, label: 'סף בדיקה 5%', color: '#ffb95f', cls: 'text-tertiary' },
-      { y: total.capital - total.pauseThreshold, label: 'סף השהיה 10%', color: '#ffb4ab', cls: 'text-error' }
+      { y: total.capital, label: 'איפה התחלנו', color: '#86948a', cls: 'text-on-surface' },
+      { y: total.capital - total.reviewThreshold, label: 'בדיקה (5%)', color: '#ffb95f', cls: 'text-tertiary' },
+      { y: total.capital - total.pauseThreshold, label: 'עצירת קניות (10%)', color: '#ffb4ab', cls: 'text-error' }
     ];
     var values = d.history.map(function (p) { return p.value; });
     var all = values.concat(lines.map(function (l) { return l.y; }));
@@ -151,22 +248,22 @@
     var r = d.latestRecommendation, u = d.user;
     var fast = u && u.fast_window_until && Date.parse(u.fast_window_until) > Date.now();
     var card = function (letter, title, rows) {
-      return '<article class="bg-surface-container border border-outline-variant rounded-lg p-space-md space-y-space-sm"><div class="flex items-center gap-2">' +
-        '<span aria-hidden="true" class="h-8 w-8 shrink-0 rounded-full bg-surface-container-highest border border-primary/30 flex items-center justify-center font-bold text-primary">' + letter + '</span>' +
-        '<h4 class="font-label-md text-label-md font-bold text-on-surface">סוכן ' + letter + ': ' + title + '</h4></div>' +
-        '<dl class="space-y-1 font-body-sm text-body-sm pt-space-xs border-t border-outline-variant/40">' + rows.map(function (x) {
-          return '<div><dt class="inline text-on-surface-variant">' + x[0] + ': </dt><dd class="inline text-on-surface font-medium">' + esc(x[1] == null ? 'אין נתון' : x[1]) + '</dd></div>';
-        }).join('') + '</dl></article>';
+      return '<article class="card agent"><h3><span class="glyph" aria-hidden="true">' + letter + '</span>' + title + '</h3><dl>' + rows.map(function (x) {
+        return '<div><dt>' + x[0] + ': </dt><dd>' + esc(x[1] == null ? 'אין נתון' : x[1]) + '</dd></div>';
+      }).join('') + '</dl></article>';
     };
-    $('home-agents').innerHTML = card('א׳', 'שוק ונתונים', [['מניות במעקב', d.stocksTracked], ['מחירים אחרונים', d.pricesAsOf && f.dateTime(d.pricesAsOf)]]) +
-      card('ב׳', 'חדשות ואירועים', [['עובדה אחרונה', r && r.agent_b_fact], ['פרשנות', r && r.agent_b_interpretation]]) +
-      card('ג׳', 'פרופיל וזמינות', [['זמינות', u && u.availability], ['חלון תגובה', u && u.response_window_minutes + ' דקות' + (fast ? ' · חלון מהיר עד ' + f.dateTime(u.fast_window_until) : '')], ['מדיניות פיזור', d.policyStatus]]) +
-      card('ד׳', 'תכלול והכרעה', [['הכרעה אחרונה', r && r.stocks.ticker + ' – ' + r.agent_d_decision], ['מועד', r && f.dateTime(r.created_at)], ['נימוק', r && r.rationale]]);
+    $('home-agents').innerHTML = card('א׳', 'מה קורה בשוק?', [['מניות במעקב', d.stocksTracked], ['מחירים אחרונים', d.pricesAsOf && f.dateTime(d.pricesAsOf)]]) +
+      card('ב׳', 'מה קורה בעולם?', [['עובדה אחרונה', r && r.agent_b_fact], ['פרשנות', r && r.agent_b_interpretation]]) +
+      card('ג׳', 'מה מתאים לך?', [['זמינות', u && u.availability], ['חלון תגובה', u && u.response_window_minutes + ' דקות' + (fast ? ' · חלון מהיר עד ' + f.dateTime(u.fast_window_until) : '')], ['מדיניות פיזור', d.policyStatus]]) +
+      card('ד׳', 'מה כדאי לעשות?', [['הכרעה אחרונה', r && r.stocks.ticker + ' – ' + r.agent_d_decision], ['מועד', r && f.dateTime(r.created_at)], ['נימוק', r && r.rationale]]);
     setText('home-availability', u ? u.availability + ' · חלון תגובה ' + u.response_window_minutes + ' דקות' : 'זמינות לא ידועה');
   }
 
   function render(d) {
-    $('home-units').innerHTML = d.units.map(function (u) { return unitCard(u, d); }).join('');
+    renderHeadline(d);
+    $('home-units').innerHTML = d.units.filter(function (u) { return u.scope !== 'total'; }).map(function (u) { return unitCard(u, d); }).join('');
+    renderAlert(d);
+    renderStocks(d);
     renderActions(d);
     renderDecisions(d);
     renderChart(d);
@@ -188,6 +285,8 @@
     }).catch(function (err) {
       console.error('[FinAI] home data failed:', err);
       $('home-content').classList.add('hidden');
+      setText('home-headline', 'דף הבית');
+      setText('home-change', '');
       setText('home-status', 'לא ניתן לטעון את נתוני התיק כרגע. לא מוצגים מספרים עד שהטעינה תצליח.');
       $('home-retry').classList.remove('hidden');
     });
@@ -196,6 +295,8 @@
   document.addEventListener('DOMContentLoaded', function () {
     D = window.FinAIData; f = D.fmt; esc = D.esc;
     $('home-retry').addEventListener('click', load);
+    $('home-stocks').addEventListener('click', openStock);
+    $('home-stock').addEventListener('close', function () { $('home-lines').classList.remove('picked'); });
     load();
   });
 })();
