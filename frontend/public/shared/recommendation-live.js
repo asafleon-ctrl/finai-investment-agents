@@ -147,10 +147,15 @@
 
   function answer(value) {
     var reject = value === 'נדחה';
+    var id = shown.latest.recommendation.id;
     act('recommendations/answer', {
-      id: shown.latest.recommendation.id, answer: value,
+      id: id, answer: value,
       reason: reject ? $('rec-reason').value || null : null, note: reject ? $('rec-note').value.trim() || null : null
-    }, 'rec-result');
+    }, 'rec-result').then(function () {
+      // אישור שנשמר עובר ישר למסך הקנייה. הקנייה עצמה היא לחיצה נפרדת שם.
+      var r = shown && shown.latest && shown.latest.recommendation;
+      if (!reject && r && r.id === id && r.user_status === 'אושר' && window.location) window.location.href = '04-simulated-execution.html#buy-' + id;
+    });
   }
 
   document.addEventListener('DOMContentLoaded', function () {

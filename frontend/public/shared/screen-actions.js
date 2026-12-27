@@ -211,38 +211,6 @@
     }
   }
 
-  /* ---------- סכום וכמות (מסך 04) ---------- */
-  var PRICE = 684.5, CASH_SHORT = 3850, CASH_ALL = 6240, SHORT_CAPITAL = 20000;
-  function quote(amount) {
-    var units = Math.floor(amount / PRICE);
-    var value = units * PRICE;
-    var fee = units ? Math.max(2, Math.round(value * 0.08) / 100) : 0;
-    return { units: units, value: value, fee: fee, total: value + fee, left: amount - value, share: value / SHORT_CAPITAL };
-  }
-  function ils(n) { return '₪' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-  function parseAmount(s) { var t = String(s).replace(/[,\s₪]/g, ''); return /^\d+(\.\d+)?$/.test(t) ? Number(t) : NaN; }
-  function recalc() {
-    var input = $('#allocAmount');
-    var amount = parseAmount(input.value);
-    var error = !(amount > 0) ? 'יש להזין סכום גדול מאפס.'
-      : amount > CASH_SHORT ? 'הסכום גבוה מהמזומן הפנוי בתיק הקצר (₪3,850).'
-      : amount < PRICE ? 'הסכום נמוך ממחיר מניה אחת (₪684.50).' : '';
-    input.setAttribute('aria-invalid', String(!!error));
-    setText('#alloc-error', error);
-    $$('[data-action="amount"]').forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-value')) === amount)); });
-    $('[data-action="execute"]').disabled = !!error;
-    if (error) return;
-    var q = quote(amount), pct = (q.share * 100).toFixed(1) + '%';
-    var values = {
-      units: q.units === 1 ? 'מניה אחת' : q.units + ' מניות', value: ils(q.value), left: '+' + ils(q.left) + ' תישאר במזומן', share: pct,
-      forecast: 'צפי לאחר ביצוע: ' + pct + ' (' + ils(q.value) + ' מתוך ₪20,000)', row: 'שווי מניות נרכשות (' + q.units + ' יח׳ NICE)',
-      basis: q.units + ' × ₪684.50', fee: ils(q.fee), total: ils(q.total), after: ils(CASH_ALL - q.total), afterShort: ils(CASH_SHORT - q.total),
-      cta: 'בצע רישום מדומה (קניית ' + q.units + ' יח׳ NICE ב-' + ils(q.total) + ')'
-    };
-    Object.keys(values).forEach(function (k) { setText('[data-calc="' + k + '"]', values[k]); });
-    $('[data-calc-bar]').style.width = Math.min(100, q.share * 100) + '%';
-  }
-
   /* ---------- סינון היומן (מסך 07) ---------- */
   var filters = { category: 'all', scope: 'all', from: '', to: '' };
   function applyFilters() {
@@ -308,21 +276,6 @@
         'שמירת אישור המדיניות עדיין לא מחוברת לשרת. לכן המדיניות לא אושרה והניסוי לא הופעל.',
         'אפשר להמשיך לדף הבית ולראות את מצב התיק.'
       ], [{ label: 'לדף הבית', href: '02-home-v2.html' }]);
-    },
-
-    // 04
-    'amount': function (b) { $('#allocAmount').value = Number(b.getAttribute('data-value')).toLocaleString('en-US'); recalc(); },
-    'execute': function () {
-      dialog('לא נרשמה עסקה', [
-        'ההמלצה והמחיר במסך הזה הם דוגמה קבועה, ורישום ביצועים עדיין לא מחובר לשרת. לכן התיק והמזומן לא השתנו.',
-        'כשזה יחובר, הרישום ידרוש מחיר עדכני ומדיניות פיזור מאושרת.'
-      ], [{ label: 'למסך המדיניות', href: '01-onboarding-settings.html' }, { label: 'חזרה להמלצה', href: '03-recommendation.html' }]);
-    },
-    'check-price': function () {
-      var price = parseAmount($('#repPrice').value), units = Number($('#repUnits').value), time = $('#repTime').value.trim();
-      var ok = price > 0 && Number.isInteger(units) && units > 0 && /^([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(time);
-      setText('#price-result', ok ? 'הפרטים תקינים: ' + units + ' יח׳, שעה ' + time + '. זו בדיקת מבנה בלבד: המחיר לא אומת מול הבורסה ולא נשמר.'
-        : 'יש להזין מחיר וכמות גדולים מאפס (כמות במספר שלם), ושעה במבנה 10:43.');
     },
 
     // 05
@@ -479,11 +432,6 @@
     });
     // Enter ורווח על רכיבים עם role="button"/"switch" הופכים ללחיצה ב-accessibility.js
 
-    if ($('#allocAmount')) { $('#allocAmount').addEventListener('input', recalc); recalc(); }
-    if ($('#price-shot')) $('#price-shot').addEventListener('change', function () {
-      var f = this.files[0];
-      setText('#price-shot-name', f ? 'נבחר: ' + f.name + ' (נשאר במחשב, לא נשלח)' : 'לחצו לבחירת צילום מסך');
-    });
     if ($('#history-search')) { $('#history-search').addEventListener('input', applyFilters); applyFilters(); }
     if ($('#report-range')) {
       if (location.hash === '#detailed') pick($('[data-action="report-tab"][data-value="detailed"]'), $$('[data-action="report-tab"]'));
