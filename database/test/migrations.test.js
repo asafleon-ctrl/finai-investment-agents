@@ -35,7 +35,7 @@ beforeEach(() => db.exec('BEGIN'));
 afterEach(() => db.exec('ROLLBACK'));
 
 const refuses = (sql, reason) => assert.rejects(db.exec(sql), reason);
-const approvePolicy = () => db.exec("UPDATE diversification_policies SET status = 'אושר', decided_at = now()");
+const approvePolicy = () => db.exec("UPDATE diversification_policies SET status = 'אושר', decided_at = now(), policy = '{}'");
 const execute = ({ rec = 1, side = 'buy', quantity = 10, price = 100, fx = 3.5, amount, result = 'תקף', at = 'now()', checked = at } = {}) =>
   `INSERT INTO executions (recommendation_id, side, quantity, price, fx_rate, amount_ils, revalidated_at, revalidation_result, confirmed_by_user_at, executed_at)
    VALUES (${rec}, '${side}', ${quantity}, ${price}, ${fx}, ${amount ?? quantity * price * fx}, ${checked}, '${result}', ${at}, ${at})`;
@@ -91,6 +91,7 @@ test('a newer policy proposal needs its own approval', async () => {
   await refuses(execute(), /policy_not_approved/);
 });
 
+const TEN_PERCENT = "INSERT INTO risk_events (scope_id, level, drawdown_ils, triggered_at, action) VALUES (2, 10, 2000, now(), 'השהיה')";
 const blocked = [
   ['a failed revalidation', /revalidation_result_check/, null, { result: 'לא תקף' }],
   ['a revalidation from before the approval', /revalidation_before_approval/, null, { checked: "now() - interval '11 days'" }],
@@ -104,6 +105,9 @@ const blocked = [
   ['a trade after the experiment', /outside_experiment/, "UPDATE portfolios SET experiment_end = now() - interval '1 minute'"],
   ['a trade in the future', /outside_experiment/, null, { at: "now() + interval '1 day'" }],
   ['spending more cash than the scope has', /not_enough_cash/, null, { quantity: 58 }],
+  ['a dollar stock without an exchange rate', /fx_rate_missing/, null, { fx: 1 }],
+  ['an entry while a 10% event is open, even if the scope looks active', /entries_paused/, TEN_PERCENT],
+  ['an entry after a 10% event closed without a documented decision', /entries_paused/, TEN_PERCENT + '; UPDATE risk_events SET resolved_at = now()'],
   ['an amount that does not match the price', /amount_check/, null, { amount: 1 }]
 ];
 for (const [name, reason, setup, trade] of blocked) {
@@ -113,6 +117,21 @@ for (const [name, reason, setup, trade] of blocked) {
     await refuses(execute(trade), reason);
   });
 }
+
+test('a documented decision reopens entries after a 10% event', async () => {
+  await approvePolicy();
+  await db.exec(TEN_PERCENT + "; UPDATE risk_events SET resolved_at = now(), resolution_note = 'החלטה מתועדת'");
+  await db.exec(execute());
+});
+
+test('a recorded trade cannot be deleted', async () => {
+  await approvePolicy();
+  await db.exec(execute());
+  await refuses('DELETE FROM executions', /execution_is_final/);
+});
+
+test('an approved policy must have content', () =>
+  refuses("UPDATE diversification_policies SET status = 'אושר', decided_at = now()", /approval_complete/));
 
 test('a 5% review does not block entries', async () => {
   await approvePolicy();
@@ -136,6 +155,13 @@ test('selling is limited to the shares held, and stays open during a pause', asy
   const [reduce, sell] = [await recommend({ action: 'reduce' }), await recommend({ action: 'sell' })];
   await db.exec(execute({ rec: reduce, side: 'sell', quantity: 4 }));
   await refuses(execute({ rec: sell, side: 'sell', quantity: 7 }), /not_enough_shares/);
+});
+
+test('a sale at a price that is not a number is refused', async () => {
+  await approvePolicy();
+  await db.exec(execute());
+  const sell = await recommend({ action: 'sell' });
+  await refuses(execute({ rec: sell, side: 'sell', quantity: 1, price: "'NaN'", amount: "'NaN'" }), /not_nan/);
 });
 
 test('a replaced recommendation cannot be executed', async () => {
