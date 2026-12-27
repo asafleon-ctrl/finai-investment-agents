@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { createServer, request } from 'node:http';
 import { after, before, test } from 'node:test';
+import vm from 'node:vm';
 import { createApp } from '../app.js';
 
 const SCREENS = new URL('../public/screens/', import.meta.url);
@@ -79,4 +80,23 @@ test('a backend that is down gives 502; writes are refused', async () => {
   assert.equal((await fetch(`${url}/health`)).status, 200);
   lonely.close();
   assert.equal((await fetch(`${base}/api/holdings`, { method: 'POST' })).status, 405);
+});
+
+test('the server tells the browser which Neon branch to sign in to', async () => {
+  const configFrom = async (url) => {
+    const window = {};
+    vm.runInNewContext(await (await fetch(`${url}/shared/config.js`)).text(), { window });
+    return window.FINAI_CONFIG.authUrl;
+  };
+  assert.equal(await configFrom(base), undefined); // finai-auth.js then uses its default
+  const dev = createApp({ backendUrl: 'http://127.0.0.1:9', authUrl: 'https://dev.example/neondb/auth' });
+  assert.equal(await configFrom(await listen(dev)), 'https://dev.example/neondb/auth');
+  dev.close();
+});
+
+test('every screen that signs users in loads the environment settings first', async () => {
+  for (const name of (await readdir(SCREENS)).filter((f) => f.endsWith('.html'))) {
+    const html = await readFile(new URL(name, SCREENS), 'utf8');
+    if (html.includes('shared/finai-auth.js')) assert.ok(html.indexOf('shared/config.js') > 0 && html.indexOf('shared/config.js') < html.indexOf('shared/finai-auth.js'), name);
+  }
 });

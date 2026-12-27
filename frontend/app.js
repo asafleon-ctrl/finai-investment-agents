@@ -63,7 +63,9 @@ async function serveFile(res, pathname) {
   }
 }
 
-export function createApp({ backendUrl }) {
+export function createApp({ backendUrl, authUrl }) {
+  // Each environment signs users in against its own Neon branch. Unset means the default in finai-auth.js.
+  const config = `window.FINAI_CONFIG = ${JSON.stringify({ authUrl: authUrl ? new URL(authUrl).href : undefined })};\n`;
   return createServer(async (req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       return send(res, 405, 'Method not allowed', { 'Content-Type': 'text/plain', Allow: 'GET, HEAD' });
@@ -75,6 +77,9 @@ export function createApp({ backendUrl }) {
       if (pathname.includes('\0')) throw new Error('null byte');
     } catch {
       return send(res, 400, 'Bad request', { 'Content-Type': 'text/plain' });
+    }
+    if (pathname === '/shared/config.js') {
+      return send(res, 200, config, { 'Content-Type': TYPES['.js'], 'Cache-Control': 'no-store' });
     }
     if (pathname === '/health') return sendJson(res, 200, { status: 'ok' });
     if (pathname === '/') return send(res, 302, '', { Location: HOME });
