@@ -10,22 +10,45 @@
 (function () {
   'use strict';
 
-  function request(path) {
+  function request(path, body) {
     return window.FinAIAuth.getJwt().then(function (token) {
       if (!token) throw new Error('not signed in');
-      return fetch('/api/' + path, { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' } });
+      var options = { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' } };
+      if (body) {
+        options.method = 'POST';
+        options.headers['Content-Type'] = 'application/json';
+        options.body = JSON.stringify(body);
+      }
+      return fetch('/api/' + path, options);
     });
   }
 
-  /** GET /api/{path} → JSON. טוקן שנדחה מוחלף פעם אחת בטוקן חדש. */
-  function get(path) {
-    return request(path).then(function (res) {
+  /** טוקן שנדחה מוחלף פעם אחת בטוקן חדש. */
+  function send(path, body) {
+    return request(path, body).then(function (res) {
       if (res.status !== 401) return res;
       window.FinAIAuth.clearTokens();
-      return request(path);
-    }).then(function (res) {
+      return request(path, body);
+    });
+  }
+
+  /** GET /api/{path} → JSON. */
+  function get(path) {
+    return send(path).then(function (res) {
       if (!res.ok) throw new Error(path + ' ' + res.status);
       return res.json();
+    });
+  }
+
+  /** POST /api/{path} → JSON. בסירוב, err.code הוא הסיבה שהשרת נתן. */
+  function post(path, body) {
+    return send(path, body).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (res.ok) return data;
+        var err = new Error(path + ' ' + res.status);
+        err.code = data.error;
+        throw err;
+      });
     });
   }
 
@@ -50,6 +73,7 @@
 
   window.FinAIData = {
     get: get,
+    post: post,
     fmt: {
       ils: function (n) { return nfIls.format(n); },
       ils2: function (n) { return nfIls2.format(n); },

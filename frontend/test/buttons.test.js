@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { test } from 'node:test';
+import vm from 'node:vm';
 
 const PUBLIC = new URL('../public/', import.meta.url);
 const read = (path) => readFile(new URL(path, PUBLIC), 'utf8');
@@ -11,7 +12,7 @@ const screens = await Promise.all((await readdir(new URL('screens/', PUBLIC)))
   .filter((f) => /^0[1-8]-.*\.html$/.test(f)).map(async (file) => ({ file, html: await read(`screens/${file}`) })));
 
 // Buttons that the screens' live-data scripts handle.
-const LIVE = [/\bdata-filter="/, /\bid="home-retry"/];
+const LIVE = [/\bid="exec-/, /\bid="rec-(?:run|retry|approve|reject)"/, /\bdata-filter="/, /\bid="home-retry"/];
 const LIVE_LABELS = { '05-holdings.html': ['רענן נתונים'] };
 const label = (html) => html.replace(/<span[^>]*material-symbols[^>]*>[^<]*<\/span>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
@@ -62,4 +63,10 @@ test('the recommendation continues to the execution screen, and ids are unique',
 
 test('actions never write to the server and never build HTML from text', () => {
   assert.doesNotMatch(script, /innerHTML|insertAdjacentHTML|outerHTML|document\.write|\beval\b|fetch\(|XMLHttpRequest/);
+});
+
+test('the actions script starts on a page without errors', () => {
+  const document = { readyState: 'complete', querySelector: () => null, querySelectorAll: () => [], getElementById: () => null, addEventListener() {} };
+  const localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
+  vm.runInNewContext(script, { window: {}, document, localStorage, location: { hash: '' }, Intl, Date, setTimeout, clearTimeout });
 });

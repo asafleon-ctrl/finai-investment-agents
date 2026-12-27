@@ -23,7 +23,9 @@ export const TABLES = {
   executions: [],
   risk_events: [],
   app_users: [{ availability: 'זמין', response_window_minutes: 60, fast_window_until: null }],
-  stocks: [{ id: 7 }, { id: 8 }]
+  stocks: [{ id: 7 }, { id: 8 }],
+  agent_runs: [],
+  agent_findings: []
 };
 
 export const listen = (server) => new Promise((resolve) => {
@@ -34,12 +36,22 @@ export async function startFakeNeon() {
   const { publicKey, privateKey } = await generateKeyPair('EdDSA');
   const otherKey = (await generateKeyPair('EdDSA')).privateKey;
   const jwk = { ...(await exportJWK(publicKey)), kid: 'k1', alg: 'EdDSA' };
-  const state = { tables: structuredClone(TABLES), requests: [], failTable: null, failKeys: false };
+  const state = { tables: structuredClone(TABLES), requests: [], failTable: null, failKeys: false, rpc: {} };
 
-  const server = createServer((req, res) => {
+  const server = createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
     const json = (status, data) => res.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(data));
     if (url.pathname === '/auth/.well-known/jwks.json') return state.failKeys ? json(500, {}) : json(200, { keys: [jwk] });
+    if (url.pathname.startsWith('/rest/rpc/')) {
+      const name = url.pathname.slice('/rest/rpc/'.length);
+      let text = '';
+      for await (const chunk of req) text += chunk;
+      const args = JSON.parse(text);
+      state.requests.push({ rpc: name, authorization: req.headers.authorization, args });
+      // state.rpc[name] is the answer, a function of the arguments, or an Error like the database's own refusals.
+      const answer = typeof state.rpc[name] === 'function' ? state.rpc[name](args) : state.rpc[name];
+      return answer instanceof Error ? json(400, { code: '23514', message: answer.message }) : json(200, answer ?? null);
+    }
     const table = url.pathname.replace('/rest/', '');
     state.requests.push({ table, authorization: req.headers.authorization, params: Object.fromEntries(url.searchParams) });
     if (table === state.failTable) return json(500, { message: 'secret database detail' });

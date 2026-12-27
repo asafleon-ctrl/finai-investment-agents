@@ -4,7 +4,7 @@
  * כל כפתור מסומן ב-data-action, ולכל שם יש פונקציה ב-ACTIONS.
  * מעבר למסך אחר נעשה בקישור רגיל (<a href>), לא כאן.
  *
- * אין עדיין שמירה בשרת. לכן:
+ * הפעולות כאן לא נשמרות בשרת (אישור ודחייה של המלצה נשמרים, ב-recommendation-live.js). לכן:
  *  - ביצוע, אישור מדיניות והקפאה לא מדווחים על הצלחה, אלא מסבירים שלא נשמר דבר.
  *  - זמינות, חלון מהיר ושגרה נשמרים בדפדפן הזה בלבד.
  */
@@ -15,8 +15,6 @@
   var AVAIL_KEY = 'finai.availability';
   var FAST_KEY = 'finai.fastUntil';
   var ROUTINE_KEY = 'finai.routine';
-  var SIMPLE_NICE_KEY = 'finai.simpleNice';
-  var SIMPLE_NVMI_KEY = 'finai.simpleNvmi';
   var LOCAL_NOTE = 'נשמר בדפדפן הזה בלבד.';
 
   /* ---------- עזרים ---------- */
@@ -213,38 +211,6 @@
     }
   }
 
-  /* ---------- סכום וכמות (מסך 04) ---------- */
-  var PRICE = 684.5, CASH_SHORT = 3850, CASH_ALL = 6240, SHORT_CAPITAL = 20000;
-  function quote(amount) {
-    var units = Math.floor(amount / PRICE);
-    var value = units * PRICE;
-    var fee = units ? Math.max(2, Math.round(value * 0.08) / 100) : 0;
-    return { units: units, value: value, fee: fee, total: value + fee, left: amount - value, share: value / SHORT_CAPITAL };
-  }
-  function ils(n) { return '₪' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-  function parseAmount(s) { var t = String(s).replace(/[,\s₪]/g, ''); return /^\d+(\.\d+)?$/.test(t) ? Number(t) : NaN; }
-  function recalc() {
-    var input = $('#allocAmount');
-    var amount = parseAmount(input.value);
-    var error = !(amount > 0) ? 'יש להזין סכום גדול מאפס.'
-      : amount > CASH_SHORT ? 'הסכום גבוה מהמזומן הפנוי בתיק הקצר (₪3,850).'
-      : amount < PRICE ? 'הסכום נמוך ממחיר מניה אחת (₪684.50).' : '';
-    input.setAttribute('aria-invalid', String(!!error));
-    setText('#alloc-error', error);
-    $$('[data-action="amount"]').forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-value')) === amount)); });
-    $('[data-action="execute"]').disabled = !!error;
-    if (error) return;
-    var q = quote(amount), pct = (q.share * 100).toFixed(1) + '%';
-    var values = {
-      units: q.units === 1 ? 'מניה אחת' : q.units + ' מניות', value: ils(q.value), left: '+' + ils(q.left) + ' תישאר במזומן', share: pct,
-      forecast: 'צפי לאחר ביצוע: ' + pct + ' (' + ils(q.value) + ' מתוך ₪20,000)', row: 'שווי מניות נרכשות (' + q.units + ' יח׳ NICE)',
-      basis: q.units + ' × ₪684.50', fee: ils(q.fee), total: ils(q.total), after: ils(CASH_ALL - q.total), afterShort: ils(CASH_SHORT - q.total),
-      cta: 'בצע רישום מדומה (קניית ' + q.units + ' יח׳ NICE ב-' + ils(q.total) + ')'
-    };
-    Object.keys(values).forEach(function (k) { setText('[data-calc="' + k + '"]', values[k]); });
-    $('[data-calc-bar]').style.width = Math.min(100, q.share * 100) + '%';
-  }
-
   /* ---------- סינון היומן (מסך 07) ---------- */
   var filters = { category: 'all', scope: 'all', from: '', to: '' };
   function applyFilters() {
@@ -282,35 +248,8 @@
     $('#report-no-data').classList.toggle('hidden', hasData);
   }
 
-  /* ---------- 03: מה עוד מחכה לתשובה ---------- */
-  function showSimple() {
-    var badge = $('.fs-badge');
-    if (!badge || !$('#simple-accepted')) return; // the home screen has its own badge, filled from live data
-    var answer = read(SIMPLE_NICE_KEY, null);
-    var waiting = (answer ? 0 : 1) + (read(SIMPLE_NVMI_KEY, false) ? 0 : 1);
-    badge.textContent = waiting || '';
-    badge.setAttribute('aria-label', waiting + ' הצעות ממתינות');
-    setText('.fs h1', waiting === 0 ? 'אין הצעות שמחכות לך' : waiting === 1 ? 'יש הצעה אחת שמחכה לך' : 'יש 2 דברים שמחכים להחלטה שלך');
-    $$('[data-action="simple-answer"]').forEach(function (b) { b.hidden = (b.id === 'simple-undo') !== Boolean(answer); });
-    $('#simple-accepted').hidden = answer !== 'accept';
-    $('#simple-rejected').hidden = answer !== 'reject';
-  }
-
   /* ---------- הפעולות ---------- */
   var ACTIONS = {
-    // 03 – התצוגה הפשוטה
-    'simple-forecast': function (b) {
-      var panel = document.getElementById('simple-forecast');
-      panel.hidden = !panel.hidden;
-      b.setAttribute('aria-expanded', String(!panel.hidden));
-      setText('#simple-forecast-label', panel.hidden ? 'הצגת תחזית' : 'הסתרת התחזית');
-    },
-    'simple-answer': function (b) {
-      write(SIMPLE_NICE_KEY, b.getAttribute('data-value') || null);
-      showSimple();
-    },
-    'simple-seen': function () { write(SIMPLE_NVMI_KEY, true); showSimple(); },
-
     'freeze': function () {
       var paused = !read(AVAIL_KEY, true);
       dialog('הקפאת מערכת', [
@@ -323,10 +262,6 @@
     },
     'print': function () { window.print(); },
     'scroll': function (b) { goTo(document.getElementById(b.getAttribute('data-value'))); },
-    'section-tab': function (b) {
-      pick(b, $$('[data-action="section-tab"]'));
-      goTo(document.getElementById(b.getAttribute('data-value')));
-    },
 
     // 01
     'edit-policy': function (b) {
@@ -341,40 +276,6 @@
         'שמירת אישור המדיניות עדיין לא מחוברת לשרת. לכן המדיניות לא אושרה והניסוי לא הופעל.',
         'אפשר להמשיך לדף הבית ולראות את מצב התיק.'
       ], [{ label: 'לדף הבית', href: '02-home-v2.html' }]);
-    },
-
-    // 03
-    'reason': function (b) {
-      var was = b.getAttribute('aria-pressed') === 'true';
-      pick(was ? null : b, $$('[data-action="reason"]'));
-    },
-    'reject': function (b) {
-      var chosen = $('[data-action="reason"][aria-pressed="true"]');
-      var reason = b.getAttribute('data-value') === 'skip' || !chosen ? '' : ' סיבה: ' + chosen.textContent.trim() + '.';
-      $('#reject-fields').classList.add('hidden');
-      $('#reject-done').classList.remove('hidden');
-      setText('#reject-result', 'סימנת דחייה של ההצעה.' + reason + ' זו הדגמה: הדחייה לא נשמרה בשרת, לא בוצעה עסקה ולא השתנו מגבלות.');
-      $('#reject-result').focus();
-    },
-    'reject-undo': function () {
-      $('#reject-fields').classList.remove('hidden');
-      $('#reject-done').classList.add('hidden');
-      $('[data-action="reason"]').focus();
-    },
-
-    // 04
-    'amount': function (b) { $('#allocAmount').value = Number(b.getAttribute('data-value')).toLocaleString('en-US'); recalc(); },
-    'execute': function () {
-      dialog('לא נרשמה עסקה', [
-        'ההמלצה והמחיר במסך הזה הם דוגמה קבועה, ורישום ביצועים עדיין לא מחובר לשרת. לכן התיק והמזומן לא השתנו.',
-        'כשזה יחובר, הרישום ידרוש מחיר עדכני ומדיניות פיזור מאושרת.'
-      ], [{ label: 'למסך המדיניות', href: '01-onboarding-settings.html' }, { label: 'חזרה להמלצה', href: '03-recommendation.html' }]);
-    },
-    'check-price': function () {
-      var price = parseAmount($('#repPrice').value), units = Number($('#repUnits').value), time = $('#repTime').value.trim();
-      var ok = price > 0 && Number.isInteger(units) && units > 0 && /^([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(time);
-      setText('#price-result', ok ? 'הפרטים תקינים: ' + units + ' יח׳, שעה ' + time + '. זו בדיקת מבנה בלבד: המחיר לא אומת מול הבורסה ולא נשמר.'
-        : 'יש להזין מחיר וכמות גדולים מאפס (כמות במספר שלם), ושעה במבנה 10:43.');
     },
 
     // 05
@@ -531,11 +432,6 @@
     });
     // Enter ורווח על רכיבים עם role="button"/"switch" הופכים ללחיצה ב-accessibility.js
 
-    if ($('#allocAmount')) { $('#allocAmount').addEventListener('input', recalc); recalc(); }
-    if ($('#price-shot')) $('#price-shot').addEventListener('change', function () {
-      var f = this.files[0];
-      setText('#price-shot-name', f ? 'נבחר: ' + f.name + ' (נשאר במחשב, לא נשלח)' : 'לחצו לבחירת צילום מסך');
-    });
     if ($('#history-search')) { $('#history-search').addEventListener('input', applyFilters); applyFilters(); }
     if ($('#report-range')) {
       if (location.hash === '#detailed') pick($('[data-action="report-tab"][data-value="detailed"]'), $$('[data-action="report-tab"]'));
@@ -550,7 +446,6 @@
       input.value = '';
       chat(text);
     });
-    showSimple();
     showFast();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

@@ -73,13 +73,14 @@ test('/api is proxied with the token and query, without cookies', async () => {
   assert.equal(seen.headers.cookie, undefined);
 });
 
-test('a backend that is down gives 502; writes are refused', async () => {
+test('a backend that is down gives 502; writes outside the API are refused', async () => {
   const lonely = createApp({ backendUrl: 'http://127.0.0.1:1' });
   const url = await listen(lonely);
   assert.equal((await fetch(`${url}/api/holdings`)).status, 502);
   assert.equal((await fetch(`${url}/health`)).status, 200);
   lonely.close();
-  assert.equal((await fetch(`${base}/api/holdings`, { method: 'POST' })).status, 405);
+  assert.equal((await fetch(`${base}/screens/02-home-v2.html`, { method: 'POST' })).status, 405);
+  assert.equal((await fetch(`${base}/api/holdings`, { method: 'DELETE' })).status, 405);
 });
 
 test('the server tells the browser which Neon branch to sign in to', async () => {
