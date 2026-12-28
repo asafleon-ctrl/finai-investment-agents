@@ -28,6 +28,7 @@ Screen numbering (follows PRD §8): 01 onboarding-settings, 02 home-v2, 03 recom
 - Keys `OPENAI_API_KEY` and `ALPHA_VANTAGE_API_KEY` live only in the Railway backend service. Without a price key the agents can never recommend a trade.
 - Database writes go only through the `SECURITY DEFINER` functions of migration 0005, called with the user's token. After a migration, refresh the Data API schema cache of that branch, or new tables and functions return 404.
 - Neon has two branches: `production` for the production site, and `dev` for the dev site and local runs. Each has its own data, users and addresses. Run a migration on `dev` first; on `production` only at release and only after the user approves it.
+- Trade costs: `check_execution` calculates `fee_ils` and `fx_cost_ils` from the latest `cost_models` row, which must be approved. They are not part of `holdings.cost_ils`, so take them from the cash separately (`backend/src/costs.js`).
 - The database blocks invalid simulated trades (trigger `check_execution`). The backend must still check first and explain the reason to the user.
 - Target Railway setup: one project with two environments, each with a `frontend` and a `backend` service. `production` deploys from `main`, `dev` deploys from `dev`.
 - The GitHub repo is public. Never commit secrets, connection strings or tokens; keep them in Railway environment variables, and never expose them to the frontend.

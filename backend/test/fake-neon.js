@@ -21,6 +21,7 @@ export const TABLES = {
   ],
   recommendations: [{ id: 1, stock_id: 7, scope: 'short', agent_d_decision: 'להמשיך לעקוב', agent_b_fact: 'f', agent_b_interpretation: 'i', rationale: 'r', proposed_quantity: null, created_at: '2026-12-09T10:00:00Z', response_window_ends: '2026-12-09T11:00:00Z', user_status: 'פג תוקף', stocks: { ticker: 'AAA', name: 'Alpha', exchange: 'NASDAQ' } }],
   executions: [],
+  cost_models: [{ fee_rate: 0.0008, fee_min_ils: 2, fx_cost_rate: 0.0015, status: 'הצעה – ממתין לאישור' }],
   risk_events: [],
   app_users: [{ availability: 'זמין', response_window_minutes: 60, fast_window_until: null }],
   stocks: [{ id: 7 }, { id: 8 }],

@@ -1,3 +1,5 @@
+import { COSTS_QUERY, costsPaid } from './costs.js';
+
 const SEVERITY = { active: 0, review: 1, paused: 2 };
 const newestFirst = (a, b) => Date.parse(b.as_of) - Date.parse(a.as_of);
 
@@ -18,18 +20,18 @@ function marketValue(holdings, prices, fx, time) {
 
 const costOf = (holdings) => holdings.reduce((sum, h) => sum + Number(h.cost_ils), 0);
 
-function summarizeUnit(unit, holdings, prices, fx, now) {
+function summarizeUnit(unit, holdings, costs, prices, fx, now) {
   const capital = Number(unit.initial_capital);
   const reviewThreshold = Number(unit.review_threshold);
   const pauseThreshold = Number(unit.pause_threshold);
-  const cash = capital - costOf(holdings);
+  const cash = capital - costOf(holdings) - costs;
   const positions = marketValue(holdings, prices, fx, now);
   const value = positions === null ? null : cash + positions;
   const drawdown = value === null ? null : Math.max(0, capital - value);
   const measured = drawdown >= pauseThreshold ? 'paused' : drawdown >= reviewThreshold ? 'review' : 'active';
   // The stored status wins when it is stricter: a price recovery does not lift a review or a pause.
   const status = SEVERITY[unit.status] > SEVERITY[measured] ? unit.status : measured;
-  return { scope: unit.scope, capital, cash, positions, value, drawdown, reviewThreshold, pauseThreshold, status };
+  return { scope: unit.scope, capital, cash, costs, positions, value, drawdown, reviewThreshold, pauseThreshold, status };
 }
 
 /** Each held stock with its value in ILS and its change from what was paid, at every price since the purchase. */
@@ -52,8 +54,8 @@ function stockSeries(holdings, prices, fx, now) {
   });
 }
 
-/** Portfolio value over time. Holdings are only ever bought here, so cash is the capital minus what was bought by then. */
-function valueHistory(portfolio, holdings, prices, fx) {
+/** Portfolio value over time. Holdings are only ever bought here, so cash is the capital minus what was bought and paid in costs by then. */
+function valueHistory(portfolio, holdings, executions, prices, fx) {
   if (!portfolio) return [];
   const capital = Number(portfolio.initial_capital);
   const times = new Set([...prices.values()].flat().map((p) => Date.parse(p.as_of)));
@@ -62,27 +64,28 @@ function valueHistory(portfolio, holdings, prices, fx) {
     if (time <= Date.parse(portfolio.experiment_start)) continue;
     const held = holdings.filter((h) => Date.parse(h.opened_at) <= time);
     const positions = marketValue(held, prices, fx, time);
-    if (positions !== null) points.push({ at: new Date(time).toISOString(), value: capital - costOf(held) + positions });
+    if (positions !== null) points.push({ at: new Date(time).toISOString(), value: capital - costOf(held) - costsPaid(executions, 'total', time) + positions });
   }
   return points;
 }
 
 /** Everything the home screen shows, calculated from the user's own view of the database. */
 export async function getHome(query, now = Date.now()) {
-  const [holdings, fx, scopes, portfolios, policies, recommendations, executions, riskEvents, users, stocks] = await Promise.all([
+  const [holdings, fx, scopes, portfolios, policies, recommendations, executions, riskEvents, users, stocks, costModels] = await Promise.all([
     query('holdings', { select: 'scope,quantity,cost_ils,opened_at,stock_id,stocks(ticker,name,exchange,currency)' }),
     query('fx_rates', { select: 'rate,as_of', pair: 'eq.USD/ILS', order: 'as_of.desc', limit: '400' }),
     query('scopes', { select: 'id,scope,initial_capital,review_threshold,pause_threshold,status' }),
     query('portfolios', { select: 'initial_capital,experiment_start,experiment_end', limit: '1' }),
     query('diversification_policies', { select: 'status', order: 'proposed_at.desc', limit: '1' }),
     query('recommendations', {
-      select: 'id,scope,agent_d_decision,agent_b_fact,agent_b_interpretation,rationale,action,proposed_quantity,proposed_amount_ils,version,created_at,response_window_ends,user_status,stocks(ticker,name,exchange)',
+      select: 'id,scope,agent_d_decision,agent_b_fact,agent_b_interpretation,rationale,action,proposed_quantity,proposed_amount_ils,version,created_at,response_window_ends,user_status,stocks(ticker,name,exchange,currency)',
       order: 'created_at.desc'
     }),
-    query('executions', { select: 'recommendation_id' }),
+    query('executions', COSTS_QUERY),
     query('risk_events', { select: 'scope_id,level,drawdown_ils,triggered_at,action', resolved_at: 'is.null', order: 'triggered_at.desc' }),
     query('app_users', { select: 'availability,response_window_minutes,fast_window_until', limit: '1' }),
-    query('stocks', { select: 'id' })
+    query('stocks', { select: 'id' }),
+    query('cost_models', { select: 'fee_rate,fee_min_ils,fx_cost_rate,status', order: 'proposed_at.desc,id.desc', limit: '1' })
   ]);
 
   const stockIds = [...new Set(holdings.map((h) => h.stock_id))];
@@ -95,7 +98,7 @@ export async function getHome(query, now = Date.now()) {
   const units = ['total', 'short', 'medium'].flatMap((scope) => {
     const unit = scopes.find((s) => s.scope === scope);
     const held = scope === 'total' ? holdings : holdings.filter((h) => h.scope === scope);
-    return unit ? [summarizeUnit(unit, held, prices, fx, now)] : [];
+    return unit ? [summarizeUnit(unit, held, costsPaid(executions, scope), prices, fx, now)] : [];
   });
 
   const executed = new Set(executions.map((e) => e.recommendation_id));
@@ -111,7 +114,7 @@ export async function getHome(query, now = Date.now()) {
     pricesAsOf: latest[0] ?? null,
     fx: at(fx, now) ?? null,
     holdings: stockSeries(holdings, prices, fx, now),
-    history: valueHistory(portfolios[0], holdings, prices, fx),
+    history: valueHistory(portfolios[0], holdings, executions, prices, fx),
     experimentEnd: portfolios[0]?.experiment_end ?? null,
     riskReviews: riskEvents.map(({ scope_id, ...event }) => ({ ...event, scope: scopes.find((s) => s.id === scope_id)?.scope ?? null })),
     toDecide: waiting.filter(windowOpen),
@@ -121,6 +124,10 @@ export async function getHome(query, now = Date.now()) {
     latestRecommendation: recommendations[0] ?? null,
     user: users[0] ?? null,
     policyStatus: policies[0]?.status ?? null,
+    costModel: costModels[0] ? {
+      feeRate: Number(costModels[0].fee_rate), feeMin: Number(costModels[0].fee_min_ils),
+      fxCostRate: Number(costModels[0].fx_cost_rate), status: costModels[0].status
+    } : null,
     stocksTracked: stocks.length
   };
 }

@@ -14,6 +14,20 @@ const home = () => getHome(async (table, params) => {
 const unit = (data, scope) => data.units.find((u) => u.scope === scope);
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 0.001, `${actual} is not ${expected}`);
 const rec = (over) => ({ ...TABLES.recommendations[0], agent_d_decision: 'להמליץ', ...over });
+const trade = (over) => ({ recommendation_id: 1, fee_ils: 0, fx_cost_ils: 0, executed_at: '2026-12-01T10:00:00Z', recommendations: { scope: 'short' }, ...over });
+
+test('trade costs leave the cash once, in their own scope, from the moment of the trade', async () => {
+  tables.executions = [trade({ fee_ils: '2.96', fx_cost_ils: '5.55' })];
+  const data = await home();
+  near(unit(data, 'short').cash, 20000 - 3700 - 8.51);
+  near(unit(data, 'short').costs, 8.51);
+  near(unit(data, 'short').value, 20370 - 8.51);
+  near(unit(data, 'medium').cash, 9750);
+  near(unit(data, 'total').value, 30360 - 8.51);
+  near(data.history.at(-1).value, 30360 - 8.51);
+  near(data.history.find((p) => p.at === '2026-11-01T10:00:00.000Z').value, 30000); // before the trade
+  assert.deepEqual(data.costModel, { feeRate: 0.0008, feeMin: 2, fxCostRate: 0.0015, status: 'הצעה – ממתין לאישור' });
+});
 
 test('values are cash plus positions in ILS, and the scopes add up to the total', async () => {
   const data = await home();
@@ -72,7 +86,7 @@ test('recommendations are sorted by what the user can still do', async () => {
     rec({ id: 5, user_status: 'נדחה' }),
     rec({ id: 6, user_status: 'פג תוקף', agent_d_decision: 'לפסול' })
   ];
-  tables.executions = [{ recommendation_id: 4 }];
+  tables.executions = [trade({ recommendation_id: 4 })];
   const data = await home();
   const ids = (key) => data[key].map((r) => r.id);
   assert.deepEqual([ids('toDecide'), ids('missed'), ids('toExecute')], [[1], [2], [3]]);
@@ -98,5 +112,5 @@ test('open risk reviews name their scope', async () => {
 test('an empty database is a valid answer', async () => {
   for (const key of Object.keys(tables)) tables[key] = [];
   const data = await home();
-  assert.deepEqual([data.units, data.history, data.fx, data.latestRecommendation, data.user], [[], [], null, null, null]);
+  assert.deepEqual([data.units, data.history, data.fx, data.latestRecommendation, data.user, data.costModel], [[], [], null, null, null, null]);
 });

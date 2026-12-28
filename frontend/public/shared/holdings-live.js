@@ -30,11 +30,11 @@
       var prices = latestBy(d.prices, 'stock_id');
       var recs = {};
       d.recommendations.forEach(function (r) { var k = r.stock_id + ':' + r.scope; if (!recs[k]) recs[k] = r; });
-      render(D, d.holdings, prices, recs, d.fx, d.scopes, d.portfolio, d.policy);
+      render(D, d.holdings, prices, recs, d.fx, d.scopes, d.portfolio, d.policy, d.costsPaid);
     });
   }
 
-  function render(D, holdings, prices, recs, fx, scopes, portfolio, policy) {
+  function render(D, holdings, prices, recs, fx, scopes, portfolio, policy, costsPaid) {
     var f = D.fmt, esc = D.esc;
     var rate = fx ? Number(fx.rate) : null;
     var scopeMap = {};
@@ -53,7 +53,7 @@
     var equity = rows.reduce(function (a, r) { return a + (r.value || 0); }, 0);
     var pnl = equity - totalCost;
     var capital = Number(portfolio ? portfolio.initial_capital : 30000);
-    var cash = capital - totalCost;
+    var cash = capital - totalCost - costsPaid;
     var lastPriceAt = rows.reduce(function (a, r) { return r.p && (!a || r.p.as_of > a) ? r.p.as_of : a; }, null);
 
     // --- פס עליון ---
