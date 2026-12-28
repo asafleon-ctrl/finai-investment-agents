@@ -18,6 +18,7 @@
 | `0012_experiment_snapshot.sql` | תמונת המצב בסיום הניסוי: הטבלה `experiment_snapshots` והפונקציות `experiment_inputs` ו־`save_experiment_snapshot` |
 | `0013_record_purchase.sql` | רישום קנייה מדומה: העסקה וההחזקה נשמרות יחד, דרך `record_purchase` בלבד |
 | `0014_sector_limit.sql` | הענף של כל מניה (`stocks.sector`), ואכיפת תקרת הענף של המדיניות בכל קנייה |
+| `0015_clean_portfolio.sql` | תיק נקי לניסוי: הנתונים המומצאים עוברים לסכמה `sample_archive` |
 
 ## ענפים ב־Neon
 
@@ -111,6 +112,16 @@
 ## הרצת 0013 על ענף ב־Neon
 
 מריצים אחרי 0007 ו־0008 ו**לפני** שהקוד החדש נפרס, אחרת כל קנייה נכשלת. הקוד הישן ממשיך לעבוד אחרי המיגרציה. מרעננים את ה־schema cache, ובודקים: `SELECT to_regprocedure('record_purchase(integer,integer,numeric)');`
+
+ב־`production` מריצים רק בזמן גרסה ל־`main`, ורק אחרי אישור.
+
+## תיק נקי לניסוי (0015)
+
+הניסוי מתחיל מ־₪30,000 במזומן. המיגרציה מעבירה לסכמה `sample_archive` את ההמלצות המומצאות ואת כל מה שנוצר מהן: עסקאות, החזקות, אירועי סיכון, התראות ודוחות. שום שורה לא נמחקת בלי עותק. הסכמה לא נגישה מהאתר.
+
+- מריצים **לפני העסקה האמיתית הראשונה**. אם כבר יש כזו, המיגרציה נעצרת עם `real_trades_exist` ושום דבר לא משתנה.
+- הקוד לא תלוי בה, ולכן אפשר להריץ אותה לפני הפריסה או אחריה. אין צורך לרענן את ה־schema cache.
+- בדיקה: `SELECT (SELECT count(*) FROM executions), (SELECT count(*) FROM holdings), (SELECT count(*) FROM sample_archive.executions);` (0, 0, ומספר העסקאות שהועברו).
 
 ב־`production` מריצים רק בזמן גרסה ל־`main`, ורק אחרי אישור.
 
