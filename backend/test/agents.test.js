@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { after, before, beforeEach, test } from 'node:test';
-import { applyRules, checkFindings } from '../src/agents.js';
+import { applyRules, checkFindings, loadUser } from '../src/agents.js';
 import { createApp } from '../src/app.js';
 import { createMarket } from '../src/market.js';
 import { createModel, emptyUsage } from '../src/openai.js';
@@ -65,6 +65,12 @@ const saved = async (name) => {
   }
   throw new Error(`${name} was not called: ${JSON.stringify(neon.state.requests.filter((r) => r.rpc))}`);
 };
+
+test('the free cash the agents see is after the costs already paid in that scope', async () => {
+  const cost = (scope) => ({ fee_ils: 3, fx_cost_ils: 5.5, executed_at: '2026-12-01T10:00:00Z', recommendations: { scope } });
+  const user = await loadUser(async (table) => ({ ...TABLES, executions: [cost('short'), cost('medium')] })[table]);
+  assert.equal(user.free_cash_ils, 20000 - 3700 - 8.5);
+});
 
 test('a full cycle: A, B and C answer, D decides, and the result is saved', async () => {
   assert.deepEqual(await call('POST', '/api/agents'), { status: 202, data: { run: 5 } });

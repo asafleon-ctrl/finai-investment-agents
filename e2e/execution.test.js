@@ -8,7 +8,7 @@ import { listen, startFakeNeon, TABLES } from '../backend/test/fake-neon.js';
 import { createApp as createFrontend } from '../frontend/app.js';
 
 const page = await readFile(new URL('../frontend/public/screens/04-simulated-execution.html', import.meta.url), 'utf8');
-const APPROVED = { ...TABLES.recommendations[0], id: 9, agent_d_decision: 'להמליץ', action: 'buy', user_status: 'אושר', proposed_quantity: 4, proposed_amount_ils: 1400, stocks: { ticker: 'NVDA', name: 'NVIDIA', exchange: 'NASDAQ' } };
+const APPROVED = { ...TABLES.recommendations[0], id: 9, agent_d_decision: 'להמליץ', action: 'buy', user_status: 'אושר', proposed_quantity: 4, proposed_amount_ils: 1400, stocks: { ticker: 'NVDA', name: 'NVIDIA', exchange: 'NASDAQ', currency: 'USD' } };
 let neon, backend, frontend, base;
 before(async () => {
   neon = await startFakeNeon();
@@ -52,7 +52,11 @@ test('the lists show what was approved and what is already held', async () => {
 test('the quantity can be changed, and pressing buy records nothing', async () => {
   const el = await open('#buy-9');
   assert.equal(el['exec-qty'].textContent, '4');
-  assert.match(el['exec-total'].textContent, /1,402/);
+  // 1,400 + the minimum commission of 2 + 0.15% conversion
+  assert.match(el['exec-fee'].textContent, /2\.00/);
+  assert.match(el['exec-conversion'].textContent, /2\.10/);
+  assert.match(el['exec-total'].textContent, /1,404\.10/);
+  assert.match(el['exec-costs'].textContent, /ממתין לאישור/);
   el['exec-plus'].fire();
   assert.equal(el['exec-qty'].textContent, '5');
   el['exec-money'].value = '750';
@@ -63,6 +67,16 @@ test('the quantity can be changed, and pressing buy records nothing', async () =
   el['exec-buy'].fire();
   assert.match(el['exec-result'].textContent, /שום דבר לא נקנה/);
   assert.ok(!neon.state.requests.some((r) => r.rpc || r.table === 'executions' && r.method === 'POST'));
+});
+
+test('a stock in shekels has no conversion cost, and without a cost model nothing can be bought', async () => {
+  neon.state.tables.recommendations[0].stocks.currency = 'ILS';
+  let el = await open('#buy-9');
+  assert.match(el['exec-total'].textContent, /1,402\.00/);
+  neon.state.tables.cost_models = [];
+  el = await open('#buy-9');
+  assert.match(el['exec-blocked'].textContent, /מודל עלויות/);
+  assert.ok(el['exec-form'].hidden);
 });
 
 test('a pause or being unavailable blocks buying', async () => {

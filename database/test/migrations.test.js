@@ -35,7 +35,8 @@ beforeEach(() => db.exec('BEGIN'));
 afterEach(() => db.exec('ROLLBACK'));
 
 const refuses = (sql, reason) => assert.rejects(db.exec(sql), reason);
-const approvePolicy = () => db.exec("UPDATE diversification_policies SET status = 'אושר', decided_at = now(), policy = '{}'");
+const approveCosts = () => db.exec("UPDATE cost_models SET status = 'אושר', decided_at = now()");
+const approvePolicy = () => db.exec("UPDATE cost_models SET status = 'אושר', decided_at = now(); UPDATE diversification_policies SET status = 'אושר', decided_at = now(), policy = '{}'");
 const execute = ({ rec = 1, side = 'buy', quantity = 10, price = 100, fx = 3.5, amount, result = 'תקף', at = 'now()', checked = at } = {}) =>
   `INSERT INTO executions (recommendation_id, side, quantity, price, fx_rate, amount_ils, revalidated_at, revalidation_result, confirmed_by_user_at, executed_at)
    VALUES (${rec}, '${side}', ${quantity}, ${price}, ${fx}, ${amount ?? quantity * price * fx}, ${checked}, '${result}', ${at}, ${at})`;
@@ -83,7 +84,10 @@ test('a valid trade is recorded once, and cannot be changed', async () => {
   await refuses('UPDATE executions SET quantity = 1', /execution_is_final/);
 });
 
-test('no trade before the diversification policy is approved', () => refuses(execute(), /policy_not_approved/));
+test('no trade before the diversification policy is approved', async () => {
+  await approveCosts();
+  await refuses(execute(), /policy_not_approved/);
+});
 
 test('a newer policy proposal needs its own approval', async () => {
   await approvePolicy();
@@ -176,11 +180,69 @@ test('signed-in users can only read, and visitors cannot even read', async () =>
       has_table_privilege('authenticated', c.oid, 'INSERT, UPDATE, DELETE, TRUNCATE') AS user_writes,
       has_table_privilege('anonymous', c.oid, 'SELECT, INSERT, UPDATE, DELETE') AS visitor
     FROM pg_class c WHERE relnamespace = 'public'::regnamespace AND relkind = 'r'`);
-  assert.equal(rows.length, 17);
+  assert.equal(rows.length, 18);
   for (const { relname, ...access } of rows) {
     // The list of operators stays private.
     assert.deepEqual(access, { rls: true, user_reads: relname !== 'agent_operators', user_writes: false, visitor: false }, relname);
   }
+});
+
+// ---------- trade costs (0006) ----------
+const costs = async (rec = 1) => {
+  const { rows } = await db.query('SELECT fee_ils, fx_cost_ils, cost_model_id FROM executions WHERE recommendation_id = $1', [rec]);
+  return [Number(rows[0].fee_ils), Number(rows[0].fx_cost_ils), rows[0].cost_model_id];
+};
+
+test('each trade keeps its commission and conversion cost, calculated by the database', async () => {
+  await approvePolicy();
+  await db.exec(execute({ quantity: 50 })); // 17,500
+  assert.deepEqual(await costs(), [14, 26.25, 1]);
+  const ils = await recommend({ stock_id: 1, scope: 'medium' });
+  await db.exec(execute({ rec: ils, quantity: 1, fx: 1 })); // 100: the minimum commission, and no conversion
+  assert.deepEqual(await costs(ils), [2, 0, 1]);
+});
+
+test('costs sent by the caller are ignored', async () => {
+  await approvePolicy();
+  await db.exec(execute().replace('amount_ils,', 'amount_ils, fee_ils, fx_cost_ils,').replace('3500,', '3500, 0, 0,'));
+  assert.deepEqual(await costs(), [2.8, 5.25, 1]);
+});
+
+test('no trade before the latest cost model is approved', async () => {
+  await approvePolicy();
+  await db.exec('INSERT INTO cost_models (portfolio_id, fee_rate, fee_min_ils, fx_cost_rate) VALUES (1, 0, 0, 0)');
+  await refuses(execute(), /cost_model_not_approved/);
+});
+
+test('a purchase that fits only without its costs is refused', async () => {
+  await approvePolicy();
+  await refuses(execute({ quantity: 200, fx: 1.01, price: 99 }), /not_enough_cash/); // 19,998 of 20,000
+});
+
+test('costs already paid count in the cash of the next purchase', async () => {
+  await approvePolicy();
+  await db.exec(execute({ quantity: 50 })); // 17,500 + 40.25, so 2,459.75 are left
+  const next = await recommend({ stock_id: 1 });
+  await db.exec('SAVEPOINT s');
+  await refuses(execute({ rec: next, quantity: 1, price: 2458, fx: 1 }), /not_enough_cash/); // with its commission: 2,460
+  await db.exec('ROLLBACK TO s');
+  await db.exec(execute({ rec: next, quantity: 1, price: 2457.75, fx: 1 }));
+});
+
+test('a sale whose costs would make the cash negative is refused', async () => {
+  await approvePolicy();
+  await db.exec("UPDATE cost_models SET fee_min_ils = 0, fee_rate = 0, fx_cost_rate = 0");
+  await db.exec(execute({ rec: 1, quantity: 200, price: 100, fx: 1.0 }).replace('100, 1,', '50, 2,')); // all of the 20,000
+  await db.exec('UPDATE cost_models SET fee_min_ils = 5');
+  const sell = await recommend({ action: 'sell' });
+  await refuses(execute({ rec: sell, side: 'sell', quantity: 1, price: 1, fx: 2 }), /not_enough_cash/);
+});
+
+test('a cost model cannot be decided without a date, or hold a number that is not one', async () => {
+  await db.exec('SAVEPOINT s');
+  await refuses("UPDATE cost_models SET status = 'אושר'", /cost_models_check/);
+  await db.exec('ROLLBACK TO s');
+  await refuses("UPDATE cost_models SET fee_rate = 'NaN'", /fee_rate_check/);
 });
 
 // ---------- agent runs (0005) ----------

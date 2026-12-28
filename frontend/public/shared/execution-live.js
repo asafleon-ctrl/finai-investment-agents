@@ -13,8 +13,11 @@
   function $(id) { return document.getElementById(id); }
   function setText(id, text) { $(id).textContent = text; }
   function show(id, on) { $(id).hidden = !on; }
-  function fee(value) { return Math.max(2, value * 0.0008); }
-  function cost(q) { return q * buy.price + fee(q * buy.price); }
+  function round2(n) { return Math.round(n * 100) / 100; }
+  // אותו חישוב כמו ב-check_execution במסד, שקובע את הסכום שנשמר.
+  function fee(value) { return round2(Math.max(data.costModel.feeMin, value * data.costModel.feeRate)); }
+  function conversion(value) { return buy.rec.stocks.currency === 'ILS' ? 0 : round2(value * data.costModel.fxCostRate); }
+  function cost(q) { var value = round2(q * buy.price); return value + fee(value) + conversion(value); }
   function shares(q) { return q === 1 ? 'מניה אחת' : q + ' מניות'; }
   function isSale(r) { return r.action === 'sell' || r.action === 'reduce'; }
 
@@ -36,6 +39,7 @@
     if (data.user && data.user.availability === 'לא זמין') return 'הזמינות מוגדרת כ״לא זמין״, ולכן אי אפשר לקנות עכשיו.';
     if (unit.status === 'paused' || (total && total.status === 'paused')) return 'הקניות מושהות, כי הירידה עברה את סף 10%.';
     if (!buy.price) return 'להמלצה הזו אין מחיר, ולכן אי אפשר לקנות.';
+    if (!data.costModel) return 'לא הוגדר מודל עלויות, ולכן אי אפשר לחשב את העלות של הקנייה.';
     return max < 1 ? 'המזומן הפנוי לא מספיק למניה אחת.' : '';
   }
 
@@ -43,7 +47,7 @@
     var unit = data.units.filter(function (u) { return u.scope === r.scope; })[0];
     var quantity = Number(r.proposed_quantity), amount = Number(r.proposed_amount_ils);
     buy = { rec: r, unit: unit, price: quantity > 0 && amount > 0 ? amount / quantity : 0, max: 0 };
-    if (buy.price) while (cost(buy.max + 1) <= unit.cash) buy.max++;
+    if (buy.price && data.costModel) while (cost(buy.max + 1) <= unit.cash) buy.max++;
     buy.recommended = Math.min(quantity || 1, buy.max);
     var blocked = blocker(r, unit, buy.max);
     setText('exec-title', 'לקנות ' + r.stocks.name + '?');
@@ -71,6 +75,8 @@
     setText('exec-price', f.ils2(buy.price));
     setText('exec-price-date', 'מחיר לפי ההמלצה מ-' + f.dateTime(buy.rec.created_at) + ', לא מחיר עדכני. לפני קנייה המחיר חייב להיבדק מחדש.');
     setText('exec-fee', f.ils2(fee(value)));
+    setText('exec-conversion', f.ils2(conversion(value)));
+    setText('exec-costs', 'מודל העלויות: ' + data.costModel.status);
     setText('exec-total', f.ils2(cost(q)));
     setText('exec-left', f.ils2(buy.unit.cash - cost(q)));
     setText('exec-share', known ? ((already + value) / buy.unit.capital * 100).toFixed(1) + '%' : NA);

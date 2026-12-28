@@ -1,3 +1,4 @@
+import { COSTS_QUERY, costsPaid } from './costs.js';
 import { emptyUsage, MODEL } from './openai.js';
 
 /** The first version follows one stock (docs/spec.md: start small, one full cycle). */
@@ -124,12 +125,13 @@ export function applyRules(d, { market, user, findings }) {
 
 /** What agent C may know. No name, email or user id leaves the system. */
 export async function loadUser(query) {
-  const [users, scopes, holdings, policies, events] = await Promise.all([
+  const [users, scopes, holdings, policies, events, executions] = await Promise.all([
     query('app_users', { select: 'availability,response_window_minutes', limit: '1' }),
     query('scopes', { select: 'id,scope,initial_capital,status' }),
     query('holdings', { select: 'scope,quantity,cost_ils,stocks(ticker)' }),
     query('diversification_policies', { select: 'status,policy', order: 'proposed_at.desc', limit: '1' }),
-    query('risk_events', { select: 'scope_id,level,resolved_at,resolution_note' })
+    query('risk_events', { select: 'scope_id,level,resolved_at,resolution_note' }),
+    query('executions', COSTS_QUERY)
   ]);
   const scope = scopes.find((s) => s.scope === STOCK.scope);
   const relevant = scopes.filter((s) => s.scope === STOCK.scope || s.scope === 'total');
@@ -138,7 +140,7 @@ export async function loadUser(query) {
   return {
     scope: 'טווח קצר',
     scope_capital_ils: Number(scope.initial_capital),
-    free_cash_ils: Number(scope.initial_capital) - inScope.reduce((sum, h) => sum + Number(h.cost_ils), 0),
+    free_cash_ils: Number(scope.initial_capital) - inScope.reduce((sum, h) => sum + Number(h.cost_ils), 0) - costsPaid(executions, STOCK.scope),
     held_shares: inScope.filter((h) => h.stocks.ticker === STOCK.ticker).reduce((sum, h) => sum + Number(h.quantity), 0),
     holdings: holdings.map((h) => ({ ticker: h.stocks.ticker, scope: h.scope, cost_ils: Number(h.cost_ils) })),
     availability: users[0]?.availability ?? 'לא הוגדר',
