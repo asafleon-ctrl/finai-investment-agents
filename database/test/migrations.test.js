@@ -465,3 +465,90 @@ test('an impossible policy is not saved, and at most five are proposed a day', a
   for (let i = 0; i < 5; i++) await propose();
   await assert.rejects(propose(), /daily_limit/);
 });
+
+// ---------- recording a purchase (0009) ----------
+const record = async (id, quantity, total) => Object.values((await db.query('SELECT record_purchase($1, $2, $3)', [id, quantity, total])).rows[0])[0];
+/** A portfolio that may buy at a real price of 100 and a rate of 3.5; returns an approved recommendation. */
+const readyToBuy = async (policy = POLICY) => {
+  await db.exec('DELETE FROM fx_rates; DELETE FROM prices');
+  await db.query("UPDATE cost_models SET status = 'אושר', decided_at = now()");
+  await db.query("INSERT INTO diversification_policies (portfolio_id, policy, proposed_at, status, decided_at) VALUES (1, $1, now(), 'אושר', now())", [JSON.stringify(policy)]);
+  await db.exec(`INSERT INTO prices (stock_id, price, as_of, source, fetched_at) VALUES (2, 90, now() - interval '3 days', 'Alpha Vantage', now()), (2, 100, now() - interval '1 day', 'Alpha Vantage', now());
+    INSERT INTO prices (stock_id, price, as_of) VALUES (2, 1, now() - interval '1 hour');
+    INSERT INTO fx_rates (pair, rate, as_of, source, fetched_at) VALUES ('USD/ILS', 3.5, now() - interval '1 day', 'בנק ישראל', now())`);
+  return recommend({ is_synthetic: false, proposed_quantity: 10, proposed_amount_ils: 3500 });
+};
+const TOTAL = 3508.05; // 3,500 + 2.80 + 5.25
+
+test('a purchase saves the trade and the holding together, at the newest real price', async () => {
+  const rec = await readyToBuy();
+  await asOperator();
+  const id = await record(rec, 10, TOTAL);
+  const [trade] = (await db.query('SELECT *, price_as_of < now() AND fx_as_of < now() AS dated FROM executions WHERE id = $1', [id])).rows;
+  assert.deepEqual([trade.recommendation_id, trade.side, trade.quantity, Number(trade.price), Number(trade.fx_rate), Number(trade.amount_ils), Number(trade.fee_ils), Number(trade.fx_cost_ils), trade.dated],
+    [rec, 'buy', 10, 100, 3.5, 3500, 2.8, 5.25, true]);
+  const { rows } = await db.query('SELECT stock_id, scope, quantity, avg_cost::float, cost_ils::float FROM holdings');
+  assert.deepEqual(rows, [{ stock_id: 2, scope: 'short', quantity: 10, avg_cost: 100, cost_ils: 3500 }]);
+});
+
+test('a second purchase of the same stock joins the holding, and a recommendation is bought once', async () => {
+  const rec = await readyToBuy();
+  const more = await recommend({ is_synthetic: false });
+  await asOperator();
+  await record(rec, 10, TOTAL);
+  await db.exec("SAVEPOINT s");
+  await assert.rejects(record(rec, 10, TOTAL), /already_bought/);
+  await db.exec("ROLLBACK TO s; RESET ROLE; INSERT INTO prices (stock_id, price, as_of, source, fetched_at) VALUES (2, 120, now() - interval '1 hour', 'Alpha Vantage', now()); SET LOCAL ROLE authenticated");
+  await record(more, 1, 422.63); // 420 + the minimum of 2 + 0.63
+  const { rows } = await db.query('SELECT quantity, avg_cost::float, cost_ils::float FROM holdings');
+  assert.deepEqual(rows, [{ quantity: 11, avg_cost: 101.8182, cost_ils: 3920 }]);
+});
+
+test('a purchase is refused, and saves nothing, when it breaks a rule of its own', async () => {
+  const rec = await readyToBuy();
+  const sample = await recommend({ is_synthetic: true });
+  const sale = await recommend({ is_synthetic: false, action: 'sell' });
+  await db.exec("INSERT INTO agent_operators (user_sub) VALUES ('owner'); SAVEPOINT s");
+  const cases = [
+    ['not_operator', '', [rec, 10, TOTAL], '{"sub":"someone"}'],
+    ['bad_purchase', '', [rec, 0, TOTAL]], ['bad_purchase', '', [rec, 10, null]], ['bad_purchase', '', [rec, 1000001, TOTAL]],
+    ['nothing_to_buy', '', [sample, 10, TOTAL]], ['nothing_to_buy', '', [sale, 10, TOTAL]], ['nothing_to_buy', '', [9999, 10, TOTAL]],
+    ['total_changed', '', [rec, 10, TOTAL - 0.01]], ['total_changed', '', [rec, 10, 'NaN']],
+    ['total_changed', "INSERT INTO prices (stock_id, price, as_of, source, fetched_at) VALUES (2, 101, now() - interval '1 hour', 'Alpha Vantage', now())", [rec, 10, TOTAL]],
+    ['no_current_price', "DELETE FROM prices WHERE fetched_at IS NOT NULL", [rec, 10, TOTAL]],
+    ['no_current_price', "UPDATE prices SET as_of = as_of - interval '5 days'", [rec, 10, TOTAL]],
+    ['no_current_price', "UPDATE fx_rates SET as_of = as_of - interval '5 days'", [rec, 10, TOTAL]],
+    ['policy_not_approved', "INSERT INTO diversification_policies (portfolio_id, proposed_at) VALUES (1, now() + interval '1 second')", [rec, 10, TOTAL]],
+    ['over_policy', '', [rec, 15, 5264.08]], // 26.25% of 20,000, and the limit is 25%
+    ['over_policy', "INSERT INTO holdings (portfolio_id, stock_id, scope, quantity, avg_cost, cost_ils, opened_at) VALUES (1, 2, 'short', 5, 100, 1750, now())", [rec, 10, TOTAL]],
+    ['entries_paused', "UPDATE scopes SET status = 'paused' WHERE scope = 'short'", [rec, 10, TOTAL]]
+  ];
+  for (const [reason, sql, args, claims = '{"sub":"owner"}'] of cases) {
+    await db.exec(`${sql}; SET LOCAL request.jwt.claims = '${claims}'; SET LOCAL ROLE authenticated`);
+    await assert.rejects(record(...args), new RegExp(reason), JSON.stringify([reason, sql, args]));
+    await db.exec('ROLLBACK TO s');
+  }
+  assert.deepEqual((await db.query('SELECT (SELECT count(*)::int FROM executions) AS trades, (SELECT count(*)::int FROM holdings) AS held')).rows, [{ trades: 0, held: 0 }]);
+});
+
+test('the number of stocks is limited by the policy, and a stock already held is not counted twice', async () => {
+  const rec = await readyToBuy({ ...POLICY, min_holdings: 1, max_holdings: 1 });
+  await db.exec("INSERT INTO holdings (portfolio_id, stock_id, scope, quantity, avg_cost, cost_ils, opened_at) VALUES (1, 1, 'medium', 1, 10, 10, now())");
+  await asOperator();
+  await db.exec('SAVEPOINT s');
+  await assert.rejects(record(rec, 10, TOTAL), /over_policy/);
+  await db.exec("ROLLBACK TO s; RESET ROLE; UPDATE holdings SET stock_id = 2; SET LOCAL ROLE authenticated");
+  await record(rec, 10, TOTAL);
+});
+
+test('visitors cannot record, and users cannot write to the tables themselves', async () => {
+  const rec = await readyToBuy();
+  await asOperator();
+  await db.exec('SAVEPOINT s');
+  for (const sql of ['UPDATE holdings SET quantity = 1', "INSERT INTO holdings (portfolio_id, stock_id, scope, quantity, avg_cost, cost_ils, opened_at) VALUES (1, 2, 'short', 1, 1, 1, now())", execute({ rec })]) {
+    await refuses(sql, /permission denied/);
+    await db.exec('ROLLBACK TO s');
+  }
+  await db.exec('SET LOCAL ROLE anonymous');
+  await assert.rejects(record(rec, 10, TOTAL), /permission denied/);
+});

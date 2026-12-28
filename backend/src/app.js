@@ -17,11 +17,15 @@ class Refused extends Error {
   }
 }
 
-// The database functions of 0005 and 0008 refuse with these codes.
+// The database functions of 0005, 0008 and 0009 refuse with these codes.
 const DATABASE_REFUSALS = {
   not_operator: 403, already_running: 409, daily_limit: 429, user_unavailable: 409,
-  nothing_to_decide: 409, already_decided: 409, window_closed: 409, policy_replaced: 409, bad_policy: 409
+  nothing_to_decide: 409, already_decided: 409, window_closed: 409, policy_replaced: 409, bad_policy: 409,
+  // A purchase that stopped being possible between the check and the recording.
+  ...Object.fromEntries(['total_changed', 'already_bought', 'nothing_to_buy', 'no_current_price', 'over_policy', 'policy_not_approved', 'cost_model_not_approved',
+    'not_enough_cash', 'entries_paused', 'outside_experiment', 'recommendation_not_approved', 'recommendation_replaced'].map((code) => [code, 409]))
 };
+const whole = (n, max) => Number.isInteger(n) && n >= 1 && n <= max;
 const REASONS = ['סיכון גבוה', 'צורך בנזילות', 'טווח לא מתאים', 'סיבה אחרת'];
 
 function sendJson(res, status, data) {
@@ -155,11 +159,22 @@ export function createApp({ authUrl, dataApiUrl, agents = { ask: null, market: n
     // Reads only. Every change of the quantity is checked again.
     'POST /api/purchase/check': async ({ query }, req) => {
       const { recommendation, quantity } = await readJson(req);
-      const whole = (n, max) => Number.isInteger(n) && n >= 1 && n <= max;
       if (!whole(recommendation, 2 ** 31 - 1) || !whole(quantity, MAX_QUANTITY)) throw new Refused(400, 'bad_request');
       const check = await checkPurchase(query, { recommendation, quantity });
       if (!check) throw new Refused(404, 'recommendation_not_found');
       return check;
+    },
+    // Runs only when the user presses the buy button. `total` is the amount that the button showed.
+    'POST /api/purchase': async ({ query, rpc }, req) => {
+      const { recommendation, quantity, total } = await readJson(req);
+      if (!whole(recommendation, 2 ** 31 - 1) || !whole(quantity, MAX_QUANTITY) || !Number.isFinite(total) || total <= 0) throw new Refused(400, 'bad_request');
+      const check = await checkPurchase(query, { recommendation, quantity });
+      if (!check) throw new Refused(404, 'recommendation_not_found');
+      // The screen shows the new check: what blocks the purchase, or the new amounts to confirm.
+      if (!check.valid || check.amounts.total !== total) return { recorded: false, check };
+      // The database reads the price and the rate itself, and refuses if the total is no longer the confirmed one.
+      await rpc('record_purchase', { p_recommendation: recommendation, p_quantity: quantity, p_total: total });
+      return { recorded: true, quantity, total };
     },
     'POST /api/recommendations/answer': async ({ rpc }, req) => {
       const { id, answer, reason = null, note = null } = await readJson(req);

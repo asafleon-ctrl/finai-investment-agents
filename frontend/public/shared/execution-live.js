@@ -1,14 +1,14 @@
 /*
  * FinAI – מסך 04 ביצוע מדומה: מה שאושר וטרם נקנה, מה שכבר נקנה, ומסך קנייה. הנתונים מ-/api/home.
  * לפני קנייה, ובכל שינוי כמות, השרת בודק הכול מחדש (/api/purchase/check), והבדיקה תקפה ל-15 דקות.
- * רישום קנייה עדיין לא מחובר לשרת, ולכן שום לחיצה כאן לא קונה ולא שומרת דבר.
+ * קנייה מדומה נרשמת רק בלחיצה על כפתור הקנייה (/api/purchase), ורק בסכום שמוצג. השרת בודק שוב לפני הרישום.
  * אם הטעינה נכשלת לא מוצגים מספרים.
  */
 (function () {
   'use strict';
 
   var SCOPE = { short: 'טווח קצר', medium: 'טווח בינוני' };
-  var D, f, esc, data = null, buy = null;
+  var D, f, esc, data = null, buy = null, saving = false;
 
   function $(id) { return document.getElementById(id); }
   function setText(id, text) { $(id).textContent = text; }
@@ -23,6 +23,12 @@
     var capital = data.units.filter(function (u) { return u.scope === buy.rec.scope; })[0].capital;
     return { fee: fee, conversion: conversion, total: total, cashLeft: c.cash - total, percent: c.amounts.percent + (q - c.quantity) * c.amounts.share / capital * 100 };
   }
+  // סירוב של המסד ברגע הרישום. בכל המקרים האלה לא נרשם דבר.
+  var REFUSED = {
+    not_operator: 'רק משתמש ברשימת המפעילים יכול לרשום קנייה.',
+    unauthorized: 'החיבור לאתר פג, וצריך להתחבר מחדש.',
+    already_bought: 'כבר קנית לפי ההמלצה הזו.'
+  };
   function shares(q) { return q === 1 ? 'מניה אחת' : q + ' מניות'; }
   function isSale(r) { return r.action === 'sell' || r.action === 'reduce'; }
 
@@ -45,12 +51,57 @@
     setText('exec-sub', r.stocks.ticker + ' · ' + SCOPE[r.scope]);
     show('exec-form', false);
     $('exec-money').value = '';
+    setText('exec-result', '');
     verify();
   }
 
   function leave() {
     if (buy) clearTimeout(buy.timer);
     buy = null;
+  }
+
+  /** כל הכפתורים שמשנים כמות נעולים בזמן הרישום, כדי שהסכום שאושר לא ישתנה. */
+  function lock(on) {
+    saving = on;
+    ['exec-minus', 'exec-plus', 'exec-slider', 'exec-one', 'exec-recommended', 'exec-max', 'exec-money'].forEach(function (id) { $(id).disabled = on; });
+  }
+
+  function purchase() {
+    if (saving || !buy || !buy.expires) return;
+    // טיימר יכול להתעכב כשהמחשב ישן.
+    if (Date.now() >= buy.expires) return expire();
+    var mine = buy, name = buy.rec.stocks.name;
+    clearTimeout(buy.timer);
+    buy.expires = 0;
+    $('exec-buy').disabled = true;
+    lock(true);
+    setText('exec-result', 'רושם את הקנייה המדומה…');
+    return D.post('purchase', { recommendation: buy.rec.id, quantity: buy.quantity, total: buy.check.amounts.total }).then(function (r) {
+      lock(false);
+      if (r.recorded) return bought('נרשמה קנייה מדומה: ' + shares(r.quantity) + ' של ' + name + ' ב-' + f.ils2(r.total) + ' כולל עלויות. המזומן וההחזקות עודכנו.');
+      if (buy !== mine) return;
+      checked(r.check);
+      setText('exec-result', 'שום דבר לא נקנה: הנתונים השתנו מאז הבדיקה.' + (r.check.valid ? ' הסכום עודכן, וצריך ללחוץ שוב כדי לאשר אותו.' : ''));
+    }).catch(function (err) {
+      lock(false);
+      console.error('[FinAI] purchase failed:', err);
+      if (err.status >= 400 && err.status < 500) {
+        if (buy !== mine) return;
+        stop('שום דבר לא נקנה. ' + (REFUSED[err.code] || 'הנתונים השתנו מאז הבדיקה, וצריך לבדוק שוב.'));
+        return;
+      }
+      // אין תשובה ברורה, ולכן לא ידוע אם נרשם. הרשימה מהשרת היא שקובעת.
+      return bought('לא התקבלה תשובה ברורה מהשרת, ולכן לא ידוע אם הקנייה נרשמה. בדקו ברשימת מה שכבר נקנה לפני שמנסים שוב.');
+    });
+  }
+
+  /** חזרה לרשימות עם נתונים חדשים מהשרת, והודעה על מה שקרה. */
+  function bought(text) {
+    leave();
+    setText('exec-notice', text);
+    show('exec-notice', true);
+    window.location.hash = '';
+    return load();
   }
 
   /** בדיקה מחודשת בשרת. עד שהיא חוזרת ותקינה אי אפשר ללחוץ על קנייה. */
@@ -159,6 +210,7 @@
 
   function route() {
     var id = /^#buy-(\d+)$/.exec(window.location.hash);
+    if (id) show('exec-notice', false);
     var r = id && data.toExecute.filter(function (x) { return x.id === Number(id[1]) && !isSale(x); })[0];
     show('exec-lists', !r);
     show('exec-view', Boolean(r));
@@ -192,13 +244,8 @@
     $('exec-recommended').addEventListener('click', function () { set(buy.recommended); });
     $('exec-max').addEventListener('click', function () { set(buy.check.maxQuantity); });
     $('exec-money').addEventListener('change', fromAmount);
-    $('exec-recheck').addEventListener('click', verify);
-    $('exec-buy').addEventListener('click', function () {
-      if (!buy.expires) return;
-      // טיימר יכול להתעכב כשהמחשב ישן.
-      if (Date.now() >= buy.expires) return expire();
-      setText('exec-result', 'שום דבר לא נקנה: רישום קנייה עדיין לא מחובר לשרת, ולכן התיק והמזומן לא השתנו.');
-    });
+    $('exec-recheck').addEventListener('click', function () { setText('exec-result', ''); return verify(); });
+    $('exec-buy').addEventListener('click', purchase);
     window.addEventListener('hashchange', function () { if (data) route(); });
     load();
   });

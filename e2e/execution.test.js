@@ -32,7 +32,7 @@ before(async () => {
   frontend = createFrontend({ backendUrl: await listen(backend) });
   base = await listen(frontend);
 });
-beforeEach(() => Object.assign(neon.state, { requests: [], failTable: null, tables: ready() }));
+beforeEach(() => Object.assign(neon.state, { requests: [], failTable: null, rpc: {}, tables: ready() }));
 after(() => { frontend.close(); backend.close(); neon.close(); });
 
 async function until(done) {
@@ -50,9 +50,10 @@ async function open(hash = '', clock = {}) {
     el[id] = { textContent: '', innerHTML: '', value: '', disabled: false, hidden: /\shidden\b/.test(attrs), addEventListener: (_, fn) => { el[id].fire = fn; } };
   }
   let start;
+  const place = { hash };
   const token = await neon.token();
   const context = vm.createContext({
-    window: { FinAIAuth: { getJwt: async () => token, clearTokens() {} }, location: { hash }, addEventListener() {} },
+    window: { FinAIAuth: { getJwt: async () => token, clearTokens() {} }, location: place, addEventListener() {} },
     document: { getElementById: (id) => el[id] ?? null, addEventListener: (_, fn) => { start = fn; } },
     // The 15 minutes of a check are not waited for: the test fires them itself.
     setTimeout: (fn, ms) => { if (ms > 60_000) { clock.expire = fn; clock.ms = ms; return 0; } return setTimeout(fn, 0); }, clearTimeout,
@@ -77,7 +78,7 @@ test('the lists show what was approved and what is already held', async () => {
   assert.deepEqual([el['exec-lists'].hidden, el['exec-view'].hidden], [false, true]);
 });
 
-test('the amounts come from the server\'s check, a new quantity is checked again, and pressing buy records nothing', async () => {
+test('the amounts come from the server\'s check, a new quantity is checked again, and none of it records anything', async () => {
   const el = await open('#buy-9');
   // 4 shares * $100 * 4 = 1,600, + the minimum commission of 2 + 0.15% conversion
   assert.equal(el['exec-qty'].textContent, '4');
@@ -107,9 +108,71 @@ test('the amounts come from the server\'s check, a new quantity is checked again
   await settle(el);
   // 50% of 20,000 at 400 a share
   assert.deepEqual([el['exec-qty'].textContent, el['exec-plus'].disabled, el['exec-buy'].disabled], ['25', true, false]);
-  el['exec-buy'].fire();
-  assert.match(el['exec-result'].textContent, /שום דבר לא נקנה/);
   assert.ok(neon.state.requests.every((r) => !r.rpc || r.rpc === 'is_agent_operator'));
+});
+
+const recorded = () => neon.state.requests.filter((r) => r.rpc === 'record_purchase');
+/** What the database does: the trade and the holding are saved together. */
+const save = ({ p_recommendation, p_quantity, p_total }) => {
+  const t = neon.state.tables;
+  t.executions.push({ recommendation_id: p_recommendation, side: 'buy', amount_ils: p_total - 4.4, fee_ils: 2, fx_cost_ils: 2.4, executed_at: new Date().toISOString(), recommendations: { scope: 'short' } });
+  t.holdings.push({ ...t.holdings[0], id: 3, stock_id: 9, quantity: p_quantity, avg_cost: 100, cost_ils: p_total - 4.4, opened_at: new Date().toISOString(), stocks: APPROVED.stocks });
+  return 12;
+};
+
+test('pressing buy records the shown quantity and total once, and the lists show it', async () => {
+  neon.state.rpc.record_purchase = save;
+  const el = await open('#buy-9');
+  const done = el['exec-buy'].fire();
+  assert.deepEqual([el['exec-buy'].disabled, el['exec-plus'].disabled, el['exec-slider'].disabled], [true, true, true]);
+  el['exec-buy'].fire(); // a second click
+  await done;
+  assert.deepEqual(recorded().map((r) => r.args), [{ p_recommendation: 9, p_quantity: 4, p_total: 1604.4 }]);
+  assert.match(recorded()[0].authorization, /^Bearer /);
+  assert.match(el['exec-notice'].textContent, /נרשמה קנייה מדומה: 4 מניות של NVIDIA.*1,604\.40/);
+  assert.deepEqual([el['exec-notice'].hidden, el['exec-lists'].hidden, el['exec-view'].hidden], [false, false, true]);
+  assert.match(el['exec-bought'].innerHTML, /NVIDIA/);
+  assert.doesNotMatch(el['exec-approved'].innerHTML, /NVIDIA/);
+});
+
+test('a price that changed since the check is not charged: the new total needs another press', async () => {
+  neon.state.rpc.record_purchase = save;
+  const el = await open('#buy-9');
+  neon.state.tables.prices.find((p) => p.stock_id === 9).price = 101;
+  await el['exec-buy'].fire();
+  assert.equal(recorded().length, 0);
+  assert.match(el['exec-result'].textContent, /שום דבר לא נקנה.*ללחוץ שוב/);
+  assert.match(el['exec-total'].textContent, /1,620\.42/);
+  assert.deepEqual([el['exec-buy'].disabled, el['exec-plus'].disabled], [false, false]);
+  await el['exec-buy'].fire();
+  assert.deepEqual(recorded().map((r) => r.args.p_total), [1620.42]);
+});
+
+test('a purchase that became forbidden, or that the database refuses, is explained and not recorded', async () => {
+  let el = await open('#buy-9');
+  neon.state.tables.app_users[0].availability = 'לא זמין';
+  await el['exec-buy'].fire();
+  assert.equal(recorded().length, 0);
+  assert.match(el['exec-blocked'].textContent, /זמינות/);
+  assert.match(el['exec-result'].textContent, /שום דבר לא נקנה/);
+  neon.state.tables.app_users[0].availability = 'זמין';
+  for (const [code, text] of [['not_operator', /המפעילים/], ['already_bought', /כבר קנית/], ['total_changed', /השתנו/]]) {
+    neon.state.rpc.record_purchase = new Error(code);
+    el = await open('#buy-9');
+    await el['exec-buy'].fire();
+    assert.match(el['exec-blocked'].textContent, /שום דבר לא נקנה/);
+    assert.match(el['exec-blocked'].textContent, text);
+    assert.deepEqual([el['exec-form'].hidden, el['exec-buy'].disabled, el['exec-recheck'].hidden], [true, true, false]);
+  }
+});
+
+test('an unclear answer is not reported as a purchase, nor as no purchase', async () => {
+  neon.state.rpc.record_purchase = new Error('secret database detail');
+  const el = await open('#buy-9');
+  await el['exec-buy'].fire();
+  assert.match(el['exec-notice'].textContent, /לא ידוע אם הקנייה נרשמה/);
+  assert.doesNotMatch(el['exec-notice'].textContent, /secret/);
+  assert.deepEqual([el['exec-lists'].hidden, el['exec-view'].hidden], [false, true]);
 });
 
 test('a check is good for 15 minutes, and then a new one is needed', async () => {
