@@ -4,16 +4,15 @@
  * כל כפתור מסומן ב-data-action, ולכל שם יש פונקציה ב-ACTIONS.
  * מעבר למסך אחר נעשה בקישור רגיל (<a href>), לא כאן.
  *
- * הפעולות כאן לא נשמרות בשרת (אישור ודחייה של המלצה נשמרים, ב-recommendation-live.js). לכן:
+ * הקובץ הזה לא פונה לשרת. זמינות וחלון מהיר נשמרים בשרת דרך availability-live.js, ומדווחים על הצלחה
+ * רק אחרי שהשרת אישר. כל השאר לא נשמר בשרת (אישור ודחייה של המלצה נשמרים, ב-recommendation-live.js). לכן:
  *  - ביצוע, אישור מדיניות והקפאה לא מדווחים על הצלחה, אלא מסבירים שלא נשמר דבר.
- *  - זמינות, חלון מהיר ושגרה נשמרים בדפדפן הזה בלבד.
+ *  - השגרה והשהיית ההתראות נשמרות בדפדפן הזה בלבד.
  */
 (function () {
   'use strict';
 
-  var ABSENT_KEY = 'finai.absentUntil';
-  var AVAIL_KEY = 'finai.availability';
-  var FAST_KEY = 'finai.fastUntil';
+  var PAUSE_KEY = 'finai.alerts.paused';
   var ROUTINE_KEY = 'finai.routine';
   var LOCAL_NOTE = 'נשמר בדפדפן הזה בלבד.';
 
@@ -28,7 +27,6 @@
       if (value == null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(value));
     } catch (e) { /* ignore */ }
   }
-  function readTime(key) { var t = read(key, null); return typeof t === 'number' && t > 0 && t < 8.64e15 ? t : null; }
   function el(tag, attrs, text) {
     var e = document.createElement(tag);
     Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
@@ -41,9 +39,6 @@
     var copy = node.cloneNode(true);
     $$('.material-symbols-outlined, button', copy).forEach(function (i) { i.remove(); });
     return copy.textContent.replace(/\s+/g, ' ').trim();
-  }
-  function hhmm(ms) {
-    return new Intl.DateTimeFormat('he-IL', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem' }).format(new Date(ms));
   }
 
   /* ---------- הודעה קצרה וחלון הסבר ---------- */
@@ -123,53 +118,52 @@
   }
 
   /* ---------- זמינות וחלון מהיר ---------- */
-  function setAvailable(available, until) {
-    write(ABSENT_KEY, available ? null : until || null);
-    if (window.FinAIAlerts) window.FinAIAlerts.setAvailability(available);
-    else write(AVAIL_KEY, available);
-    showAvailability();
+  var SAVE_ERRORS = {
+    not_operator: 'החשבון הזה לא מורשה לשנות את הזמינות, ולכן לא נשמר דבר.',
+    user_unavailable: 'אי אפשר להפעיל חלון מהיר כשמוגדר ״לא זמין״. לחצו קודם ״חזרתי״.',
+    bad_availability: 'השעה לא תקינה, ולכן לא נשמר דבר.'
+  };
+  function availability() { return window.FinAIAvailability; }
+  /** מציג הצלחה רק אחרי שהשרת שמר. done מקבל את המצב שנשמר, או null אם לא הצלחנו לטעון אותו. */
+  function save(promise, done) {
+    return promise.then(done, function (err) {
+      var text = SAVE_ERRORS[err.code] || 'השמירה לא הצליחה. כדאי לבדוק את המצב ולנסות שוב.';
+      toast(text);
+      return text;
+    });
   }
-  function showAvailability() {
-    var available = read(AVAIL_KEY, true);
-    var until = readTime(ABSENT_KEY);
-    setText('[data-avail="title"]', available ? 'משתמש זמין כעת' : 'משתמש לא זמין');
-    setText('[data-avail="heading"]', available ? 'סטטוס נוכחי: זמין כעת' : 'סטטוס נוכחי: לא זמין');
-    var fast = fastUntil();
-    setText('[data-avail="detail"]', !available
-      ? (!until ? '' : until > Date.now() ? 'עד ' + hhmm(until) + '. ' : 'ההיעדרות המתוכננת הסתיימה. ') + 'הצעות חדשות ימתינו עד ללחיצה על ״חזרתי״.'
-      : fast ? 'חלון מהיר פעיל עד ' + hhmm(fast) : 'חלון תגובה נוכחי: עד 60 דק׳');
+  /** when: { minutes } או { until } בפורמט ISO. */
+  function absent(when) {
+    return save(availability().away(when), function (s) {
+      var until = s && s.unavailableUntil || when.until;
+      var text = 'נשמר: לא זמין' + (until ? ' עד ' + availability().time(until) : ' לשעה') + '. הצעות חדשות ימתינו עד שתלחצו ״חזרתי״.';
+      toast(text);
+      return text;
+    });
   }
-  function absent(until) {
-    setAvailable(false, until);
-    toast('סומן: לא זמין עד ' + hhmm(until) + '. הצעות חדשות ימתינו עד שתלחצו ״חזרתי״. ' + LOCAL_NOTE);
+  function setPaused(paused) {
+    if (window.FinAIAlerts) window.FinAIAlerts.setPaused(paused);
+    else write(PAUSE_KEY, paused);
+  }
+  function comeBack(done) {
+    return save(availability().back(), function () {
+      setPaused(false);
+      toast('נשמר שחזרת. הצעות שהמתינו יוצגו עכשיו, ויש לבדוק אותן מחדש.');
+      if (done) done();
+      return 'נשמר שחזרת.';
+    });
   }
   /** "HH:MM" → הפעם הבאה שהשעה הזו מגיעה, לפי שעון המחשב. */
   function nextTime(h, m) {
     var d = new Date();
     d.setHours(h, m, 0, 0);
     if (d <= new Date()) d.setDate(d.getDate() + 1);
-    return d.getTime();
+    return d.toISOString();
   }
-
-  function fastUntil() {
-    var t = readTime(FAST_KEY);
-    if (t && t <= Date.now()) { write(FAST_KEY, null); t = null; }
-    return t;
-  }
-  var fastTimer;
-  function showFast() {
-    var t = fastUntil();
-    $$('[data-action="fast-toggle"]').forEach(function (s) { s.setAttribute('aria-checked', String(!!t)); });
-    setText('[data-fast-label]', t ? 'פעיל עד ' + hhmm(t) : 'כבוי כעת');
-    if (!t) $$('[data-action="fast-duration"]').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
-    clearTimeout(fastTimer);
-    if (t) fastTimer = setTimeout(function () { showFast(); toast('החלון המהיר הסתיים. חזרנו לברירת המחדל: עד שעה.'); }, t - Date.now() + 50);
-    showAvailability();
-  }
-  function startFast(minutes) {
-    write(FAST_KEY, Date.now() + minutes * 60000);
-    showFast();
-    toast('חלון מהיר פעיל עד ' + hhmm(fastUntil()) + ', ואז חוזר לבד לברירת המחדל. ' + LOCAL_NOTE);
+  function fastSaved(s) {
+    toast(!s ? 'נשמר. לא הצלחנו לטעון את המצב העדכני.'
+      : s.fastUntil ? 'נשמר: חלון מהיר פעיל עד ' + availability().time(s.fastUntil) + ', ואז חוזר לבד לברירת המחדל.'
+      : 'החלון המהיר כובה. ברירת המחדל: עד שעה.');
   }
 
   /* ---------- שגרה שבועית (מסך 06) ---------- */
@@ -198,13 +192,11 @@
     var m = /(?:^|\s)עד\s*(?:השעה\s*)?(\d{1,2})(?::(\d{2}))?(?![\d:])/.exec(text);
     var h = m && Number(m[1]), min = m && Number(m[2] || 0);
     if (/^(?:אני\s+)?(?:כבר\s+)?חזרתי[\s.!]*$/.test(text)) {
-      setAvailable(true);
-      say('agent', 'סומן שחזרת. ' + LOCAL_NOTE);
+      comeBack().then(function (result) { say('agent', result); });
     } else if (m && h < 24 && min < 60 && !/מחר/.test(text)) {
       var until = nextTime(h, min);
-      dialog('הבנתי נכון?', ['לא זמין מעכשיו ועד ' + hhmm(until) + '.'], [{ label: 'כן, לעדכן', run: function () {
-        absent(until);
-        say('agent', 'עודכן: לא זמין עד ' + hhmm(until) + '. ' + LOCAL_NOTE);
+      dialog('הבנתי נכון?', ['לא זמין מעכשיו ועד ' + availability().time(until) + '.'], [{ label: 'כן, לעדכן', run: function () {
+        absent({ until: until }).then(function (result) { say('agent', result); });
       } }]);
     } else {
       say('agent', 'העוזר עדיין לא מחובר למודל AI, ולכן לא הבנתי את ההודעה. אפשר לכתוב למשל ״אני בפגישה עד 16:00״ או ״חזרתי״, או להשתמש בכפתורים שלמעלה.');
@@ -251,12 +243,12 @@
   /* ---------- הפעולות ---------- */
   var ACTIONS = {
     'freeze': function () {
-      var paused = !read(AVAIL_KEY, true);
+      var paused = read(PAUSE_KEY, false) === true;
       dialog('הקפאת מערכת', [
         'הקפאה רשמית של התיק עדיין לא מחוברת לשרת, ולכן סטטוס התיק לא משתנה. בכל מקרה, המערכת לא מבצעת עסקאות לבד.',
         paused ? 'התראות על הזדמנויות חדשות מושהות כרגע בדפדפן הזה.' : 'אפשר להשהות את ההתראות על הזדמנויות חדשות בדפדפן הזה, עד שתחזירו אותן.'
       ], [{ label: paused ? 'החזרת ההתראות' : 'השהיית ההתראות', run: function () {
-        setAvailable(paused);
+        setPaused(!paused);
         toast(paused ? 'ההתראות חזרו לפעול.' : 'ההתראות הושהו. כדי להחזיר אותן: ״הקפאת מערכת״ או ״חזרתי״ בעוזר האישי.');
       } }]);
     },
@@ -291,15 +283,18 @@
 
     // 01 + 06
     'fast-toggle': function (b) {
-      if (fastUntil()) { write(FAST_KEY, null); showFast(); toast('החלון המהיר כובה. ברירת המחדל: עד שעה.'); return; }
       var minutes = Number(b.getAttribute('data-value'));
-      var match = $('[data-action="fast-duration"][data-value="' + minutes + '"]');
-      if (match) pick(match, $$('[data-action="fast-duration"]'));
-      startFast(minutes);
+      save(availability().toggleFast(minutes), function (s) {
+        var match = s && s.fastUntil && $('[data-action="fast-duration"][data-value="' + minutes + '"]');
+        if (match) pick(match, $$('[data-action="fast-duration"]'));
+        fastSaved(s);
+      });
     },
     'fast-duration': function (b) {
-      pick(b, $$('[data-action="fast-duration"]'));
-      startFast(Number(b.getAttribute('data-value')));
+      save(availability().fast(Number(b.getAttribute('data-value'))), function (s) {
+        if (!s || s.fastUntil) pick(b, $$('[data-action="fast-duration"]'));
+        fastSaved(s);
+      });
     },
 
     // 06
@@ -316,7 +311,7 @@
       setText('#exception-count', '1 מוגדר');
       toast('החריג עודכן ברשימה במסך הזה. זו הדגמה: הוא לא נשמר ביומן המערכת.');
     },
-    'absent-hour': function () { absent(Date.now() + 3600000); },
+    'absent-hour': function () { absent({ minutes: 60 }); },
     'absent-until': function () {
       var wrap = el('label', {}, 'לא זמין עד השעה ');
       var input = el('input', { type: 'time', required: '' });
@@ -324,13 +319,13 @@
       dialog('עד מתי לא תהיו זמינים?', ['אם השעה כבר עברה היום, הכוונה למחר.'], [{ label: 'אישור', run: function () {
         var m = /^(\d\d):(\d\d)/.exec(input.value);
         if (!m) { input.focus(); return false; }
-        absent(nextTime(Number(m[1]), Number(m[2])));
+        absent({ until: nextTime(Number(m[1]), Number(m[2])) });
       } }], wrap);
     },
     'back': function (b) {
-      setAvailable(true);
-      toast('סומן שחזרת. הצעות שהמתינו יוצגו עכשיו, ויש לבדוק אותן מחדש. ' + LOCAL_NOTE);
-      if (b.hasAttribute('data-once')) { b.disabled = true; b.textContent = 'סומן: חזרת לפעילות'; }
+      comeBack(function () {
+        if (b.hasAttribute('data-once')) { b.disabled = true; b.textContent = 'נשמר: חזרת לפעילות'; }
+      });
     },
     'mic': function () { $('#chat-input').focus(); toast('הקלטה קולית עדיין לא זמינה. אפשר להקליד את ההודעה.'); },
     'edit-routine': function (b) {
@@ -446,7 +441,7 @@
       input.value = '';
       chat(text);
     });
-    showFast();
+    if (availability()) availability().onFastEnd(function () { toast('החלון המהיר הסתיים. חזרנו לברירת המחדל: עד שעה.'); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { setTimeout as delay } from 'node:timers/promises';
 import { getLatestRun, runAgents, STOCK } from './agents.js';
 import { createAuthenticator, tokenExpiry, Unauthorized } from './auth.js';
+import { getAvailability } from './availability.js';
 import { getHoldings } from './holdings.js';
 import { getHome } from './home.js';
 import { emptyUsage } from './openai.js';
@@ -14,10 +15,10 @@ class Refused extends Error {
   }
 }
 
-// The database functions of 0005 refuse with these codes.
+// The database functions of 0005 and 0009 refuse with these codes.
 const DATABASE_REFUSALS = {
   not_operator: 403, already_running: 409, daily_limit: 429, user_unavailable: 409,
-  nothing_to_decide: 409, already_decided: 409, window_closed: 409
+  nothing_to_decide: 409, already_decided: 409, window_closed: 409, bad_availability: 400
 };
 const REASONS = ['סיכון גבוה', 'צורך בנזילות', 'טווח לא מתאים', 'סיבה אחרת'];
 
@@ -100,6 +101,23 @@ export function createApp({ authUrl, dataApiUrl, agents = { ask: null, market: n
       const run = await db.rpc('start_agent_run', { p_ticker: STOCK.ticker, p_scope: STOCK.scope });
       work(run, db);
       return { run };
+    },
+    'GET /api/availability': ({ query, rpc }) => getAvailability(query, rpc),
+    // {available: true}, or {available: false} with either minutes or until.
+    'POST /api/availability': async ({ rpc }, req) => {
+      const { available, minutes = null, until = null } = await readJson(req);
+      const valid = typeof available === 'boolean' && (minutes === null || Number.isInteger(minutes)) &&
+        (until === null || (typeof until === 'string' && !Number.isNaN(Date.parse(until))));
+      if (!valid) throw new Refused(400, 'bad_request');
+      await rpc('set_availability', { p_available: available, p_minutes: minutes, p_until: until });
+      return { saved: true };
+    },
+    // {minutes: null} turns the fast window off.
+    'POST /api/availability/fast-window': async ({ rpc }, req) => {
+      const { minutes } = await readJson(req);
+      if (minutes !== null && !Number.isInteger(minutes)) throw new Refused(400, 'bad_request');
+      await rpc('set_fast_window', { p_minutes: minutes });
+      return { saved: true };
     },
     'POST /api/recommendations/answer': async ({ rpc }, req) => {
       const { id, answer, reason = null, note = null } = await readJson(req);
