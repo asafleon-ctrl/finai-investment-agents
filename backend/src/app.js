@@ -7,6 +7,7 @@ import { getHome } from './home.js';
 import { refreshMarket } from './market-refresh.js';
 import { emptyUsage } from './openai.js';
 import { getPolicy } from './policy.js';
+import { checkPurchase, MAX_QUANTITY } from './purchase.js';
 
 /** A refusal with a reason the screen can explain. */
 class Refused extends Error {
@@ -150,6 +151,15 @@ export function createApp({ authUrl, dataApiUrl, agents = { ask: null, market: n
       if (!Number.isInteger(id) || !['אושר', 'נדחה'].includes(answer)) throw new Refused(400, 'bad_request');
       await rpc('decide_policy', { p_id: id, p_answer: answer });
       return { saved: true };
+    },
+    // Reads only. Every change of the quantity is checked again.
+    'POST /api/purchase/check': async ({ query }, req) => {
+      const { recommendation, quantity } = await readJson(req);
+      const whole = (n, max) => Number.isInteger(n) && n >= 1 && n <= max;
+      if (!whole(recommendation, 2 ** 31 - 1) || !whole(quantity, MAX_QUANTITY)) throw new Refused(400, 'bad_request');
+      const check = await checkPurchase(query, { recommendation, quantity });
+      if (!check) throw new Refused(404, 'recommendation_not_found');
+      return check;
     },
     'POST /api/recommendations/answer': async ({ rpc }, req) => {
       const { id, answer, reason = null, note = null } = await readJson(req);

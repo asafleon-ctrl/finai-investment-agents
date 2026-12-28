@@ -2,14 +2,24 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { isCurrentClose, PRICE_SOURCE, realRows, usDate } from './freshness.js';
 
 /**
- * Reads real prices of the held US stocks and the USD rate, and saves them.
+ * Reads real prices of the US stocks that are held or approved for purchase, and the USD rate, and saves them.
  * A stock whose last close is already saved is skipped: the free price key allows 25 requests a day.
  */
 export async function refreshMarket({ query, rpc, market, now = Date.now(), pause = 1100 }) {
-  const holdings = (await query('holdings', { select: 'stock_id,quantity,opened_at,stocks(ticker,market,currency)' }))
-    .filter((h) => h.quantity > 0);
+  const [held, approved, executions] = await Promise.all([
+    query('holdings', { select: 'stock_id,quantity,opened_at,stocks(ticker,market,currency)' }),
+    query('recommendations', {
+      select: 'id,stock_id,action,user_status,is_synthetic,created_at,stocks(ticker,market,currency)',
+      user_status: 'eq.אושר', action: 'eq.buy', is_synthetic: 'is.false'
+    }),
+    query('executions', { select: 'recommendation_id' })
+  ]);
+  const executed = new Set(executions.map((e) => e.recommendation_id));
+  // Without a price of its own, an approved stock could never pass the check before the purchase.
+  const waiting = approved.filter((r) => r.user_status === 'אושר' && r.action === 'buy' && !r.is_synthetic && !executed.has(r.id))
+    .map((r) => ({ stock_id: r.stock_id, opened_at: r.created_at, stocks: r.stocks }));
   const stocks = new Map();
-  for (const h of holdings) {
+  for (const h of [...held.filter((x) => x.quantity > 0), ...waiting]) {
     const known = stocks.get(h.stock_id);
     if (!known || h.opened_at < known.opened_at) stocks.set(h.stock_id, { ...h.stocks, opened_at: h.opened_at });
   }
@@ -35,7 +45,7 @@ export async function refreshMarket({ query, rpc, market, now = Date.now(), paus
       result.failed.push(stock.ticker);
       continue;
     }
-    // Every close since the purchase draws the history; the latest one is kept even if it is older.
+    // Every close since the purchase or the recommendation draws the history; the latest one is kept even if it is older.
     const since = usDate(Date.parse(stock.opened_at));
     prices.push(...closes.filter((c, i) => i === 0 || c.date >= since).map((c) => ({ stock_id: id, price: c.close, as_of: c.asOf })));
     result.updated.push(stock.ticker);
