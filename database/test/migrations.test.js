@@ -443,3 +443,94 @@ test('the database keeps at most 20 versions, and a visitor cannot read the inpu
   await db.exec('ROLLBACK TO s2');
   await refuses('SELECT save_experiment_snapshot()', /permission denied/);
 });
+
+// ---------- diversification policy (0008) ----------
+const POLICY = { max_stock_pct: 25, max_sector_pct: 40, min_holdings: 3, max_holdings: 6, rationale: 'נימוק' };
+const propose = async (policy = POLICY) => Object.values((await db.query('SELECT propose_policy($1)', [JSON.stringify(policy)])).rows[0])[0];
+const decide = (id, value) => db.query('SELECT decide_policy($1, $2)', [id, value]);
+const asOperator = () => db.exec(OWNER);
+const asOwner = () => db.exec('RESET ROLE');
+const buy = async () => {
+  await asOwner();
+  await db.exec('SAVEPOINT buy');
+  try {
+    await db.exec(execute());
+    return 'bought';
+  } catch (err) {
+    return err.message;
+  } finally {
+    await db.exec('ROLLBACK TO buy; SET LOCAL ROLE authenticated');
+  }
+};
+
+test('no purchase without an approved policy, and a purchase after the approval', async () => {
+  await approveCosts();
+  await asOperator();
+  assert.equal(await buy(), 'policy_not_approved'); // only the old open proposal
+  const first = await propose();
+  assert.equal(await buy(), 'policy_not_approved');
+  await decide(first, 'נדחה');
+  assert.equal(await buy(), 'policy_not_approved');
+  const second = await propose();
+  await decide(second, 'אושר');
+  assert.equal(await buy(), 'bought');
+  await propose(); // a newer proposal needs its own approval
+  assert.equal(await buy(), 'policy_not_approved');
+  const { rows } = await db.query('SELECT status, decided_at IS NOT NULL AS dated FROM diversification_policies WHERE id >= $1 ORDER BY id', [first]);
+  assert.deepEqual(rows.map((r) => [r.status, r.dated]), [['נדחה', true], ['אושר', true], ['הצעה – ממתין לאישור', false]]);
+});
+
+test('a saved proposal or decision cannot be changed or removed, even by the owner', async () => {
+  await asOperator();
+  const approved = await propose();
+  await decide(approved, 'אושר');
+  const open = await propose();
+  await asOwner();
+  await db.exec('SAVEPOINT s');
+  for (const sql of [
+    `DELETE FROM diversification_policies WHERE id = ${open}`, 'TRUNCATE diversification_policies CASCADE',
+    `UPDATE diversification_policies SET status = 'נדחה' WHERE id = ${approved}`,
+    `UPDATE diversification_policies SET policy = '{}' WHERE id = ${open}`,
+    `UPDATE diversification_policies SET proposed_at = now() - interval '1 year' WHERE id = ${open}`
+  ]) {
+    await db.exec('ROLLBACK TO s');
+    await refuses(sql, /policy_is_final/);
+  }
+  await db.exec('ROLLBACK TO s');
+  await refuses("INSERT INTO diversification_policies (portfolio_id, status, proposed_at) VALUES (1, 'נדחה', now())", /decision_dated/);
+});
+
+test('only an operator proposes or decides, once, and only the latest proposal', async () => {
+  await asOperator();
+  const first = await propose();
+  const second = await propose();
+  await db.exec('SAVEPOINT s');
+  await assert.rejects(decide(first, 'אושר'), /policy_replaced/);
+  await db.exec('ROLLBACK TO s');
+  await assert.rejects(decide(second, 'אולי'), /bad_answer/);
+  await db.exec('ROLLBACK TO s');
+  await decide(second, 'אושר');
+  await db.exec('SAVEPOINT s2');
+  await assert.rejects(decide(second, 'נדחה'), /already_decided/);
+  await db.exec(`ROLLBACK TO s2; SET LOCAL request.jwt.claims = '{"sub":"someone"}'`);
+  await assert.rejects(propose(), /not_operator/);
+  await db.exec('ROLLBACK TO s2; SET LOCAL request.jwt.claims = \'{"sub":"someone"}\'');
+  await assert.rejects(decide(second, 'נדחה'), /not_operator/);
+  await db.exec('ROLLBACK TO s2');
+  await refuses("INSERT INTO diversification_policies (portfolio_id, proposed_at) VALUES (1, now())", /permission denied/);
+});
+
+test('an impossible policy is not saved, and at most five are proposed a day', async () => {
+  await asOperator();
+  await db.exec('SAVEPOINT s');
+  const bad = [null, [], {}, { ...POLICY, max_stock_pct: 100 }, { ...POLICY, max_stock_pct: 0 }, { ...POLICY, max_stock_pct: '25' },
+    { ...POLICY, max_sector_pct: 10 }, { ...POLICY, max_sector_pct: 120 }, { ...POLICY, min_holdings: 0 }, { ...POLICY, min_holdings: 2.5 },
+    { ...POLICY, max_holdings: 2 }, { ...POLICY, max_holdings: 99 }, { ...POLICY, rationale: ' ' }, { ...POLICY, max_holdings: undefined }];
+  for (const policy of bad) {
+    await db.exec('ROLLBACK TO s');
+    await assert.rejects(propose(policy), /bad_policy/, JSON.stringify(policy));
+  }
+  await db.exec('ROLLBACK TO s');
+  for (let i = 0; i < 5; i++) await propose();
+  await assert.rejects(propose(), /daily_limit/);
+});

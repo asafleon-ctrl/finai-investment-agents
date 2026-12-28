@@ -13,6 +13,7 @@
 | `0005_agent_runs.sql` | הרצות הסוכנים, הממצאים, ופונקציות הכתיבה היחידות שמותרות לאתר |
 | `0006_trade_costs.sql` | מודל העלויות, והעמלה ועלות ההמרה שנשמרות עם כל עסקה |
 | `0007_market_data.sql` | מחירים ושערים אמיתיים עם מקור ושעת שליפה, ופונקציית הכתיבה `save_market_data` |
+| `0008_diversification_policy.sql` | הצעה, אישור ודחייה של מדיניות הפיזור, והגנה מפני שינוי ומחיקה |
 | `0012_experiment_snapshot.sql` | תמונת המצב בסיום הניסוי: הטבלה `experiment_snapshots` והפונקציות `experiment_inputs` ו־`save_experiment_snapshot` |
 
 ## ענפים ב־Neon
@@ -47,6 +48,24 @@
 3. ב־Data API של אותו ענף מרעננים את ה־schema cache.
 4. בדיקה: `SELECT to_regprocedure('save_market_data(jsonb,jsonb)'), count(*) FILTER (WHERE fetched_at IS NULL) AS old_rows FROM prices;`
 5. אחרי הפריסה, מפעיל לוחץ ״עדכן מחירים״ בדף הבית.
+
+ב־`production` מריצים רק בזמן גרסה ל־`main`, ורק אחרי אישור.
+
+## מדיניות הפיזור
+
+סוכן ג׳ מציע מדיניות (`propose_policy`, עד 5 ביום), והמשתמש מאשר או דוחה אותה במסך ההגדרות (`decide_policy`). שתי הפעולות למשתמשים ב־`agent_operators` בלבד. **ההצעה האחרונה קובעת:** בלי אישור שלה המסד חוסם כל קנייה, גם אם הצעה קודמת אושרה. שורה שנשמרה לא נמחקת ולא משתנה, למעט ההחלטה על הצעה פתוחה.
+
+המסד עדיין לא חוסם קנייה שחורגת מהאחוזים של המדיניות.
+
+## הרצת 0008 על ענף ב־Neon
+
+מריצים **לפני** שהקוד החדש נפרס, אחרת שמירת הצעה והחלטה נכשלת. הקוד הישן ממשיך לעבוד אחרי המיגרציה. `0008` אינה תלויה ב־`0007`.
+
+1. ב־Neon Console בוחרים את הפרויקט, את הענף `dev` ואת המסד `neondb`.
+2. מדביקים ב־SQL Editor את כל תוכן `database/migrations/0008_diversification_policy.sql` ומריצים פעם אחת.
+3. ב־Data API של אותו ענף מרעננים את ה־schema cache.
+4. בדיקה: `SELECT to_regprocedure('propose_policy(jsonb)'), to_regprocedure('decide_policy(integer,text)');`
+5. מוודאים שהמשתמש שמאשר רשום ב־`agent_operators`, ומבקשים הצעה במסך ההגדרות.
 
 ב־`production` מריצים רק בזמן גרסה ל־`main`, ורק אחרי אישור.
 

@@ -1,11 +1,12 @@
 import { createServer } from 'node:http';
 import { setTimeout as delay } from 'node:timers/promises';
-import { getLatestRun, runAgents, STOCK } from './agents.js';
+import { getLatestRun, proposePolicy, runAgents, STOCK } from './agents.js';
 import { createAuthenticator, tokenExpiry, Unauthorized } from './auth.js';
 import { getHoldings } from './holdings.js';
 import { getHome } from './home.js';
 import { refreshMarket } from './market-refresh.js';
 import { emptyUsage } from './openai.js';
+import { getPolicy } from './policy.js';
 import { checkPurchase, MAX_QUANTITY } from './purchase.js';
 import { getSnapshot, loadSaved } from './snapshot.js';
 
@@ -17,10 +18,10 @@ class Refused extends Error {
   }
 }
 
-// The database functions of 0005 and 0012 refuse with these codes.
+// The database functions of 0005, 0008 and 0012 refuse with these codes.
 const DATABASE_REFUSALS = {
   not_operator: 403, already_running: 409, daily_limit: 429, user_unavailable: 409,
-  nothing_to_decide: 409, already_decided: 409, window_closed: 409,
+  nothing_to_decide: 409, already_decided: 409, window_closed: 409, policy_replaced: 409, bad_policy: 409,
   experiment_not_over: 409, too_many_snapshots: 429
 };
 const REASONS = ['סיכון גבוה', 'צורך בנזילות', 'טווח לא מתאים', 'סיבה אחרת'];
@@ -76,6 +77,7 @@ function createDatabase(dataApiUrl, token) {
 export function createApp({ authUrl, dataApiUrl, agents = { ask: null, market: null } }) {
   const authenticate = createAuthenticator(authUrl);
   let refreshing = false;
+  let proposing = false;
 
   /** Runs after the answer was sent: a cycle takes minutes, and the screen checks for the result. */
   async function work(run, { query, rpc }) {
@@ -128,6 +130,36 @@ export function createApp({ authUrl, dataApiUrl, agents = { ask: null, market: n
       const run = await db.rpc('start_agent_run', { p_ticker: STOCK.ticker, p_scope: STOCK.scope });
       work(run, db);
       return { run };
+    },
+    'GET /api/policy': ({ query, rpc }) => getPolicy(query, rpc, { enabled: Boolean(agents.ask) }),
+    'POST /api/policy/propose': async ({ query, rpc }, req, token) => {
+      if (!agents.ask) throw new Refused(503, 'agents_off');
+      const { preference } = await readJson(req);
+      if (preference !== undefined && (typeof preference !== 'string' || preference.length > 500)) throw new Refused(400, 'bad_request');
+      // The proposal is saved with this token, after the model answered.
+      if (tokenExpiry(token) - Date.now() < 4 * 60_000) throw new Unauthorized('token too old for a proposal');
+      // Asking the model costs money, so the refusals come before it.
+      if (await rpc('is_agent_operator', {}) !== true) throw new Refused(403, 'not_operator');
+      const recent = await query('diversification_policies', { select: 'proposed_at', order: 'proposed_at.desc', limit: '5' });
+      if (recent.length === 5 && Date.now() - Date.parse(recent[4].proposed_at) < 86_400_000) throw new Refused(429, 'daily_limit');
+      if (proposing) throw new Refused(409, 'already_running');
+      proposing = true;
+      try {
+        const policy = await proposePolicy({ ask: agents.ask, query, preference: preference?.trim() || undefined }).catch((err) => {
+          // As in work(): an unknown message can quote the request's headers, which hold the key.
+          console.error('policy proposal failed:', /^openai_\w+$/.test(err.message) || err.message.startsWith('Neon Data API') ? err.message : err.name);
+          throw new Refused(502, 'agent_failed');
+        });
+        return { id: await rpc('propose_policy', { p_policy: policy }) };
+      } finally {
+        proposing = false;
+      }
+    },
+    'POST /api/policy/answer': async ({ rpc }, req) => {
+      const { id, answer } = await readJson(req);
+      if (!Number.isInteger(id) || !['אושר', 'נדחה'].includes(answer)) throw new Refused(400, 'bad_request');
+      await rpc('decide_policy', { p_id: id, p_answer: answer });
+      return { saved: true };
     },
     // Reads only. Every change of the quantity is checked again.
     'POST /api/purchase/check': async ({ query }, req) => {
