@@ -116,12 +116,14 @@
 
   function renderMoney(d) {
     var total = d.units.filter(function (u) { return u.scope === 'total'; })[0];
-    if (!total || total.value == null) return;
-    setText('rec-total', f.ils(total.value));
-    setText('rec-pnl', f.signedIls(total.value - total.capital) + ' מאז ההתחלה, מתוך ' + f.ils(total.capital));
-    setText('rec-invested', f.ils(total.positions));
+    if (!total) return;
+    var known = total.value != null;
+    setText('rec-total', known ? f.ils(total.value) : 'לא ניתן להערכה');
+    setText('rec-pnl', known ? f.signedIls(total.value - total.capital) + ' מאז ההתחלה, מתוך ' + f.ils(total.capital) : 'חסר מחיר או שער: ' + total.missing.join(', '));
+    setText('rec-invested', known ? f.ils(total.positions) : 'לא ניתן להערכה');
     setText('rec-cash', f.ils(total.cash));
-    setText('rec-money-stamp', 'כסף מדומה. שווי התיק מחושב ממחירים לדוגמה מ-' + (d.pricesAsOf ? f.dateTime(d.pricesAsOf) : 'תאריך לא ידוע') + ', ולא ממחירי שוק אמיתיים.');
+    setText('rec-money-stamp', 'כסף מדומה. מחירי סגירה (Alpha Vantage) מ-' + (d.pricesAsOf ? f.dateTime(d.pricesAsOf) : 'תאריך לא ידוע') +
+      (d.fx ? ', שער בנק ישראל מ-' + f.dateTime(d.fx.as_of) : ', אין שער דולר') + (total.stale ? '. הנתונים אינם עדכניים.' : '.'));
     show('rec-money', true);
   }
 

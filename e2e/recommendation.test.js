@@ -70,7 +70,7 @@ test('a waiting recommendation shows its sources, dates and buttons', async () =
   assert.match(el['rec-explain'].innerHTML, /\$100\.00 · מחיר סגירה מ-24\.12\.2026 · Alpha Vantage/);
   assert.deepEqual([el['rec-actions'].hidden, el['rec-next'].hidden, el['rec-policy'].hidden, badge.textContent], [false, true, false, '1']);
   assert.match(el['rec-total'].textContent, /30,360/);
-  assert.match(el['rec-money-stamp'].textContent, /מחירים לדוגמה/);
+  assert.match(el['rec-money-stamp'].textContent, /מחירי סגירה \(Alpha Vantage\).*אינם עדכניים/);
 });
 
 test('approve and decline are saved, and nothing is executed', async () => {
