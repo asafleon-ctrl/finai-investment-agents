@@ -8,6 +8,7 @@ import { refreshMarket } from './market-refresh.js';
 import { emptyUsage } from './openai.js';
 import { getPolicy } from './policy.js';
 import { checkPurchase, MAX_QUANTITY } from './purchase.js';
+import { getSnapshot, loadSaved } from './snapshot.js';
 
 /** A refusal with a reason the screen can explain. */
 class Refused extends Error {
@@ -17,10 +18,11 @@ class Refused extends Error {
   }
 }
 
-// The database functions of 0005 and 0008 refuse with these codes.
+// The database functions of 0005, 0008 and 0012 refuse with these codes.
 const DATABASE_REFUSALS = {
   not_operator: 403, already_running: 409, daily_limit: 429, user_unavailable: 409,
-  nothing_to_decide: 409, already_decided: 409, window_closed: 409, policy_replaced: 409, bad_policy: 409
+  nothing_to_decide: 409, already_decided: 409, window_closed: 409, policy_replaced: 409, bad_policy: 409,
+  experiment_not_over: 409, too_many_snapshots: 429
 };
 const REASONS = ['סיכון גבוה', 'צורך בנזילות', 'טווח לא מתאים', 'סיבה אחרת'];
 
@@ -112,6 +114,13 @@ export function createApp({ authUrl, dataApiUrl, agents = { ask: null, market: n
       } finally {
         refreshing = false;
       }
+    },
+    'GET /api/snapshot': ({ query, rpc }) => getSnapshot(query, rpc),
+    // Takes nothing from the request: the database copies the rows by itself.
+    'POST /api/snapshot': async ({ query, rpc }) => {
+      if (await rpc('is_agent_operator', {}) !== true) throw new Refused(403, 'not_operator');
+      if ((await loadSaved(query))?.final) throw new Refused(409, 'already_final');
+      return { version: await rpc('save_experiment_snapshot', {}) };
     },
     'GET /api/agents': ({ query, rpc }) => getLatestRun(query, rpc, { enabled: Boolean(agents.ask), hasPrices: Boolean(agents.market?.hasPrices) }),
     'POST /api/agents': async (db, req, token) => {

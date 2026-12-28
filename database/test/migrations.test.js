@@ -180,7 +180,7 @@ test('signed-in users can only read, and visitors cannot even read', async () =>
       has_table_privilege('authenticated', c.oid, 'INSERT, UPDATE, DELETE, TRUNCATE') AS user_writes,
       has_table_privilege('anonymous', c.oid, 'SELECT, INSERT, UPDATE, DELETE') AS visitor
     FROM pg_class c WHERE relnamespace = 'public'::regnamespace AND relkind = 'r'`);
-  assert.equal(rows.length, 18);
+  assert.equal(rows.length, 19);
   for (const { relname, ...access } of rows) {
     // The list of operators stays private.
     assert.deepEqual(access, { rls: true, user_reads: relname !== 'agent_operators', user_writes: false, visitor: false }, relname);
@@ -373,6 +373,75 @@ test('only an operator saves market data, and only possible values of US stocks'
   }
   await db.exec('ROLLBACK TO s');
   await refuses("INSERT INTO prices (stock_id, price, as_of, source, fetched_at) VALUES (2, 1, now(), 'Alpha Vantage', now())", /permission denied/);
+});
+
+// ---------- end of the experiment snapshot (0012) ----------
+const endExperiment = () => db.exec("UPDATE portfolios SET experiment_end = now() - interval '1 minute'");
+const saveSnapshot = () => one('SELECT save_experiment_snapshot()');
+const inputs = () => one('SELECT experiment_inputs()');
+/** A real (not demo) purchase made two days ago, with prices and rates around the cutoff. */
+async function realTrade() {
+  await approvePolicy();
+  const rec = await recommend();
+  await db.query("UPDATE recommendations SET created_at = now() - interval '3 days', response_window_ends = now() - interval '3 days' + interval '1 hour', user_decided_at = now() - interval '3 days' WHERE id = $1", [rec]);
+  await db.exec(execute({ rec, at: "now() - interval '2 days'" }));
+  await db.exec(`INSERT INTO prices (stock_id, price, as_of, source, fetched_at) VALUES
+      (2, 120, now() - interval '1 day', 'Alpha Vantage', now()), (2, 130, now(), 'Alpha Vantage', now()), (2, 999, now() - interval '2 hours', 'synthetic', NULL);
+    INSERT INTO fx_rates (rate, as_of, source, fetched_at) VALUES (3.6, now() - interval '1 day', 'בנק ישראל', now()), (3.9, now(), 'בנק ישראל', now())`);
+  return rec;
+}
+
+test('the inputs hold real trades, and the last real price and rate up to the cutoff', async () => {
+  await realTrade();
+  await db.exec(execute({ at: "now() - interval '1 day'" })); // the demo recommendation of the old data
+  await endExperiment();
+  const data = await inputs();
+  assert.deepEqual(data.executions.map((e) => [e.scope, e.stock_id, e.quantity, e.amount_ils, e.fee_ils]), [['short', 2, 10, 3500, 2.8]]);
+  assert.deepEqual(data.prices.map((p) => p.price), [120]); // not the later one, not the invented one
+  assert.deepEqual(data.fx_rates.map((f) => f.rate), [3.6]);
+  assert.deepEqual(data.stocks.map((s) => s.ticker), ['BBB']);
+  assert.equal(data.scopes.length, 3);
+});
+
+test('a trade at the cutoff or later is left out, and a price of the cutoff itself counts', async () => {
+  await realTrade();
+  await db.exec("UPDATE portfolios SET experiment_end = (SELECT executed_at FROM executions LIMIT 1)");
+  assert.deepEqual((await inputs()).executions, []);
+  await db.exec("UPDATE portfolios SET experiment_end = (SELECT as_of FROM prices WHERE price = 120)");
+  const data = await inputs();
+  assert.equal(data.executions.length, 1);
+  assert.deepEqual(data.prices.map((p) => p.price), [120]);
+});
+
+test('only an operator saves a snapshot, only after the cutoff, and it cannot be changed', async () => {
+  await realTrade();
+  await db.exec(OWNER + 'SAVEPOINT s');
+  await refuses('SELECT save_experiment_snapshot()', /experiment_not_over/);
+  await db.exec('ROLLBACK TO s; RESET ROLE');
+  await endExperiment();
+  await db.exec(`SET LOCAL ROLE authenticated; SET LOCAL request.jwt.claims = '{"sub":"someone"}'; SAVEPOINT s2`);
+  await refuses('SELECT save_experiment_snapshot()', /not_operator/);
+  await db.exec(`ROLLBACK TO s2; SET LOCAL request.jwt.claims = '{"sub":"owner"}'`);
+  assert.deepEqual([await saveSnapshot(), await saveSnapshot()], [1, 2]);
+  await db.exec('RESET ROLE; SAVEPOINT s3');
+  for (const sql of ['UPDATE experiment_snapshots SET inputs = \'{}\'', 'DELETE FROM experiment_snapshots', 'TRUNCATE experiment_snapshots']) {
+    await refuses(sql, /snapshot_is_final/);
+    await db.exec('ROLLBACK TO s3');
+  }
+  await db.exec(`INSERT INTO prices (stock_id, price, as_of, source, fetched_at) VALUES (2, 500, now() - interval '1 hour', 'Alpha Vantage', now())`);
+  assert.equal(await one("SELECT inputs -> 'prices' -> 0 ->> 'price' FROM experiment_snapshots WHERE version = 1"), '120.0000');
+});
+
+test('the database keeps at most 20 versions, and a visitor cannot read the inputs', async () => {
+  await endExperiment();
+  await db.exec(OWNER);
+  for (let i = 0; i < 20; i++) await saveSnapshot();
+  await db.exec('SAVEPOINT s');
+  await refuses('SELECT save_experiment_snapshot()', /too_many_snapshots/);
+  await db.exec('ROLLBACK TO s; SET LOCAL ROLE anonymous; SAVEPOINT s2');
+  await refuses('SELECT experiment_inputs()', /permission denied/);
+  await db.exec('ROLLBACK TO s2');
+  await refuses('SELECT save_experiment_snapshot()', /permission denied/);
 });
 
 // ---------- diversification policy (0008) ----------
