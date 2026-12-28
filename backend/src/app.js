@@ -19,13 +19,13 @@ class Refused extends Error {
   }
 }
 
-// The database functions of 0005, 0008, 0009, 0012 and 0013 refuse with these codes.
+// The database functions of 0005, 0008, 0009, 0012, 0013 and 0014 refuse with these codes.
 const DATABASE_REFUSALS = {
   not_operator: 403, already_running: 409, daily_limit: 429, user_unavailable: 409,
   nothing_to_decide: 409, already_decided: 409, window_closed: 409, policy_replaced: 409, bad_policy: 409,
   experiment_not_over: 409, too_many_snapshots: 429, bad_availability: 400,
   // A purchase that stopped being possible between the check and the recording.
-  ...Object.fromEntries(['total_changed', 'already_bought', 'nothing_to_buy', 'no_current_price', 'over_policy', 'policy_not_approved', 'cost_model_not_approved',
+  ...Object.fromEntries(['total_changed', 'already_bought', 'nothing_to_buy', 'no_current_price', 'over_policy', 'over_sector', 'no_sector', 'policy_not_approved', 'cost_model_not_approved',
     'not_enough_cash', 'entries_paused', 'outside_experiment', 'recommendation_not_approved', 'recommendation_replaced'].map((code) => [code, 409]))
 };
 const whole = (n, max) => Number.isInteger(n) && n >= 1 && n <= max;

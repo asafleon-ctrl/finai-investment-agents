@@ -29,6 +29,7 @@ before(async () => {
     await db.exec(await readFile(new URL(file, DIR), 'utf8'));
     if (i === 0) await db.exec(OLD_DATA);
   }
+  await db.exec("UPDATE stocks SET sector = 'טכנולוגיה'");
 });
 after(() => db.close());
 beforeEach(() => db.exec('BEGIN'));
@@ -36,7 +37,7 @@ afterEach(() => db.exec('ROLLBACK'));
 
 const refuses = (sql, reason) => assert.rejects(db.exec(sql), reason);
 const approveCosts = () => db.exec("UPDATE cost_models SET status = 'אושר', decided_at = now()");
-const approvePolicy = () => db.exec("UPDATE cost_models SET status = 'אושר', decided_at = now(); UPDATE diversification_policies SET status = 'אושר', decided_at = now(), policy = '{}'");
+const approvePolicy = () => db.exec("UPDATE cost_models SET status = 'אושר', decided_at = now(); UPDATE diversification_policies SET status = 'אושר', decided_at = now(), policy = '{\"max_sector_pct\": 100}'");
 const execute = ({ rec = 1, side = 'buy', quantity = 10, price = 100, fx = 3.5, amount, result = 'תקף', at = 'now()', checked = at } = {}) =>
   `INSERT INTO executions (recommendation_id, side, quantity, price, fx_rate, amount_ils, revalidated_at, revalidation_result, confirmed_by_user_at, executed_at)
    VALUES (${rec}, '${side}', ${quantity}, ${price}, ${fx}, ${amount ?? quantity * price * fx}, ${checked}, '${result}', ${at}, ${at})`;
@@ -620,4 +621,69 @@ test('visitors cannot record, and users cannot write to the tables themselves', 
   }
   await db.exec('SET LOCAL ROLE anonymous');
   await assert.rejects(record(rec, 10, TOTAL), /permission denied/);
+});
+
+// ---------- the sector limit (0014) ----------
+// The short scope holds 20,000, so 40% of it is 8,000. The purchase itself is 3,500.
+const SECTOR = { ...POLICY, max_stock_pct: 20, max_sector_pct: 40 };
+/** A real trade in another stock of the same sector, bought at 50 and worth 100 now. */
+const holdOther = async (quantity, { side = 'buy', ...columns } = {}) => {
+  await db.exec("INSERT INTO prices (stock_id, price, as_of, source, fetched_at) VALUES (1, 100, now() - interval '1 day', 'בדיקה', now()) ON CONFLICT DO NOTHING");
+  const rec = await recommend({ stock_id: 1, is_synthetic: false, ...columns });
+  await db.exec(execute({ rec, side, quantity, price: 50, fx: 1 }));
+};
+const allowed = async (rec) => {
+  await asOperator();
+  await record(rec, 10, TOTAL);
+};
+const blockedBy = async (rec, reason) => {
+  await asOperator();
+  await assert.rejects(record(rec, 10, TOTAL), reason);
+};
+
+test('a sector exactly at the limit is allowed, by the current price of what is held', async () => {
+  const rec = await readyToBuy(SECTOR);
+  await holdOther(45);
+  await allowed(rec);
+});
+
+test('a sector above the limit is refused', async () => {
+  const rec = await readyToBuy(SECTOR);
+  await holdOther(46);
+  await blockedBy(rec, /over_sector/);
+});
+
+test('another sector, another scope, an invented trade and a sold share do not count', async () => {
+  const rec = await readyToBuy(SECTOR);
+  await db.exec("UPDATE stocks SET sector = 'אנרגיה' WHERE id = 1");
+  await holdOther(100);
+  await db.exec("UPDATE stocks SET sector = 'טכנולוגיה' WHERE id = 1");
+  await db.exec("UPDATE recommendations SET is_synthetic = true WHERE stock_id = 1");
+  await holdOther(20, { scope: 'medium' });
+  await allowed(rec);
+});
+
+test('a sale frees room in the sector', async () => {
+  const rec = await readyToBuy(SECTOR);
+  await holdOther(45);
+  await holdOther(1, { action: 'sell', side: 'sell' });
+  await db.exec("UPDATE prices SET price = 102 WHERE stock_id = 1"); // 44 shares are 4,488: 7,988 together
+  await allowed(rec);
+});
+
+test('a missing sector or price blocks, because the limit cannot be verified', async () => {
+  const rec = await readyToBuy(SECTOR);
+  await holdOther(1);
+  await asOperator();
+  await db.exec('SAVEPOINT s');
+  for (const [sql, reason] of [
+    ['UPDATE stocks SET sector = NULL WHERE id = 2', /no_sector/],
+    ['UPDATE stocks SET sector = NULL WHERE id = 1', /no_sector/],
+    ["UPDATE prices SET as_of = now() - interval '6 days' WHERE stock_id = 1", /no_current_price/],
+    ['UPDATE prices SET fetched_at = NULL, source = DEFAULT WHERE stock_id = 1', /no_current_price/]
+  ]) {
+    await db.exec(`RESET ROLE; ${sql}; SET LOCAL ROLE authenticated`);
+    await assert.rejects(record(rec, 10, TOTAL), reason, sql);
+    await db.exec('ROLLBACK TO s');
+  }
 });

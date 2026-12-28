@@ -9,7 +9,7 @@ import { listen, startFakeNeon, TABLES } from '../backend/test/fake-neon.js';
 import { createApp as createFrontend } from '../frontend/app.js';
 
 const page = await readFile(new URL('../frontend/public/screens/04-simulated-execution.html', import.meta.url), 'utf8');
-const APPROVED = { ...TABLES.recommendations[0], id: 9, stock_id: 9, replaces_id: null, is_synthetic: false, reference_price: 80, agent_d_decision: 'להמליץ', action: 'buy', user_status: 'אושר', proposed_quantity: 4, proposed_amount_ils: 1400, stocks: { ticker: 'NVDA', name: 'NVIDIA', exchange: 'NASDAQ', market: 'US', currency: 'USD' } };
+const APPROVED = { ...TABLES.recommendations[0], id: 9, stock_id: 9, replaces_id: null, is_synthetic: false, reference_price: 80, agent_d_decision: 'להמליץ', action: 'buy', user_status: 'אושר', proposed_quantity: 4, proposed_amount_ils: 1400, stocks: { ticker: 'NVDA', name: 'NVIDIA', exchange: 'NASDAQ', market: 'US', currency: 'USD', sector: 'טכנולוגיה' } };
 const POLICY = { max_stock_pct: 50, max_sector_pct: 60, min_holdings: 1, max_holdings: 5, rationale: 'r' };
 const DAY = 86_400_000;
 
@@ -90,7 +90,7 @@ test('the amounts come from the server\'s check, a new quantity is checked again
   assert.match(el['exec-price-date'].textContent, /\$100\.00.*Alpha Vantage.*4\.0000.*בנק ישראל/);
   assert.match(el['exec-change'].textContent, /25\.00%/);
   assert.match(el['exec-check'].textContent, /הבדיקה תקינה/);
-  assert.match(el['exec-warnings'].textContent, /הענף/);
+  assert.equal(el['exec-warnings'].textContent, '');
   assert.equal(el['exec-buy'].disabled, false);
 
   const before = checks();
