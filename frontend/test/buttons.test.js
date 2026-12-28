@@ -12,7 +12,7 @@ const screens = await Promise.all((await readdir(new URL('screens/', PUBLIC)))
   .filter((f) => /^0[1-8]-.*\.html$/.test(f)).map(async (file) => ({ file, html: await read(`screens/${file}`) })));
 
 // Buttons that the screens' live-data scripts handle.
-const LIVE = [/\bid="exec-/, /\bid="rec-(?:run|retry|approve|reject)"/, /\bdata-filter="/, /\bid="home-retry"/];
+const LIVE = [/\bid="exec-/, /\bid="rec-(?:run|retry|approve|reject)"/, /\bdata-filter="/, /\bid="home-retry"/, /\bid="policy-(?:propose|approve|reject)"/];
 const LIVE_LABELS = { '05-holdings.html': ['רענן נתונים'] };
 const label = (html) => html.replace(/<span[^>]*material-symbols[^>]*>[^<]*<\/span>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
