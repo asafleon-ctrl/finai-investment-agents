@@ -623,7 +623,7 @@ test('visitors cannot record, and users cannot write to the tables themselves', 
   await assert.rejects(record(rec, 10, TOTAL), /permission denied/);
 });
 
-// ---------- the sector limit (0010) ----------
+// ---------- the sector limit (0014) ----------
 // The short scope holds 20,000, so 40% of it is 8,000. The purchase itself is 3,500.
 const SECTOR = { ...POLICY, max_stock_pct: 20, max_sector_pct: 40 };
 /** A real trade in another stock of the same sector, bought at 50 and worth 100 now. */

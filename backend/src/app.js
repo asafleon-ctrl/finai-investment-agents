@@ -19,7 +19,7 @@ class Refused extends Error {
   }
 }
 
-// The database functions of 0005, 0008, 0009, 0010, 0012 and 0013 refuse with these codes.
+// The database functions of 0005, 0008, 0009, 0012, 0013 and 0014 refuse with these codes.
 const DATABASE_REFUSALS = {
   not_operator: 403, already_running: 409, daily_limit: 429, user_unavailable: 409,
   nothing_to_decide: 409, already_decided: 409, window_closed: 409, policy_replaced: 409, bad_policy: 409,

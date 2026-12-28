@@ -36,7 +36,7 @@ export async function checkPurchase(query, { recommendation: id, quantity }, now
   if (!rec) return null;
 
   const held = holdings.filter((h) => h.quantity > 0);
-  // The sector limit counts real trades only, like the database (0010): not the holdings table and not invented trades.
+  // The sector limit counts real trades only, like the database (0014): not the holdings table and not invented trades.
   const traded = new Map();
   for (const e of executions) {
     const { scope, stock_id: stock, is_synthetic: invented, stocks } = e.recommendations;
