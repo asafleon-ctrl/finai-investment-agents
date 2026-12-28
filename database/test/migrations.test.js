@@ -24,7 +24,8 @@ const OLD_DATA = `
 before(async () => {
   db = new PGlite();
   await db.exec('CREATE ROLE authenticated; CREATE ROLE anonymous;');
-  const files = (await readdir(DIR)).sort();
+  // 0015 moves the invented rows that these tests use; clean-portfolio.test.js covers it.
+  const files = (await readdir(DIR)).sort().filter((f) => !f.startsWith('0015'));
   for (const [i, file] of files.entries()) {
     await db.exec(await readFile(new URL(file, DIR), 'utf8'));
     if (i === 0) await db.exec(OLD_DATA);

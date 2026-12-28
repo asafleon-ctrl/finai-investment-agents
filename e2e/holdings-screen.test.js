@@ -61,3 +61,11 @@ test('a failed load shows no numbers', async () => {
   assert.equal(el['live-total'].textContent, '—');
   assert.equal(el['live-holdings-body'].textContent, '');
 });
+
+test('an empty portfolio is all cash, and nothing is reported as missing', async () => {
+  Object.assign(neon.state.tables, { holdings: [], executions: [], recommendations: [] });
+  const el = await openHoldings();
+  for (const id of ['live-total', 'live-cash']) assert.match(el[id].textContent, /30,000/, id);
+  assert.doesNotMatch(el['live-status'].textContent, /חסר/);
+  assert.equal(el['live-positions'].textContent, '0 פוזיציות פעילות');
+});

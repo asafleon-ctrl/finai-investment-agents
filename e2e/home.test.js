@@ -139,3 +139,12 @@ test('only an operator sees the refresh button, and a refresh says what happened
   await settled();
   assert.equal(el['home-refresh'].disabled, false);
 });
+
+test('a portfolio that starts from cash alone shows the full capital and no holdings', async () => {
+  Object.assign(neon.state.tables, { holdings: [], executions: [], recommendations: [], risk_events: [] });
+  const { elements: el } = await openHome();
+  assert.match(el['home-status'].textContent, /נתונים חיים/);
+  assert.match(el['home-headline'].textContent, /30,000/);
+  assert.match(el['home-lines'].innerHTML, /אין כרגע מניות בתיק/);
+  assert.equal(el['home-actions-title'].textContent, 'אין פעולות שממתינות לך');
+});
