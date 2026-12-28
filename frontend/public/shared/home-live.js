@@ -47,7 +47,7 @@
 
   function stampLine(d) {
     var missing = (d.units.filter(function (u) { return u.scope === 'total'; })[0] || {}).missing || [];
-    return ['מחירים (Alpha Vantage): ' + (d.pricesAsOf ? f.dateTime(d.pricesAsOf) : 'אין') + (missing.length ? ' · חסר: ' + esc(missing.join(', ')) : ''),
+    return ['מחירים (Alpha Vantage): ' + (d.pricesAsOf ? f.dateTime(d.pricesAsOf) : 'אין') + (missing.length ? ' · חסר: ' + missing.join(', ') : ''),
       'שער דולר (בנק ישראל): ' + (d.fx ? '₪' + Number(d.fx.rate).toFixed(4) + ' · ' + f.dateTime(d.fx.as_of) + (d.fx.current ? '' : ' · לא עדכני') : 'חסר')];
   }
 
@@ -66,7 +66,7 @@
       '<p><span class="big">' + ils(u.value) + '</span> <span class="stamp">מתוך הון התחלתי ' + f.ils(u.capital) + '</span></p>' +
       kv('מזומן פנוי:', f.ils(u.cash)) + kv('שווי המניות:', ils(u.positions)) +
       (caveat(u) ? '<p class="stamp">' + esc(caveat(u)) + '</p>' : '') +
-      '<div class="foot"><span>' + stamp[0] + '</span><span>' + stamp[1] + '</span></div></article>';
+      '<div class="foot"><span>' + esc(stamp[0]) + '</span><span>' + esc(stamp[1]) + '</span></div></article>';
   }
 
   function renderHeadline(d) {
