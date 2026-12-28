@@ -466,7 +466,7 @@ test('an impossible policy is not saved, and at most five are proposed a day', a
   await assert.rejects(propose(), /daily_limit/);
 });
 
-// ---------- recording a purchase (0009) ----------
+// ---------- recording a purchase (0013) ----------
 const record = async (id, quantity, total) => Object.values((await db.query('SELECT record_purchase($1, $2, $3)', [id, quantity, total])).rows[0])[0];
 /** A portfolio that may buy at a real price of 100 and a rate of 3.5; returns an approved recommendation. */
 const readyToBuy = async (policy = POLICY) => {
