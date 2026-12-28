@@ -1,4 +1,4 @@
-import { COSTS_QUERY, costsPaid, tradeCosts } from './costs.js';
+import { costsPaid, tradeCosts } from './costs.js';
 import { summarizeUnit } from './home.js';
 import { describePrice, describeRate, loadPrices, loadRates } from './market-data.js';
 
@@ -19,7 +19,7 @@ const isPercent = (n) => typeof n === 'number' && n > 0 && n <= 100;
 export async function checkPurchase(query, { recommendation: id, quantity }, now = Date.now()) {
   const [recommendations, holdings, scopes, portfolios, policies, models, executions, events, users, rates] = await Promise.all([
     query('recommendations', {
-      select: 'id,stock_id,scope,agent_d_decision,action,user_status,replaces_id,is_synthetic,reference_price,proposed_quantity,stocks(ticker,name,market,currency)',
+      select: 'id,stock_id,scope,agent_d_decision,action,user_status,replaces_id,is_synthetic,reference_price,proposed_quantity,stocks(ticker,name,market,currency,sector)',
       or: `(id.eq.${id},replaces_id.eq.${id})`
     }),
     query('holdings', { select: 'scope,quantity,cost_ils,stock_id,stocks(ticker,market,currency)' }),
@@ -27,7 +27,7 @@ export async function checkPurchase(query, { recommendation: id, quantity }, now
     query('portfolios', { select: 'experiment_start,experiment_end', limit: '1' }),
     query('diversification_policies', { select: 'status,policy', order: 'proposed_at.desc,id.desc', limit: '1' }),
     query('cost_models', { select: 'fee_rate,fee_min_ils,fx_cost_rate,status', order: 'proposed_at.desc,id.desc', limit: '1' }),
-    query('executions', { ...COSTS_QUERY, select: `side,amount_ils,${COSTS_QUERY.select}` }),
+    query('executions', { select: 'recommendation_id,side,quantity,amount_ils,fee_ils,fx_cost_ils,executed_at,recommendations(scope,stock_id,is_synthetic,stocks(ticker,market,currency,sector))' }),
     query('risk_events', { select: 'scope_id,level,resolved_at,resolution_note' }),
     query('app_users', { select: 'availability', limit: '1' }),
     loadRates(query, 1)
@@ -36,7 +36,17 @@ export async function checkPurchase(query, { recommendation: id, quantity }, now
   if (!rec) return null;
 
   const held = holdings.filter((h) => h.quantity > 0);
-  const stockIds = [...new Set([rec.stock_id, ...held.map((h) => h.stock_id)])];
+  // The sector limit counts real trades only, like the database (0010): not the holdings table and not invented trades.
+  const traded = new Map();
+  for (const e of executions) {
+    const { scope, stock_id: stock, is_synthetic: invented, stocks } = e.recommendations;
+    if (scope !== rec.scope || invented !== false) continue;
+    const row = traded.get(stock) ?? { stock, ...stocks, quantity: 0 };
+    row.quantity += (e.side === 'sell' ? -1 : 1) * Number(e.quantity);
+    traded.set(stock, row);
+  }
+  const sectorHeld = [...traded.values()].filter((t) => t.quantity > 0);
+  const stockIds = [...new Set([rec.stock_id, ...held.map((h) => h.stock_id), ...sectorHeld.map((t) => t.stock)])];
   const prices = new Map(await Promise.all(stockIds.map(async (stock) => [stock, await loadPrices(query, stock, 1)])));
 
   const reasons = [];
@@ -44,7 +54,7 @@ export async function checkPurchase(query, { recommendation: id, quantity }, now
   // `quantity: true` marks a reason that another quantity can solve.
   const block = (code, text, byQuantity = false) => reasons.push({ code, text, quantity: byQuantity });
   const warn = (code, text) => warnings.push({ code, text });
-  const { ticker, market, currency } = rec.stocks;
+  const { ticker, market, currency, sector } = rec.stocks;
 
   // The recommendation
   if (rec.agent_d_decision !== 'להמליץ' || rec.user_status !== 'אושר') block('not_approved', 'ההמלצה הזו לא אושרה, ולכן אי אפשר לקנות לפיה.');
@@ -95,10 +105,22 @@ export async function checkPurchase(query, { recommendation: id, quantity }, now
   if (!approved) block('policy_not_approved', 'מדיניות הפיזור עדיין לא אושרה.');
   else if (!readable) block('policy_unreadable', 'מדיניות הפיזור שאושרה חסרה ערכים, ולכן אי אפשר לבדוק את הקנייה מולה.');
   else {
-    warn('sector_unchecked', `תקרת הענף במדיניות (${policy.max_sector_pct}%) לא נבדקה, כי אין במערכת נתון על הענף של המניה.`);
     const stocks = new Set([...held.map((h) => h.stock_id), rec.stock_id]);
     if (stocks.size > policy.max_holdings) block('too_many_holdings', `הקנייה תביא ל-${stocks.size} מניות בתיק, והמדיניות מתירה עד ${policy.max_holdings}.`);
   }
+
+  // The sector: what cannot be verified blocks
+  const unsorted = [...(sector ? [] : [ticker]), ...sectorHeld.filter((t) => !t.sector && t.stock !== rec.stock_id).map((t) => t.ticker)];
+  if (unsorted.length) block('no_sector', `לא הוגדר ענף ל-${unsorted.join(', ')}, ולכן אי אפשר לבדוק את תקרת הענף.`);
+  let sectorOthers = 0; // the value in ILS of the other stocks of this sector
+  const unpriced = [];
+  for (const t of sectorHeld.filter((t) => sector && t.sector === sector && t.stock !== rec.stock_id)) {
+    const latest = describePrice(prices.get(t.stock)[0], t.market, now);
+    const exchange = t.currency === 'ILS' ? { rate: 1, current: true } : describeRate(rates[0], now);
+    if (latest?.current && exchange?.current) sectorOthers += t.quantity * Number(latest.price) * Number(exchange.rate);
+    else unpriced.push(t.ticker);
+  }
+  if (unpriced.length) block('no_sector_price', `אין מחיר או שער עדכני ל-${unpriced.join(', ')}, ולכן אי אפשר לבדוק את תקרת הענף.`);
 
   // The amounts, calculated like the database does
   const capital = Number(scopes.find((s) => s.scope === rec.scope)?.initial_capital ?? 0);
@@ -112,9 +134,17 @@ export async function checkPurchase(query, { recommendation: id, quantity }, now
     const share = Number(price.price) * Number(rate?.rate ?? 1);
     const owned = held.filter((h) => h.stock_id === rec.stock_id && h.scope === rec.scope).reduce((sum, h) => sum + Number(h.quantity), 0);
     const percent = (q) => (owned + q) * share / capital * 100;
-    const allowed = (q) => costs(q).total <= cash && (!readable || percent(q) <= policy.max_stock_pct);
+    const inStock = traded.get(rec.stock_id)?.quantity ?? 0;
+    const sectorPercent = (q) => (sectorOthers + (inStock + q) * share) / capital * 100;
+    // The margin is for binary rounding only: exactly at the limit is allowed.
+    const overSector = (q) => readable && sectorPercent(q) > policy.max_sector_pct + 1e-9;
+    const allowed = (q) => costs(q).total <= cash && (!readable || percent(q) <= policy.max_stock_pct) && !overSector(q);
     maxQuantity = Math.max(0, Math.min(MAX_QUANTITY, Math.floor(cash / share)));
-    if (readable) maxQuantity = Math.max(0, Math.min(maxQuantity, Math.floor(policy.max_stock_pct / 100 * capital / share) - owned));
+    if (readable) {
+      const room = Math.min(Math.floor(policy.max_stock_pct / 100 * capital / share) - owned,
+        Math.floor((policy.max_sector_pct / 100 * capital - sectorOthers) / share + 1e-9) - inStock);
+      maxQuantity = Math.max(0, Math.min(maxQuantity, room));
+    }
     // Only the costs and the rounding are left, so this takes a few steps.
     while (maxQuantity > 0 && !allowed(maxQuantity)) maxQuantity--;
 
@@ -123,6 +153,9 @@ export async function checkPurchase(query, { recommendation: id, quantity }, now
     if (total > cash) block('not_enough_cash', `הקנייה עולה ${ils(total)} כולל עלויות, וב${SCOPE[rec.scope]} פנויים ${ils(cash)}.`, maxQuantity > 0);
     if (readable && amounts.percent > policy.max_stock_pct) {
       block('over_stock_limit', `המניה תהיה ${amounts.percent.toFixed(1)}% מההון של ${SCOPE[rec.scope]}, והמדיניות מתירה עד ${policy.max_stock_pct}%.`, maxQuantity > 0);
+    }
+    if (sector && overSector(quantity)) {
+      block('over_sector_limit', `ענף ה${sector} יהיה ${sectorPercent(quantity).toFixed(1)}% מההון של ${SCOPE[rec.scope]}, והמדיניות מתירה עד ${policy.max_sector_pct}%.`, maxQuantity > 0);
     }
   }
 

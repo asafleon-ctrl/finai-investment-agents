@@ -14,7 +14,7 @@ beforeEach(() => {
   tables = structuredClone(TABLES);
   tables.recommendations = [{
     id: 5, stock_id: 9, scope: 'short', agent_d_decision: 'להמליץ', action: 'buy', user_status: 'אושר', replaces_id: null, is_synthetic: false,
-    reference_price: '80.0000', proposed_quantity: 4, stocks: { ticker: 'NVDA', name: 'NVIDIA', market: 'US', currency: 'USD' }
+    reference_price: '80.0000', proposed_quantity: 4, stocks: { ticker: 'NVDA', name: 'NVIDIA', market: 'US', currency: 'USD', sector: 'טכנולוגיה' }
   }];
   tables.diversification_policies = [{ status: 'אושר', policy: { ...POLICY } }];
   tables.cost_models[0].status = 'אושר';
@@ -38,7 +38,7 @@ test('a purchase that breaks no rule is valid for 15 minutes', async () => {
   assert.equal(c.cash, 16291.49);
   assert.deepEqual(c.price, { value: 100, currency: 'USD', asOf: CLOSE, source: 'Alpha Vantage', current: true });
   assert.equal(c.reference.changePct, 25);
-  assert.deepEqual(c.warnings.map((w) => w.code), ['sector_unchecked']);
+  assert.deepEqual(c.warnings, []);
 });
 
 test('every blocking rule has its own reason, in Hebrew', async () => {
@@ -92,7 +92,7 @@ test('cash and the stock limit depend on the quantity, and the largest allowed o
   assert.equal((await check()).maxQuantity, 20);
   // 16,291.49 are free. 40 shares are 16,000 + 12.80 + 24.00.
   tables.holdings.splice(2);
-  tables.diversification_policies[0].policy.max_stock_pct = 99;
+  Object.assign(tables.diversification_policies[0].policy, { max_stock_pct: 99, max_sector_pct: 100 });
   assert.deepEqual([(await check()).maxQuantity, await codes(40), await codes(41)], [40, [], ['not_enough_cash']]);
   // The costs alone can be what does not fit.
   tables.executions = [trade({ amount_ils: '4000.00', fee_ils: 0, fx_cost_ils: 0 })];
@@ -129,7 +129,7 @@ test('a holding without a current price leaves the risk unverified, and that is 
   tables.prices = tables.prices.filter((p) => p.stock_id !== 7);
   tables.scopes[1].status = 'review';
   const c = await check();
-  assert.deepEqual([c.valid, c.warnings.map((w) => w.code)], [true, ['review', 'risk_unknown', 'sector_unchecked']]);
+  assert.deepEqual([c.valid, c.warnings.map((w) => w.code)], [true, ['review', 'risk_unknown']]);
 });
 
 test('a stock in shekels needs no rate and pays no conversion', async () => {
@@ -183,4 +183,32 @@ test('recording needs a user and a possible total, checks again, and never recor
   const { data } = await post(good);
   assert.deepEqual([data.recorded, data.check.valid], [false, false]);
   assert.ok(neon.state.requests.every((r) => r.table));
+});
+
+// 60% of the short capital of 20,000 is 12,000. A share of the bought stock is 400.
+const other = (quantity, over = {}) => trade({ quantity, amount_ils: '100.00', fee_ils: '0', fx_cost_ils: '0',
+  recommendations: { scope: 'short', stock_id: 7, is_synthetic: false, stocks: { ticker: 'AAA', market: 'US', currency: 'USD', sector: 'טכנולוגיה', ...over } } });
+
+test('the sector limit counts the current value of the real trades of the sector', async () => {
+  tables.executions = [other(26)]; // 10,400, and 1,600 more: exactly 12,000
+  assert.deepEqual([(await check()).valid, (await check()).maxQuantity], [true, 4]);
+  const c = await check(5);
+  assert.deepEqual(c.reasons.map((r) => [r.code, r.quantity]), [['over_sector_limit', true]]);
+  assert.match(c.reasons[0].text, /62\.0%/);
+
+  tables.executions = [other(30, { sector: 'אנרגיה' })];
+  assert.equal((await check()).valid, true);
+  tables.executions = [{ ...other(30), recommendations: { ...other(30).recommendations, is_synthetic: true } }];
+  assert.equal((await check()).valid, true);
+});
+
+test('a missing sector or price of a held stock blocks, because the limit cannot be verified', async () => {
+  tables.executions = [other(1, { sector: null })];
+  assert.deepEqual(await codes(), ['no_sector']);
+  tables.executions = [other(1)];
+  tables.prices[0].as_of = usClose('2026-12-24');
+  assert.ok((await codes()).includes('no_sector_price'));
+  tables.executions = [];
+  tables.recommendations[0].stocks.sector = null;
+  assert.deepEqual(await codes(), ['no_sector']);
 });
