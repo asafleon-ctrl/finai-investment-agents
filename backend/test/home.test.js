@@ -1,16 +1,18 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { getHome } from '../src/home.js';
+import { getHoldings } from '../src/holdings.js';
 import { TABLES } from './fake-neon.js';
 
 const NOW = Date.parse('2026-12-10T12:00:00Z');
 let tables;
 beforeEach(() => { tables = structuredClone(TABLES); });
 
-const home = () => getHome(async (table, params) => {
+const query = async (table, params) => {
   const id = /^eq\.(\d+)$/.exec(params.stock_id ?? '')?.[1];
   return structuredClone(tables[table]).filter((r) => !id || r.stock_id === Number(id));
-}, NOW);
+};
+const home = () => getHome(query, NOW);
 const unit = (data, scope) => data.units.find((u) => u.scope === scope);
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 0.001, `${actual} is not ${expected}`);
 const rec = (over) => ({ ...TABLES.recommendations[0], agent_d_decision: 'להמליץ', ...over });
@@ -69,7 +71,7 @@ test('a price recovery does not lift a stored pause', async () => {
 
 test('history starts at the initial capital and counts each holding only from its purchase', async () => {
   tables.holdings[1].opened_at = '2026-10-20T10:00:00Z';
-  tables.prices.push({ stock_id: 7, price: 100, as_of: '2026-11-01T10:00:00Z' });
+  tables.prices.push({ ...TABLES.prices[0], price: 100, as_of: '2026-11-01T10:00:00Z' });
   const { history } = await home();
   assert.deepEqual(history[0], { at: '2026-10-01T07:00:00Z', value: 30000 });
   near(history[1].value, 29990); // only the medium holding existed on 1.11
@@ -113,4 +115,44 @@ test('an empty database is a valid answer', async () => {
   for (const key of Object.keys(tables)) tables[key] = [];
   const data = await home();
   assert.deepEqual([data.units, data.history, data.fx, data.latestRecommendation, data.user, data.costModel], [[], [], null, null, null, null]);
+});
+
+const invented = { as_of: '2026-12-10T11:00:00Z', source: 'synthetic', fetched_at: null };
+
+test('invented prices and rates are never used, even when they are newer', async () => {
+  tables.prices.push({ stock_id: 7, price: 999, ...invented });
+  tables.fx_rates.push({ rate: 9, ...invented });
+  const data = await home();
+  near(unit(data, 'short').value, 20370);
+  assert.equal(data.fx.rate, 3.7);
+  const holdings = await getHoldings(query, NOW);
+  assert.deepEqual([holdings.prices.map((p) => p.price), holdings.fx.rate], [[110, 48], 3.7]);
+});
+
+test('with only invented data everything is missing', async () => {
+  tables.prices = [{ stock_id: 7, price: 999, ...invented }, { stock_id: 8, price: 999, ...invented }];
+  tables.fx_rates = [{ rate: 9, ...invented }];
+  const data = await home();
+  const total = unit(data, 'total');
+  assert.deepEqual([total.value, total.positions, total.drawdown, total.status, total.missing], [null, null, null, 'unknown', ['AAA', 'BBB']]);
+  assert.deepEqual([data.pricesAsOf, data.fx, data.holdings.map((h) => h.value)], [null, null, [null, null]]);
+  const holdings = await getHoldings(query, NOW);
+  assert.deepEqual([holdings.prices, holdings.fx], [[], null]);
+});
+
+test('an old price is shown with a reservation, and proves no threshold either way', async () => {
+  let data = await home(); // Beta's price is from November
+  assert.deepEqual([unit(data, 'medium').stale, unit(data, 'medium').status, unit(data, 'total').status], [true, 'unknown', 'unknown']);
+  assert.deepEqual([unit(data, 'short').stale, unit(data, 'short').status], [false, 'active']);
+  assert.deepEqual(data.holdings.map((h) => h.stale), [false, true]);
+  tables.prices[1].price = 1; // a huge fall, but by an old price
+  data = await home();
+  assert.equal(unit(data, 'medium').status, 'unknown');
+  tables.scopes.find((s) => s.scope === 'medium').status = 'paused';
+  assert.equal(unit(await home(), 'medium').status, 'paused');
+});
+
+test('each price carries its source and the time it was fetched', async () => {
+  const [alpha] = (await home()).holdings;
+  assert.deepEqual([alpha.priceAsOf, alpha.priceSource, alpha.priceFetchedAt], ['2026-12-10T10:00:00Z', 'Alpha Vantage', '2026-12-10T10:05:00Z']);
 });

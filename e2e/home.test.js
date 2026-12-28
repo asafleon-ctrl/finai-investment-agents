@@ -15,7 +15,14 @@ before(async () => {
   frontend = createFrontend({ backendUrl: await listen(backend) });
   base = await listen(frontend);
 });
-beforeEach(() => Object.assign(neon.state, { tables: structuredClone(TABLES), failTable: null }));
+// The screen judges by today's date, so here the prices and the rate are read today.
+const freshTables = () => {
+  const tables = structuredClone(TABLES);
+  const now = new Date().toISOString();
+  for (const row of [...tables.prices, ...tables.fx_rates]) Object.assign(row, { as_of: now, fetched_at: now });
+  return tables;
+};
+beforeEach(() => Object.assign(neon.state, { tables: freshTables(), failTable: null, rpc: {} }));
 after(() => { frontend.close(); backend.close(); neon.close(); });
 
 async function openHome() {
@@ -100,4 +107,35 @@ test('pressing a line or a name opens the details of that stock', async () => {
   assert.equal(el['home-stock-name'].textContent, 'Alpha (AAA)');
   assert.match(el['home-stock-value'].textContent, /4,070/);
   assert.match(el['home-stock-diff'].textContent, /רווח/);
+});
+
+test('a missing price is shown as missing, on the home screen and in the stock details', async () => {
+  neon.state.tables.prices = neon.state.tables.prices.filter((p) => p.stock_id !== 8);
+  const { elements: el } = await openHome();
+  assert.equal(el['home-headline'].textContent, 'שווי התיק: לא ניתן להערכה');
+  assert.match(el['home-change'].textContent, /חסר מחיר או שער: BBB/);
+  assert.match(el['home-units'].innerHTML, /חסר מחיר או שער: BBB/);
+  assert.match(el['home-chips'].innerHTML, /Beta.*מחיר חסר/);
+  assert.match(el['home-risk-summary'].textContent, /אי אפשר לקבוע/);
+  assert.equal(el['home-risk-alert'].innerHTML, '');
+});
+
+test('old prices are shown with a reservation', async () => {
+  neon.state.tables = structuredClone(TABLES);
+  const { elements: el } = await openHome();
+  assert.match(el['home-headline'].textContent, /30,360/);
+  assert.match(el['home-change'].textContent, /אינם עדכניים/);
+  assert.match(el['home-stamp'].textContent, /לא עדכני/);
+});
+
+test('only an operator sees the refresh button, and a refresh says what happened', async () => {
+  assert.ok((await openHome()).elements['home-refresh'].classList.contains('hidden'));
+  neon.state.rpc.is_agent_operator = true;
+  const { elements: el, settled } = await openHome();
+  assert.ok(!el['home-refresh'].classList.contains('hidden'));
+  el['home-refresh'].click();
+  // This backend has no market source, so the request is refused.
+  while (!el['home-refresh-result'].textContent.includes('נכשל')) await new Promise((r) => setTimeout(r, 5));
+  await settled();
+  assert.equal(el['home-refresh'].disabled, false);
 });

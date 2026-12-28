@@ -342,6 +342,39 @@ test('an answer is recorded once, in time, and never executes', async () => {
   await assert.rejects(answer(id, 'אושר'), /window_closed/);
 });
 
+const save = (prices, fx = null) => db.query('SELECT save_market_data($1, $2)', [JSON.stringify(prices), JSON.stringify(fx)]);
+const CLOSE = { stock_id: 2, price: 101.5, as_of: '2026-01-05T21:00:00Z' };
+const RATE = { rate: 3.3, as_of: '2026-01-05T13:00:00Z' };
+
+test('real market data is saved with its source and fetch time, and invented rows stay as they were', async () => {
+  await db.exec(`INSERT INTO prices (stock_id, price, as_of) VALUES (2, 999, '${CLOSE.as_of}')`);
+  await db.exec(OWNER);
+  await save([CLOSE], RATE);
+  await save([{ ...CLOSE, price: 102 }], RATE); // the source corrected itself
+  const { rows } = await db.query('SELECT price::float, source, fetched_at IS NOT NULL AS fetched FROM prices WHERE stock_id = 2 AND as_of = $1 ORDER BY source', [CLOSE.as_of]);
+  assert.deepEqual(rows, [{ price: 102, source: 'Alpha Vantage', fetched: true }, { price: 999, source: 'synthetic', fetched: false }]);
+  const fx = await db.query('SELECT rate::float, source FROM fx_rates WHERE fetched_at IS NOT NULL');
+  assert.deepEqual(fx.rows, [{ rate: 3.3, source: 'בנק ישראל' }]);
+});
+
+test('only an operator saves market data, and only possible values of US stocks', async () => {
+  await db.exec("INSERT INTO agent_operators (user_sub) VALUES ('owner'); SET LOCAL ROLE authenticated; SAVEPOINT s");
+  await db.exec(`SET LOCAL request.jwt.claims = '{"sub":"someone"}'`);
+  await assert.rejects(save([CLOSE], RATE), /not_operator/);
+  const bad = [
+    [{ ...CLOSE, stock_id: 1 }], [{ ...CLOSE, stock_id: 99 }], [{ ...CLOSE, price: 0 }], [{ ...CLOSE, price: -1 }],
+    [{ ...CLOSE, price: 'NaN' }], [{ ...CLOSE, price: null }], [{ ...CLOSE, as_of: '2099-01-01T00:00:00Z' }]
+  ];
+  const attempts = [...bad.map((p) => [p, null, /bad_price/]),
+    ...[{ rate: 0 }, { rate: 'NaN' }, { rate: null }, { rate: 3.3 }, { ...RATE, as_of: '2099-01-01T00:00:00Z' }].map((fx) => [[], fx, /bad_rate/])];
+  for (const [prices, fx, reason] of attempts) {
+    await db.exec(`ROLLBACK TO s; SET LOCAL request.jwt.claims = '{"sub":"owner"}'`);
+    await assert.rejects(save(prices, fx), reason, JSON.stringify([prices, fx]));
+  }
+  await db.exec('ROLLBACK TO s');
+  await refuses("INSERT INTO prices (stock_id, price, as_of, source, fetched_at) VALUES (2, 1, now(), 'Alpha Vantage', now())", /permission denied/);
+});
+
 // ---------- diversification policy (0008) ----------
 const POLICY = { max_stock_pct: 25, max_sector_pct: 40, min_holdings: 3, max_holdings: 6, rationale: 'נימוק' };
 const propose = async (policy = POLICY) => Object.values((await db.query('SELECT propose_policy($1)', [JSON.stringify(policy)])).rows[0])[0];

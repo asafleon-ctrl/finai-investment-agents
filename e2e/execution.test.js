@@ -66,7 +66,7 @@ test('the quantity can be changed, and pressing buy records nothing', async () =
   assert.ok(el['exec-plus'].disabled);
   el['exec-buy'].fire();
   assert.match(el['exec-result'].textContent, /שום דבר לא נקנה/);
-  assert.ok(!neon.state.requests.some((r) => r.rpc || r.table === 'executions' && r.method === 'POST'));
+  assert.ok(!neon.state.requests.some((r) => (r.rpc && r.rpc !== 'is_agent_operator') || r.table === 'executions' && r.method === 'POST'));
 });
 
 test('a stock in shekels has no conversion cost, and without a cost model nothing can be bought', async () => {

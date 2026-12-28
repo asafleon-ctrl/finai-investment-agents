@@ -52,7 +52,7 @@ test('a signed-in user gets the holdings data, read with their own token', async
   assert.equal(res.headers.get('cache-control'), 'no-store');
   const data = await res.json();
   assert.equal(data.holdings.length, 2);
-  assert.deepEqual(data.fx, TABLES.fx_rates[0]);
+  assert.deepEqual(data.fx, { ...TABLES.fx_rates[0], current: false }); // the fixture's rate is long past
   assert.equal(data.portfolio.initial_capital, 30000);
   assert.equal(data.policy.status, 'הצעה – ממתין לאישור');
   assert.deepEqual(data.prices.map((p) => p.stock_id), [7, 8]);
