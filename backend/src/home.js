@@ -35,7 +35,7 @@ function marketValue(holdings, prices, fx, time) {
 
 const costOf = (holdings) => holdings.reduce((sum, h) => sum + Number(h.cost_ils), 0);
 
-function summarizeUnit(unit, holdings, costs, prices, fx, now) {
+export function summarizeUnit(unit, holdings, costs, prices, fx, now) {
   const capital = Number(unit.initial_capital);
   const reviewThreshold = Number(unit.review_threshold);
   const pauseThreshold = Number(unit.pause_threshold);

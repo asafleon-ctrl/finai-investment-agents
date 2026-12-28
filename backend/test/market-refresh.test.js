@@ -88,3 +88,14 @@ test('only an operator may spend price requests, and the home screen knows who t
   assert.equal((await call('POST', '/api/market/refresh')).status, 202);
   assert.ok(neon.state.requests.some((r) => r.rpc === 'save_market_data'));
 });
+
+test('a stock that was approved for purchase gets a price too, until it is bought', async () => {
+  neon.state.tables.holdings = [];
+  const approved = { id: 5, stock_id: 9, action: 'buy', user_status: 'אושר', is_synthetic: false, created_at: '2026-12-28T10:00:00Z', stocks: { ticker: 'NVDA', market: 'US', currency: 'USD' } };
+  neon.state.tables.recommendations = [approved, { ...approved, id: 6, stock_id: 10, is_synthetic: true }, { ...approved, id: 7, stock_id: 11, user_status: 'נדחה' }];
+  const { result, saved } = await refresh();
+  assert.deepEqual(result.updated, ['NVDA']);
+  assert.deepEqual(saved[0][1].p_prices, [{ stock_id: 9, price: 110, as_of: usClose('2026-12-28') }]);
+  neon.state.tables.executions = [{ recommendation_id: 5 }];
+  assert.deepEqual((await refresh()).result.updated, []);
+});
