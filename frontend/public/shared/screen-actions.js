@@ -117,7 +117,9 @@
     });
   }
   function reportCsv() {
-    var rows = [['FinAI – כסף מדומה, נתוני דוגמה']];
+    var main = $('#main-content');
+    if (!main.getAttribute('data-loaded')) return toast('אין נתונים לייצוא, כי הדוח לא נטען.');
+    var rows = [['FinAI – כסף מדומה', $('#live-badge').textContent], [$('#live-status').textContent]];
     $$('main table').forEach(function (t) { rows.push([]); rows = rows.concat(tableRows(t)); });
     download('finai-report.csv', toCsv(rows), 'text/csv');
   }
@@ -243,9 +245,7 @@
   /* ---------- דוחות (מסך 08) ---------- */
   function showReport() {
     var tab = $('[data-action="report-tab"][aria-pressed="true"]').getAttribute('data-value');
-    var hasData = $('#report-range').value === 'all';
-    $$('[data-report]').forEach(function (s) { s.classList.toggle('hidden', !hasData || s.getAttribute('data-report') !== tab); });
-    $('#report-no-data').classList.toggle('hidden', hasData);
+    $$('[data-report]').forEach(function (s) { s.classList.toggle('hidden', s.getAttribute('data-report') !== tab); });
   }
 
   /* ---------- הפעולות ---------- */
@@ -421,9 +421,8 @@
     // Enter ורווח על רכיבים עם role="button"/"switch" הופכים ללחיצה ב-accessibility.js
 
     if ($('#history-search')) { $('#history-search').addEventListener('input', applyFilters); applyFilters(); }
-    if ($('#report-range')) {
+    if ($('[data-action="report-tab"]')) {
       if (location.hash === '#detailed') pick($('[data-action="report-tab"][data-value="detailed"]'), $$('[data-action="report-tab"]'));
-      $('#report-range').addEventListener('change', showReport);
       showReport();
     }
     if ($('[data-routine]')) loadRoutine();

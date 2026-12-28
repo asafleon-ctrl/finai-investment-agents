@@ -8,6 +8,7 @@ import { refreshMarket } from './market-refresh.js';
 import { emptyUsage } from './openai.js';
 import { getPolicy } from './policy.js';
 import { checkPurchase, MAX_QUANTITY } from './purchase.js';
+import { getSnapshot, loadSaved } from './snapshot.js';
 
 /** A refusal with a reason the screen can explain. */
 class Refused extends Error {
@@ -17,10 +18,11 @@ class Refused extends Error {
   }
 }
 
-// The database functions of 0005, 0008 and 0013 refuse with these codes.
+// The database functions of 0005, 0008, 0012 and 0013 refuse with these codes.
 const DATABASE_REFUSALS = {
   not_operator: 403, already_running: 409, daily_limit: 429, user_unavailable: 409,
   nothing_to_decide: 409, already_decided: 409, window_closed: 409, policy_replaced: 409, bad_policy: 409,
+  experiment_not_over: 409, too_many_snapshots: 429,
   // A purchase that stopped being possible between the check and the recording.
   ...Object.fromEntries(['total_changed', 'already_bought', 'nothing_to_buy', 'no_current_price', 'over_policy', 'policy_not_approved', 'cost_model_not_approved',
     'not_enough_cash', 'entries_paused', 'outside_experiment', 'recommendation_not_approved', 'recommendation_replaced'].map((code) => [code, 409]))
@@ -116,6 +118,13 @@ export function createApp({ authUrl, dataApiUrl, agents = { ask: null, market: n
       } finally {
         refreshing = false;
       }
+    },
+    'GET /api/snapshot': ({ query, rpc }) => getSnapshot(query, rpc),
+    // Takes nothing from the request: the database copies the rows by itself.
+    'POST /api/snapshot': async ({ query, rpc }) => {
+      if (await rpc('is_agent_operator', {}) !== true) throw new Refused(403, 'not_operator');
+      if ((await loadSaved(query))?.final) throw new Refused(409, 'already_final');
+      return { version: await rpc('save_experiment_snapshot', {}) };
     },
     'GET /api/agents': ({ query, rpc }) => getLatestRun(query, rpc, { enabled: Boolean(agents.ask), hasPrices: Boolean(agents.market?.hasPrices) }),
     'POST /api/agents': async (db, req, token) => {
