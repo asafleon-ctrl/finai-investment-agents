@@ -112,7 +112,9 @@
     });
   }
   function reportCsv() {
-    var rows = [['FinAI – כסף מדומה, נתוני דוגמה']];
+    var main = $('#main-content');
+    if (!main.getAttribute('data-loaded')) return toast('אין נתונים לייצוא, כי הדוח לא נטען.');
+    var rows = [['FinAI – כסף מדומה', $('#live-badge').textContent], [$('#live-status').textContent]];
     $$('main table').forEach(function (t) { rows.push([]); rows = rows.concat(tableRows(t)); });
     download('finai-report.csv', toCsv(rows), 'text/csv');
   }
@@ -235,9 +237,7 @@
   /* ---------- דוחות (מסך 08) ---------- */
   function showReport() {
     var tab = $('[data-action="report-tab"][aria-pressed="true"]').getAttribute('data-value');
-    var hasData = $('#report-range').value === 'all';
-    $$('[data-report]').forEach(function (s) { s.classList.toggle('hidden', !hasData || s.getAttribute('data-report') !== tab); });
-    $('#report-no-data').classList.toggle('hidden', hasData);
+    $$('[data-report]').forEach(function (s) { s.classList.toggle('hidden', s.getAttribute('data-report') !== tab); });
   }
 
   /* ---------- הפעולות ---------- */
@@ -262,23 +262,11 @@
         'הערכים שמוצגים במסך נשארים כמו שהם.'
       ]);
     },
-    'approve-policy': function () {
-      if (!$('#policy-ack').checked) { toast('כדי להמשיך, יש לסמן קודם שקראת ואישרת את מסגרת הניסוי.'); $('#policy-ack').focus(); return; }
-      dialog('האישור עדיין לא נשמר', [
-        'שמירת אישור המדיניות עדיין לא מחוברת לשרת. לכן המדיניות לא אושרה והניסוי לא הופעל.',
-        'אפשר להמשיך לדף הבית ולראות את מצב התיק.'
-      ], [{ label: 'לדף הבית', href: '02-home-v2.html' }]);
-    },
 
     // 05
     'export-holdings': function () {
       var table = $('#live-holdings-body').closest('table');
       download('finai-holdings.csv', toCsv([['FinAI – כסף מדומה', $('#live-status').textContent.trim()], []].concat(tableRows(table).map(function (r) { return r.length > 1 ? r.slice(0, -1) : r; }))), 'text/csv');
-    },
-    'dismiss-reduce': function (b) {
-      b.disabled = true;
-      b.textContent = 'ההמלצה סומנה כנדחתה';
-      toast('זו הדגמה: הדחייה לא נשמרה בשרת, והפוזיציה לא השתנתה.');
     },
 
     // 01 + 06
@@ -428,9 +416,8 @@
     // Enter ורווח על רכיבים עם role="button"/"switch" הופכים ללחיצה ב-accessibility.js
 
     if ($('#history-search')) { $('#history-search').addEventListener('input', applyFilters); applyFilters(); }
-    if ($('#report-range')) {
+    if ($('[data-action="report-tab"]')) {
       if (location.hash === '#detailed') pick($('[data-action="report-tab"][data-value="detailed"]'), $$('[data-action="report-tab"]'));
-      $('#report-range').addEventListener('change', showReport);
       showReport();
     }
     if ($('[data-routine]')) loadRoutine();

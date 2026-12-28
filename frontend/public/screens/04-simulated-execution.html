@@ -201,6 +201,7 @@
 <div class="fs narrow">
 <p id="exec-status" class="stamp" role="status">טוען נתונים…</p>
 <button type="button" id="exec-retry" class="btn" hidden>נסה שוב</button>
+<p id="exec-notice" class="card" role="status" hidden></p>
 <section id="exec-lists" hidden>
 <h1>ביצוע מדומה</h1>
 <h2>אישרת ועוד לא קנית</h2>
@@ -212,7 +213,7 @@
 <a class="go" href="04-simulated-execution.html">‹ חזרה לרשימה</a>
 <h1 id="exec-title"></h1>
 <p id="exec-sub" class="stamp"></p>
-<p id="exec-blocked" role="status"></p>
+<p id="exec-blocked" role="status" style="white-space:pre-line"></p>
 <div id="exec-form">
 <div class="card">
 <h3>כמה מניות לקנות?</h3>
@@ -230,10 +231,14 @@
 <p id="exec-costs" class="stamp"></p>
 <p id="exec-policy" class="stamp"></p>
 <p id="exec-price-date" class="stamp"></p>
+<p id="exec-change" class="stamp"></p>
+<p id="exec-warnings" class="text-tertiary" style="white-space:pre-line"></p>
 </div>
+<p id="exec-check" class="stamp" role="status" style="white-space:pre-line"></p>
 <div class="actions"><button type="button" id="exec-buy" class="btn primary wide"></button></div>
 <p id="exec-result" role="status"></p>
 </div>
+<button type="button" id="exec-recheck" class="btn" hidden>לבדוק שוב</button>
 </section>
 </div>
 </main>
