@@ -12,7 +12,7 @@
 
   function request(path, body) {
     return window.FinAIAuth.getJwt().then(function (token) {
-      if (!token) throw new Error('not signed in');
+      if (!token) throw Object.assign(new Error('not signed in'), { code: 'unauthorized', status: 401 });
       var options = { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' } };
       if (body) {
         options.method = 'POST';
@@ -40,13 +40,14 @@
     });
   }
 
-  /** POST /api/{path} → JSON. בסירוב, err.code הוא הסיבה שהשרת נתן. */
+  /** POST /api/{path} → JSON. בסירוב, err.code הוא הסיבה שהשרת נתן ו-err.status הוא קוד התשובה. */
   function post(path, body) {
     return send(path, body).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
         if (res.ok) return data;
         var err = new Error(path + ' ' + res.status);
         err.code = data.error;
+        err.status = res.status;
         throw err;
       });
     });

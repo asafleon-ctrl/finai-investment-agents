@@ -163,3 +163,24 @@ test('the endpoint needs a user, refuses impossible input, and only reads', asyn
   assert.equal((await post({ recommendation: 5, quantity: 4 })).data.recommendation, 5);
   assert.ok(neon.state.requests.every((r) => r.table && r.authorization === `Bearer ${token}`));
 });
+
+test('recording needs a user and a possible total, checks again, and never records what the check refuses', async () => {
+  // The endpoint uses the real clock, so on this fixed data the check always finds a reason to refuse.
+  neon.state.tables = { ...tables, app_users: [{ availability: 'לא זמין' }] };
+  neon.state.requests = [];
+  const token = await neon.token();
+  const post = async (body, headers = { Authorization: `Bearer ${token}` }) => {
+    const res = await fetch(`${base}/api/purchase`, { method: 'POST', headers, body: JSON.stringify(body) });
+    return { status: res.status, data: await res.json() };
+  };
+  const good = { recommendation: 5, quantity: 4, total: 1604.4 };
+  assert.equal((await post(good, {})).status, 401);
+  for (const over of [{ total: undefined }, { total: '1604.4' }, { total: 0 }, { total: -1 }, { total: null }, { quantity: 0 }, { recommendation: '5' }]) {
+    assert.deepEqual(await post({ ...good, ...over }), { status: 400, data: { error: 'bad_request' } });
+  }
+  assert.equal(neon.state.requests.length, 0);
+  assert.equal((await post({ ...good, recommendation: 77 })).status, 404);
+  const { data } = await post(good);
+  assert.deepEqual([data.recorded, data.check.valid], [false, false]);
+  assert.ok(neon.state.requests.every((r) => r.table));
+});
