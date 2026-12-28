@@ -65,6 +65,12 @@ export async function proposePolicy({ ask, query, preference = DEFAULT_PREFERENC
     input: { preference, markets: ['ישראל', 'ארה״ב'], scopes: scopes.map((s) => ({ scope: s.scope, capital_ils: Number(s.initial_capital) })) }
   });
   const { max_stock_pct, max_sector_pct, min_holdings, max_holdings, rationale } = answer;
+  // The same limits as is_valid_policy in the database: an answer outside them is a failed proposal.
+  const whole = (n) => Number.isInteger(n) && n >= 1 && n <= 30;
+  if (!(max_stock_pct > 0 && max_stock_pct < 100 && max_sector_pct >= max_stock_pct && max_sector_pct <= 100 &&
+      whole(min_holdings) && whole(max_holdings) && max_holdings >= min_holdings && rationale?.trim() && rationale.length <= 2000)) {
+    throw new Error('openai_impossible_policy');
+  }
   return { max_stock_pct, max_sector_pct, min_holdings, max_holdings, rationale, basis: 'scope_initial_capital', preference, model: MODEL };
 }
 

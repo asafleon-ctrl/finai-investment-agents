@@ -8,7 +8,7 @@ import { createModel } from '../src/openai.js';
 import { listen, startFakeNeon, TABLES } from './fake-neon.js';
 
 const ANSWER = { max_stock_pct: 25, max_sector_pct: 40, min_holdings: 3, max_holdings: 6, rationale: 'נימוק' };
-const outside = { calls: [], status: 200 };
+const outside = { calls: [], status: 200, answer: ANSWER };
 let neon, world, server, base;
 
 before(async () => {
@@ -18,14 +18,14 @@ before(async () => {
     for await (const chunk of req) text += chunk;
     outside.calls.push(JSON.parse(text));
     if (outside.status !== 200) return res.writeHead(outside.status).end(JSON.stringify({ error: { code: 'invalid_api_key', message: 'Incorrect key: sk-secret' } }));
-    res.writeHead(200).end(JSON.stringify({ status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify(ANSWER), annotations: [] }] }] }));
+    res.writeHead(200).end(JSON.stringify({ status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify(outside.answer), annotations: [] }] }] }));
   });
   server = createApp({ ...neon, agents: { ask: createModel({ apiKey: 'sk-secret', baseUrl: await listen(world) }), market: null } });
   base = await listen(server);
 });
 beforeEach(() => {
   Object.assign(neon.state, { tables: structuredClone(TABLES), requests: [], rpc: { is_agent_operator: true, propose_policy: 12 } });
-  Object.assign(outside, { calls: [], status: 200 });
+  Object.assign(outside, { calls: [], status: 200, answer: ANSWER });
 });
 after(() => { server.close(); world.close(); neon.close(); });
 
@@ -85,4 +85,13 @@ test('the screen gets the latest policy and whether this user may act', async ()
   neon.state.rpc.is_agent_operator = false;
   neon.state.tables.diversification_policies = [];
   assert.deepEqual((await call('GET', '/api/policy')).data, { enabled: true, operator: false, latest: null });
+});
+
+test('an impossible answer from the model is a failed proposal, and nothing is sent to the database', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  for (const change of [{ max_stock_pct: 100 }, { max_sector_pct: 10 }, { max_holdings: 99 }, { min_holdings: 7 }, { rationale: ' ' }]) {
+    outside.answer = { ...ANSWER, ...change };
+    assert.deepEqual(await call('POST', '/api/policy/propose', {}), { status: 502, data: { error: 'agent_failed' } }, JSON.stringify(change));
+  }
+  assert.deepEqual(rpcs('propose_policy'), []);
 });
