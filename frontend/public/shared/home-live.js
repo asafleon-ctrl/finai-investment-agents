@@ -1,5 +1,6 @@
 /*
- * FinAI – מסך 02 דף הבית: כל המספרים מגיעים מ-/api/home (כסף מדומה, מחירים סינתטיים).
+ * FinAI – מסך 02 דף הבית: כל המספרים מגיעים מ-/api/home (כסף מדומה, מחירי סגירה אמיתיים).
+ * מחיר חסר מוצג כחסר, ומחיר לא עדכני מוצג עם הסתייגות.
  * אם הטעינה נכשלת לא מוצגים מספרים כלל, כדי שלא יוצג מידע שאינו נכון.
  */
 (function () {
@@ -21,7 +22,8 @@
   var STATUS = {
     active: { text: 'תקין', icon: 'check_circle', cls: 'bg-primary/10 text-primary border-primary/30' },
     review: { text: 'בדיקה מחייבת (5%)', icon: 'rate_review', cls: 'bg-tertiary/10 text-tertiary border-tertiary/40' },
-    paused: { text: 'כניסות מושהות (10%)', icon: 'pause_circle', cls: 'bg-error/10 text-error border-error/40' }
+    paused: { text: 'כניסות מושהות (10%)', icon: 'pause_circle', cls: 'bg-error/10 text-error border-error/40' },
+    unknown: { text: 'לא ניתן להערכה', icon: 'help', cls: 'bg-surface-container text-on-surface-variant border-outline-variant' }
   };
   var NA = 'לא ניתן להערכה';
   var D, f, esc, stocks = [];
@@ -44,8 +46,15 @@
   }
 
   function stampLine(d) {
-    return ['מחירים: ' + (d.pricesAsOf ? f.dateTime(d.pricesAsOf) : 'אין'),
-      'שער דולר: ' + (d.fx ? '₪' + Number(d.fx.rate).toFixed(4) + ' · ' + f.dateTime(d.fx.as_of) : 'אין')];
+    var missing = (d.units.filter(function (u) { return u.scope === 'total'; })[0] || {}).missing || [];
+    return ['מחירים (Alpha Vantage): ' + (d.pricesAsOf ? f.dateTime(d.pricesAsOf) : 'אין') + (missing.length ? ' · חסר: ' + missing.join(', ') : ''),
+      'שער דולר (בנק ישראל): ' + (d.fx ? '₪' + Number(d.fx.rate).toFixed(4) + ' · ' + f.dateTime(d.fx.as_of) + (d.fx.current ? '' : ' · לא עדכני') : 'חסר')];
+  }
+
+  /** למה אין שווי, או למה אסור לסמוך עליו. */
+  function caveat(u) {
+    if (u.value == null) return 'חסר מחיר או שער: ' + (u.missing || []).join(', ');
+    return u.stale ? 'לפי מחירים או שער שאינם עדכניים' : '';
   }
 
   function kv(label, value) { return '<div class="kv"><span>' + label + '</span><b>' + value + '</b></div>'; }
@@ -56,20 +65,23 @@
       '<span class="pill ' + tone(u.value == null ? null : u.value - u.capital) + '">' + change(u.value, u.capital) + '</span></div>' +
       '<p><span class="big">' + ils(u.value) + '</span> <span class="stamp">מתוך הון התחלתי ' + f.ils(u.capital) + '</span></p>' +
       kv('מזומן פנוי:', f.ils(u.cash)) + kv('שווי המניות:', ils(u.positions)) +
-      '<div class="foot"><span>' + stamp[0] + '</span><span>' + stamp[1] + '</span></div></article>';
+      (caveat(u) ? '<p class="stamp">' + esc(caveat(u)) + '</p>' : '') +
+      '<div class="foot"><span>' + esc(stamp[0]) + '</span><span>' + esc(stamp[1]) + '</span></div></article>';
   }
 
   function renderHeadline(d) {
     var total = d.units.filter(function (u) { return u.scope === 'total'; })[0];
     if (!total) return;
     setText('home-headline', total.value == null ? 'שווי התיק: ' + NA : 'התיק שלך שווה ' + f.ils(total.value));
-    setText('home-change', change(total.value, total.capital) + ' מתוך ' + f.ils(total.capital));
+    setText('home-change', total.value == null ? caveat(total) : change(total.value, total.capital) + ' מתוך ' + f.ils(total.capital) + (total.stale ? ' · ' + caveat(total) : ''));
     $('home-change').className = tone(total.value == null ? null : total.value - total.capital);
     setText('home-stamp', stampLine(d).join(' · '));
   }
 
+  function flaggedUnit(u) { return u.status === 'review' || u.status === 'paused'; }
+
   function renderAlert(d) {
-    $('home-risk-alert').innerHTML = d.units.filter(function (u) { return u.status !== 'active'; }).map(function (u) {
+    $('home-risk-alert').innerHTML = d.units.filter(flaggedUnit).map(function (u) {
       var paused = u.status === 'paused';
       return '<div class="card alert ' + (paused ? 'stop' : '') + '">' + icon(paused ? 'pause_circle' : 'rate_review', 'head') + '<p><strong>' +
         (paused ? 'הקניות ב' + SCOPE[u.scope].label + ' מושהות.</strong> הירידה עברה את סף 10% (' + f.ils(u.pauseThreshold) + '). עלייה במחיר לא מבטלת את ההשהיה בלי החלטה מפורשת.'
@@ -166,16 +178,16 @@
     stocks.map(function (s, i) { return [y(last(s) * 100), i]; }).sort(function (a, b) { return a[0] - b[0]; })
       .forEach(function (p) { prev = Math.max(p[0], prev + 18); labelY[p[1]] = prev; });
     stocks.forEach(function (s, i) {
-      var pts = points(s), end = pts[pts.length - 1], cls = last(s) < 0 ? 'down' : 'up';
+      var pts = points(s), end = pts[pts.length - 1], cls = s.value == null ? '' : last(s) < 0 ? 'down' : 'up';
       var path = pts.map(function (p, j) { return (j ? 'L' : 'M') + x(p.t) + ' ' + y(p.v); }).join(' ');
       svg += '<g class="series ' + cls + '" data-stock="' + i + '"><path class="hit" d="' + path + '"/><path class="ln" d="' + path + '"/>' +
         '<circle r="4" cx="' + x(end.t) + '" cy="' + y(end.v) + '"/>' +
-        '<text text-anchor="end" x="' + (W - 4) + '" y="' + (labelY[i] + 4) + '">' + arrow(last(s)) + esc(s.name.length <= 10 ? s.name : s.ticker) + '</text></g>';
+        '<text text-anchor="end" x="' + (W - 4) + '" y="' + (labelY[i] + 4) + '">' + (s.value == null ? 'חסר: ' : arrow(last(s))) + esc(s.name.length <= 10 ? s.name : s.ticker) + '</text></g>';
     });
     $('home-lines').innerHTML = svg + '</svg>';
     $('home-chips').innerHTML = stocks.map(function (s, i) {
       return '<button type="button" class="chip ' + (s.value == null ? '' : tone(s.value - s.cost)) + '" data-stock="' + i + '">' + esc(stockLabel(s)) + ' ' +
-        (s.value == null ? NA : arrow(s.value - s.cost) + pctText(s.value / s.cost - 1)) + '</button>';
+        (s.value == null ? 'מחיר חסר' : arrow(s.value - s.cost) + pctText(s.value / s.cost - 1) + (s.stale ? ' (לא עדכני)' : '')) + '</button>';
     }).join('');
   }
 
@@ -187,11 +199,13 @@
     setText('home-stock-name', s.name + ' (' + s.ticker + ')');
     setText('home-stock-term', SCOPE[s.scope].label + ' · ' + Number(s.quantity) + ' יח׳');
     setText('home-stock-about', ABOUT[s.ticker] ? 'מה החברה עושה: ' + ABOUT[s.ticker] + '.' : 'אין עדיין תיאור של החברה.');
-    setText('home-stock-value', ils(s.value));
+    setText('home-stock-value', s.value == null ? 'מחיר חסר' : f.ils(s.value));
     setText('home-stock-cost', f.ils(s.cost));
     setText('home-stock-diff', diff == null ? NA : (diff < 0 ? '▼ הפסד ' : '▲ רווח ') + f.ils(Math.abs(diff)) + ' (' + pctText(diff / s.cost) + ')');
     $('home-stock-diff').className = tone(diff);
-    setText('home-stock-stamp', 'מחיר מ-' + (s.priceAsOf ? f.dateTime(s.priceAsOf) : 'אין') + ' · מחיר סינתטי');
+    setText('home-stock-stamp', s.priceAsOf
+      ? 'מחיר סגירה מ-' + f.dateTime(s.priceAsOf) + ' · ' + s.priceSource + ' · נשלף ' + f.dateTime(s.priceFetchedAt) + (s.stale ? ' · לא עדכני' : '')
+      : 'אין מחיר ממקור אמיתי');
     $('home-lines').querySelectorAll('.series').forEach(function (g) {
       g.classList.toggle('on', g.getAttribute('data-stock') === String(i));
     });
@@ -234,14 +248,16 @@
       var limit = function (t) { return f.ils(t) + ' <span class="text-[11px]">(שווי ' + f.ils(u.capital - t) + ')</span>'; };
       return '<tr><th scope="row" class="py-3 px-space-sm text-start font-medium text-on-surface">' + SCOPE[u.scope].label + '</th>' +
         cell(f.ils(u.capital), 'text-on-surface') +
-        cell(u.drawdown == null ? NA : f.ils(u.drawdown) + ' (' + f.pct(u.drawdown / u.capital).replace('+', '') + ')', 'font-bold ' + (u.drawdown > 0 ? 'text-error' : 'text-on-surface')) +
+        cell(u.drawdown == null ? NA : f.ils(u.drawdown) + ' (' + f.pct(u.drawdown / u.capital).replace('+', '') + ')' + (u.stale ? ' · לא עדכני' : ''), 'font-bold ' + (u.drawdown > 0 ? 'text-error' : 'text-on-surface')) +
         cell(limit(u.reviewThreshold), 'text-on-surface-variant') + cell(limit(u.pauseThreshold), 'text-on-surface-variant') +
         '<td class="py-3 px-space-sm text-center">' + badge(u.status) + '</td></tr>';
     }).join('');
-    var flagged = d.units.filter(function (u) { return u.status !== 'active'; });
+    var flagged = d.units.filter(flaggedUnit);
+    var unknown = d.units.some(function (u) { return u.status === 'unknown'; });
     var el = $('home-risk-summary');
-    el.textContent = flagged.length ? 'דורש טיפול: ' + flagged.map(function (u) { return SCOPE[u.scope].label; }).join(', ') : 'כל התיקים במצב תקין';
-    el.className = 'font-label-sm text-label-sm ' + (flagged.some(function (u) { return u.status === 'paused'; }) ? 'text-error' : flagged.length ? 'text-tertiary' : 'text-primary');
+    el.textContent = flagged.length ? 'דורש טיפול: ' + flagged.map(function (u) { return SCOPE[u.scope].label; }).join(', ')
+      : unknown ? 'אי אפשר לקבוע את מצב הסיכון: מחיר חסר או לא עדכני' : 'כל התיקים במצב תקין';
+    el.className = 'font-label-sm text-label-sm ' + (flagged.some(function (u) { return u.status === 'paused'; }) ? 'text-error' : flagged.length || unknown ? 'text-tertiary' : 'text-primary');
   }
 
   function renderAgents(d) {
@@ -273,7 +289,8 @@
       var days = Math.ceil((Date.parse(d.experimentEnd) - Date.now()) / 86400000);
       setText('home-days-left', days > 0 ? ' | נותרו ' + days + ' ימים' : ' | הניסוי הסתיים');
     }
-    setText('home-status', 'נתונים חיים מ-Neon · כסף מדומה · מחירים סינתטיים (לא נתוני שוק)');
+    setText('home-status', 'נתונים חיים מ-Neon · כסף מדומה · מחירי סגירה יומיים, לא מחירים בזמן אמת');
+    $('home-refresh').classList[d.operator ? 'remove' : 'add']('hidden');
   }
 
   /** התראה אחת לכל המלצה חדשה שבאמת מחכה לתשובה. */
@@ -307,8 +324,33 @@
     });
   }
 
+  function refreshSummary(r) {
+    var parts = [r.updated.length ? 'עודכנו: ' + r.updated.join(', ') : 'לא נוספו מחירי מניות'];
+    if (r.current.length) parts.push('כבר עדכניים: ' + r.current.join(', '));
+    if (r.failed.length) parts.push('לא התקבל מחיר: ' + r.failed.join(', '));
+    if (r.unsupported.length) parts.push('אין עדיין מקור מחירים: ' + r.unsupported.join(', '));
+    if (r.noPriceKey) parts.push('לא הוגדר מפתח למחירי מניות');
+    parts.push(r.fx ? 'שער הדולר עודכן' : 'שער הדולר לא התקבל');
+    return parts.join(' · ');
+  }
+
+  function refreshPrices() {
+    var button = $('home-refresh');
+    button.disabled = true;
+    setText('home-refresh-result', 'מעדכן מחירים…');
+    D.post('market/refresh', {}).then(function (r) {
+      setText('home-refresh-result', refreshSummary(r));
+    }, function (err) {
+      setText('home-refresh-result', err.code === 'already_running' ? 'עדכון כבר רץ. אפשר לנסות שוב בעוד רגע.' : 'עדכון המחירים נכשל. אפשר לנסות שוב.');
+    }).then(function () {
+      button.disabled = false;
+      load();
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     D = window.FinAIData; f = D.fmt; esc = D.esc;
+    $('home-refresh').addEventListener('click', refreshPrices);
     $('home-retry').addEventListener('click', load);
     $('home-stocks').addEventListener('click', openStock);
     $('home-stock').addEventListener('close', function () { $('home-lines').classList.remove('picked'); });

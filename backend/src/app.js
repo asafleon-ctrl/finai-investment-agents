@@ -4,6 +4,7 @@ import { getLatestRun, runAgents, STOCK } from './agents.js';
 import { createAuthenticator, tokenExpiry, Unauthorized } from './auth.js';
 import { getHoldings } from './holdings.js';
 import { getHome } from './home.js';
+import { refreshMarket } from './market-refresh.js';
 import { emptyUsage } from './openai.js';
 
 /** A refusal with a reason the screen can explain. */
@@ -71,6 +72,7 @@ function createDatabase(dataApiUrl, token) {
 
 export function createApp({ authUrl, dataApiUrl, agents = { ask: null, market: null } }) {
   const authenticate = createAuthenticator(authUrl);
+  let refreshing = false;
 
   /** Runs after the answer was sent: a cycle takes minutes, and the screen checks for the result. */
   async function work(run, { query, rpc }) {
@@ -91,7 +93,23 @@ export function createApp({ authUrl, dataApiUrl, agents = { ask: null, market: n
 
   const ROUTES = {
     'GET /api/holdings': ({ query }) => getHoldings(query),
-    'GET /api/home': ({ query }) => getHome(query),
+    // Only an operator is offered the price refresh button.
+    'GET /api/home': async ({ query, rpc }) => {
+      const [home, operator] = await Promise.all([getHome(query), rpc('is_agent_operator', {}).catch(() => false)]);
+      return { ...home, operator: operator === true };
+    },
+    'POST /api/market/refresh': async ({ query, rpc }) => {
+      if (!agents.market) throw new Refused(503, 'market_off');
+      // Price requests are limited per day, so only an operator may spend them, one refresh at a time.
+      if (await rpc('is_agent_operator', {}) !== true) throw new Refused(403, 'not_operator');
+      if (refreshing) throw new Refused(409, 'already_running');
+      refreshing = true;
+      try {
+        return await refreshMarket({ query, rpc, market: agents.market });
+      } finally {
+        refreshing = false;
+      }
+    },
     'GET /api/agents': ({ query, rpc }) => getLatestRun(query, rpc, { enabled: Boolean(agents.ask), hasPrices: Boolean(agents.market?.hasPrices) }),
     'POST /api/agents': async (db, req, token) => {
       if (!agents.ask) throw new Refused(503, 'agents_off');

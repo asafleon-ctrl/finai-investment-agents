@@ -283,11 +283,6 @@
       var table = $('#live-holdings-body').closest('table');
       download('finai-holdings.csv', toCsv([['FinAI – כסף מדומה', $('#live-status').textContent.trim()], []].concat(tableRows(table).map(function (r) { return r.length > 1 ? r.slice(0, -1) : r; }))), 'text/csv');
     },
-    'dismiss-reduce': function (b) {
-      b.disabled = true;
-      b.textContent = 'ההמלצה סומנה כנדחתה';
-      toast('זו הדגמה: הדחייה לא נשמרה בשרת, והפוזיציה לא השתנתה.');
-    },
 
     // 01 + 06
     'fast-toggle': function (b) {
