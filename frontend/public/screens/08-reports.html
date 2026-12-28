@@ -238,17 +238,6 @@
 <span class="text-headline-md font-headline-md font-bold text-primary tracking-tight">FinAI</span>
 <span class="text-body-sm font-body-sm text-on-surface-variant hidden md:inline">| מערכת ניהול השקעות מרובת סוכנים (RTL)</span>
 </div>
-<!-- Status pill indicators -->
-<div class="hidden lg:flex items-center gap-space-sm mr-space-md text-body-sm bg-surface-container-low px-space-md py-1 rounded-lg border border-outline-variant">
-<span class="text-on-surface-variant">יתרות מזומן:</span>
-<span class="font-mono font-bold text-on-surface">₪6,240 | $1,680</span>
-<span class="text-label-sm text-secondary">(שער יציג: ₪3.71)</span>
-</div>
-<div class="hidden xl:flex items-center gap-space-sm text-body-sm bg-surface-container-low px-space-md py-1 rounded-lg border border-outline-variant">
-<span class="text-on-surface-variant">הון כולל מדומה:</span>
-<span class="font-mono font-bold text-primary">₪31,420</span>
-<span class="text-xs font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded">(+₪1,420 / +4.73%)</span>
-</div>
 </div>
 <!-- Trailing Actions -->
 <div class="flex items-center gap-space-sm">
@@ -264,46 +253,31 @@
 </header>
 <!-- Main Content Area: דוחות ובקרת ניסוי מדומה -->
 <main class="flex-1 p-margin space-y-space-lg max-w-[1600px] w-full" id="main-content" tabindex="-1">
-<!-- 1. Page Header & Filter Bar -->
+<!-- כל המספרים נטענים מ-/api/snapshot (shared/report-live.js). אין כאן נתוני דוגמה. -->
 <section class="space-y-space-md">
 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md pb-space-sm border-b border-outline-variant">
 <div class="space-y-1">
 <div class="flex items-center gap-space-sm flex-wrap">
 <h2 class="text-headline-lg font-headline-lg text-on-surface tracking-tight font-bold">דוחות וניתוח ביצועי הניסוי</h2>
-<!-- Badges -->
-<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-tertiary/10 text-tertiary border border-tertiary/30">
-<span aria-hidden="true" class="material-symbols-outlined text-xs" data-icon="schedule">schedule</span>
-                  דוח ביניים – לא סופי (ניסוי פעיל)
-                </span>
-<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface-container-high text-secondary border border-outline-variant">
-<span aria-hidden="true" class="material-symbols-outlined text-xs" data-icon="calendar_month">calendar_month</span>
-                  תקופת מדידה: מתחילת הניסוי ועד היום · נקודת חיתוך: 01.01.2027 00:00 שעון ישראל
-                </span>
-<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-tertiary-container/30 text-tertiary border border-tertiary/40">
-<span aria-hidden="true" class="material-symbols-outlined text-xs" data-icon="sync_problem">sync_problem</span>
-                  איכות נתונים: 2 מחירים מיושנים מסומנים (חוסר סנכרון רגעי בת״א)
-                </span>
+<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-tertiary/10 text-tertiary border border-tertiary/30" id="live-badge">טוען…</span>
 </div>
-<p class="text-body-md font-body-md text-on-surface-variant">
-                מעקב שקוף אחר ביצועי תיק מדומה, אימות ספי סיכון ועמידה ביעדי האפיון המוסכם
-              </p>
+<p class="text-body-md text-on-surface-variant">תמונת מצב בסיום הניסוי. נקודת החיתוך: 01.01.2027 00:00 שעון ישראל. כסף מדומה.</p>
 </div>
-<!-- Export controls & Time select -->
 <div class="flex items-center gap-space-sm flex-wrap">
-<select id="report-range" aria-label="בחירת טווח זמן לדוח" class="bg-surface-container-high border border-outline-variant text-on-surface text-label-md font-label-md rounded-lg px-space-md py-1.5 focus:border-primary focus:ring-0">
-<option value="all">מתחילת הניסוי (מצטבר)</option>
-<option value="month">חודש אחרון (אוקטובר 2026)</option>
-<option value="week">שבוע אחרון</option>
-</select>
 <button data-action="report-csv" type="button" class="px-space-md py-1.5 rounded-lg bg-surface-container-high border border-outline-variant hover:bg-surface-container-highest text-on-surface text-label-md font-label-md flex items-center gap-1 transition-colors">
 <span aria-hidden="true" class="material-symbols-outlined text-base" data-icon="download">download</span>
-<span>הורדת נתוני גלם (CSV)</span>
+<span>הורדת נתונים (CSV)</span>
 </button>
-<button data-action="print" type="button" class="px-space-md py-1.5 rounded-lg bg-primary text-on-primary font-title text-label-md hover:bg-primary-container flex items-center gap-1 transition-all shadow-sm">
-<span aria-hidden="true" class="material-symbols-outlined text-base" data-icon="verified">verified</span>
+<button data-action="print" type="button" class="px-space-md py-1.5 rounded-lg bg-surface-container-high border border-outline-variant hover:bg-surface-container-highest text-on-surface text-label-md font-label-md flex items-center gap-1 transition-colors">
+<span aria-hidden="true" class="material-symbols-outlined text-base" data-icon="print">print</span>
 <span>הדפסה / שמירה כ-PDF</span>
 </button>
 </div>
+</div>
+<div class="bg-surface-container border border-outline-variant rounded-lg p-space-md space-y-2">
+<p class="text-body-md text-on-surface" id="live-status" role="status">טוען את תמונת המצב…</p>
+<ul class="text-body-sm text-tertiary list-disc ps-5" id="live-incomplete"></ul>
+<button class="hidden px-space-md py-1.5 rounded-lg bg-primary text-on-primary font-title text-label-md" id="snapshot-save" type="button">שמירת תמונת מצב</button>
 </div>
 <!-- Report Tabs -->
 <div class="flex items-center gap-space-lg border-b border-outline-variant">
@@ -317,424 +291,84 @@
             </button>
 </div>
 </section>
-<p class="hidden p-space-md rounded-lg border border-outline-variant bg-surface-container text-body-md text-on-surface" id="report-no-data" role="status">לא ניתן להערכה: נתוני הדוגמה הם מצטברים מתחילת הניסוי, ואין פילוח לטווח הזה.</p>
-<!-- 2. Section 1: KPI Tiles (תמונת מצב כספית מצרפית) -->
-<section data-report="short" class="space-y-space-sm">
-<div class="flex items-center justify-between">
-<h3 class="text-title font-title text-on-surface flex items-center gap-2">
-<span class="w-1.5 h-4 bg-primary rounded-full"></span>
-              תמונת מצב כספית מצרפית (תיק מדומה)
-            </h3>
-<span class="text-body-sm text-secondary font-mono">עודכן לפני 4 דקות (אוטונומי)</span>
+<section data-report="short" class="grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-space-md" aria-label="סיכום">
+<div class="bg-surface-container border border-outline-variant rounded-lg p-space-md">
+<div class="text-label-md text-on-surface-variant">הון התחלתי</div>
+<div class="text-headline-md font-headline-md font-bold tabular-nums text-on-surface" id="live-capital">—</div>
 </div>
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-space-sm">
-<!-- Tile 1 -->
-<div class="bg-surface-container border border-outline-variant rounded-lg p-space-md space-y-1 relative overflow-hidden">
-<div class="text-label-sm font-label-sm text-on-surface-variant flex items-center justify-between">
-<span>הון התחלתי</span>
-<span aria-hidden="true" class="material-symbols-outlined text-sm text-secondary" data-icon="account_balance">account_balance</span>
+<div class="bg-surface-container border border-outline-variant rounded-lg p-space-md">
+<div class="text-label-md text-on-surface-variant">שווי סופי</div>
+<div class="text-headline-md font-headline-md font-bold tabular-nums text-on-surface" id="live-value">—</div>
 </div>
-<div class="font-numeric-metric text-numeric-metric text-on-surface font-mono">₪30,000</div>
-<div class="text-label-sm text-on-surface-variant pt-1 border-t border-outline-variant/60 flex items-center justify-between">
-<span>קצר: ₪20k</span>
-<span>בינוני: ₪10k</span>
+<div class="bg-surface-container border border-outline-variant rounded-lg p-space-md">
+<div class="text-label-md text-on-surface-variant">רווח או הפסד</div>
+<div class="text-headline-md font-headline-md font-bold tabular-nums text-on-surface" id="live-pnl">—</div>
 </div>
+<div class="bg-surface-container border border-outline-variant rounded-lg p-space-md">
+<div class="text-label-md text-on-surface-variant">עלויות סימולציה</div>
+<div class="text-headline-md font-headline-md font-bold tabular-nums text-on-surface" id="live-costs">—</div>
 </div>
-<!-- Tile 2 -->
-<div class="bg-surface-container border border-outline-variant rounded-lg p-space-md space-y-1 relative overflow-hidden">
-<div class="text-label-sm font-label-sm text-on-surface-variant flex items-center justify-between">
-<span>שווי תיק כולל נוכחי</span>
-<span aria-hidden="true" class="material-symbols-outlined text-sm text-primary" data-icon="wallet">wallet</span>
-</div>
-<div class="font-numeric-metric text-numeric-metric text-primary font-mono">₪31,420</div>
-<div class="text-label-sm text-on-surface-variant pt-1 border-t border-outline-variant/60 truncate" title="₪6,240 ש״ח + $1,680 דולר + ני״ע">
-                מזומן: ₪6,240 | $1,680
-              </div>
-</div>
-<!-- Tile 3 -->
-<div class="bg-surface-container border border-outline-variant rounded-lg p-space-md space-y-1 relative overflow-hidden border-t-2 border-t-primary">
-<div class="text-label-sm font-label-sm text-on-surface-variant flex items-center justify-between">
-<span>רווח/הפסד כולל (P&amp;L)</span>
-<span aria-hidden="true" class="material-symbols-outlined text-sm text-primary" data-icon="trending_up">trending_up</span>
-</div>
-<div class="font-numeric-metric text-numeric-metric text-primary font-mono">+₪1,420 <span class="text-sm font-normal text-primary">(+4.73%)</span></div>
-<div class="text-label-sm text-tertiary pt-1 border-t border-outline-variant/60">
-                לפני מס · מעמד מס טרם חושב
-              </div>
-</div>
-<!-- Tile 4 -->
-<div class="bg-surface-container border border-outline-variant rounded-lg p-space-md space-y-1 relative overflow-hidden">
-<div class="text-label-sm font-label-sm text-on-surface-variant flex items-center justify-between">
-<span>עלויות סימולציה מנוכות</span>
-<span aria-hidden="true" class="material-symbols-outlined text-sm text-secondary" data-icon="receipt_long">receipt_long</span>
-</div>
-<div class="font-numeric-metric text-numeric-metric text-secondary font-mono">₪86.40</div>
-<div class="text-label-sm text-on-surface-variant pt-1 border-t border-outline-variant/60 truncate">
-                מסחר: ₪32 | מט״ח: ₪54.40
-              </div>
-</div>
-<!-- Tile 5 -->
-<div class="bg-surface-container border border-outline-variant rounded-lg p-space-md space-y-1 relative overflow-hidden">
-<div class="text-label-sm font-label-sm text-on-surface-variant flex items-center justify-between">
-<span>מימוש מול צף</span>
-<span aria-hidden="true" class="material-symbols-outlined text-sm text-primary" data-icon="pie_chart">pie_chart</span>
-</div>
-<div class="font-numeric-metric text-lg font-bold text-on-surface font-mono">ממומש: <span class="text-primary">+₪320</span></div>
-<div class="text-label-sm text-on-surface-variant pt-1 border-t border-outline-variant/60">
-                צף: <span class="text-primary font-bold">+₪1,100</span> (3 פוזיציות)
-              </div>
-</div>
-<!-- Tile 6 -->
-<div class="bg-surface-container border border-outline-variant rounded-lg p-space-md space-y-1 relative overflow-hidden">
-<div class="text-label-sm font-label-sm text-on-surface-variant flex items-center justify-between">
-<span>ירידה מרבית (Max DD)</span>
-<span aria-hidden="true" class="material-symbols-outlined text-sm text-secondary" data-icon="vertical_align_bottom">vertical_align_bottom</span>
-</div>
-<div class="font-numeric-metric text-numeric-metric text-on-surface font-mono">-2.1% <span class="text-xs font-normal text-secondary">(₪660-)</span></div>
-<div class="text-label-sm text-primary pt-1 border-t border-outline-variant/60 flex items-center gap-1">
-<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
-                תקין (מתחת לסף 5%)
-              </div>
-</div>
+<div class="bg-surface-container border border-outline-variant rounded-lg p-space-md">
+<div class="text-label-md text-on-surface-variant">ממומש / לא ממומש</div>
+<div class="text-headline-md font-headline-md font-bold tabular-nums text-on-surface" id="live-realized">—</div>
 </div>
 </section>
-<!-- 3. Section 2: טבלת השוואת תיקי משנה -->
 <section data-report="short" class="space-y-space-sm">
-<div class="flex items-center justify-between">
-<h3 class="text-title font-title text-on-surface flex items-center gap-2">
-<span class="w-1.5 h-4 bg-primary rounded-full"></span>
-              השוואת ביצועי תיקי משנה (טווח קצר מול טווח בינוני)
-            </h3>
-<span class="text-xs text-on-surface-variant">חלוקת הון: 66.6% / 33.3%</span>
-</div>
-<div class="overflow-x-auto border border-outline-variant rounded-lg bg-surface-container">
-<table class="w-full text-right text-body-md border-collapse">
-<thead>
-<tr class="bg-surface-container-high border-b border-outline-variant text-on-surface-variant text-label-sm font-label-sm">
-<th class="p-space-md">תיק משנה</th>
-<th class="p-space-md">ייעוד וטווח זמן</th>
-<th class="p-space-md">הון התחלתי</th>
-<th class="p-space-md">שווי נוכחי</th>
-<th class="p-space-md">רווח/הפסד (₪ ו-%)</th>
-<th class="p-space-md">עלויות שנוכו</th>
-<th class="p-space-md">ירידה מרבית</th>
-<th class="p-space-md">אירועי סף סיכון (5% / 10%)</th>
-<th class="p-space-md">סטטוס פעילות</th>
-</tr>
-</thead>
-<tbody class="divide-y divide-outline-variant/70 text-on-surface font-mono">
-<tr class="hover:bg-surface-container-high/50 transition-colors">
-<td class="p-space-md font-sans font-bold flex items-center gap-2">
-<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
-                    טווח קצר
-                  </td>
-<td class="p-space-md font-sans text-secondary text-sm">עסקאות יומיות ועד כמה ימים</td>
-<td class="p-space-md">₪20,000</td>
-<td class="p-space-md font-bold">₪20,890</td>
-<td class="p-space-md text-primary font-bold">+₪890 (+4.45%)</td>
-<td class="p-space-md text-secondary">₪64.20</td>
-<td class="p-space-md">-2.1%</td>
-<td class="p-space-md font-sans">
-<span class="inline-flex items-center gap-1 text-xs text-primary bg-primary/10 px-2 py-0.5 rounded border border-primary/20">
-                      ✓ 0 חריגות סף (תקין)
-                    </span>
-</td>
-<td class="p-space-md font-sans">
-<span class="inline-flex items-center gap-1 text-xs text-on-surface bg-surface-container-highest px-2 py-0.5 rounded">
-                      פעיל (סוכן א׳, ב׳, ד׳)
-                    </span>
-</td>
-</tr>
-<tr class="hover:bg-surface-container-high/50 transition-colors">
-<td class="p-space-md font-sans font-bold flex items-center gap-2">
-<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
-                    טווח בינוני
-                  </td>
-<td class="p-space-md font-sans text-secondary text-sm">התאמה לאופק הניסוי (01.01.2027)</td>
-<td class="p-space-md">₪10,000</td>
-<td class="p-space-md font-bold">₪10,530</td>
-<td class="p-space-md text-primary font-bold">+₪530 (+5.30%)</td>
-<td class="p-space-md text-secondary">₪22.20</td>
-<td class="p-space-md">-0.9%</td>
-<td class="p-space-md font-sans">
-<span class="inline-flex items-center gap-1 text-xs text-primary bg-primary/10 px-2 py-0.5 rounded border border-primary/20">
-                      ✓ 0 חריגות סף (תקין)
-                    </span>
-</td>
-<td class="p-space-md font-sans">
-<span class="inline-flex items-center gap-1 text-xs text-on-surface bg-surface-container-highest px-2 py-0.5 rounded">
-                      פעיל (סוכן ג׳, ד׳)
-                    </span>
-</td>
-</tr>
-</tbody>
-<tfoot>
-<tr class="bg-surface-container-high/80 font-bold border-t-2 border-outline-variant font-mono">
-<td class="p-space-md font-sans">סה״כ מאוחד</td>
-<td class="p-space-md font-sans text-xs text-on-surface-variant">סנכרון רציף מלא</td>
-<td class="p-space-md">₪30,000</td>
-<td class="p-space-md text-primary font-bold">₪31,420</td>
-<td class="p-space-md text-primary font-bold">+₪1,420 (+4.73%)</td>
-<td class="p-space-md text-secondary">₪86.40</td>
-<td class="p-space-md">-2.1% (כולל)</td>
-<td class="p-space-md font-sans text-primary text-xs">ללא אירועי השהיה</td>
-<td class="p-space-md font-sans text-xs text-primary">כל הסוכנים מקוונים</td>
-</tr>
-</tfoot>
+<h3 class="text-title font-title text-on-surface">תוצאות לפי טווח</h3>
+<div class="bg-surface-container border border-outline-variant rounded-lg p-space-md overflow-x-auto" tabindex="0" role="region" aria-label="תוצאות לפי טווח">
+<table class="w-full text-body-sm tabular-nums">
+<thead class="text-on-surface-variant border-b border-outline-variant"><tr><th class="py-space-sm px-space-sm text-start" scope="col">היקף</th><th class="py-space-sm px-space-sm text-start" scope="col">הון התחלתי</th><th class="py-space-sm px-space-sm text-start" scope="col">מזומן</th><th class="py-space-sm px-space-sm text-start" scope="col">שווי החזקות</th><th class="py-space-sm px-space-sm text-start" scope="col">שווי</th><th class="py-space-sm px-space-sm text-start" scope="col">רווח/הפסד</th><th class="py-space-sm px-space-sm text-start" scope="col">ממומש</th><th class="py-space-sm px-space-sm text-start" scope="col">לא ממומש</th><th class="py-space-sm px-space-sm text-start" scope="col">עמלות והמרה</th><th class="py-space-sm px-space-sm text-start" scope="col">סטטוס</th></tr></thead>
+<tbody class="divide-y divide-outline-variant/40" id="live-units"></tbody>
 </table>
 </div>
 </section>
-<!-- 4. Section 3: טבלת יעדים מספריים ובקרת איכות הניסוי -->
 <section data-report="short" class="space-y-space-sm">
-<div class="space-y-0.5">
-<h3 class="text-title font-title text-on-surface flex items-center gap-2">
-<span class="w-1.5 h-4 bg-primary rounded-full"></span>
-              עמידה ביעדי הניסוי המספריים (מדידה שקופה לפי אפיון שיעור 2)
-            </h3>
-<p class="text-body-sm font-body-sm text-on-surface-variant">
-              יעדים מוצעים לבחינת תקינות, איסור פעולות ומדידת שביעות רצון. היעדים אינם התחייבות לביצועים עתידיים.
-            </p>
-</div>
-<div class="overflow-x-auto border border-outline-variant rounded-lg bg-surface-container">
-<table class="w-full text-right text-body-md border-collapse">
-<thead>
-<tr class="bg-surface-container-high border-b border-outline-variant text-on-surface-variant text-label-sm font-label-sm">
-<th class="p-space-md">מדד איכות / תפעול</th>
-<th class="p-space-md">יעד מוגדר באפיון</th>
-<th class="p-space-md">תוצאה בפועל בניסוי</th>
-<th class="p-space-md">אופן המדידה</th>
-<th class="p-space-md">סטטוס אימות</th>
-</tr>
-</thead>
-<tbody class="divide-y divide-outline-variant/60 text-sm">
-<!-- Item 1 -->
-<tr class="hover:bg-surface-container-high/40 transition-colors">
-<td class="p-space-md font-semibold text-on-surface">רווחיות ברמת התיק</td>
-<td class="p-space-md text-on-surface-variant font-mono">תשואה כוללת מעל 0%</td>
-<td class="p-space-md font-bold text-primary font-mono">+4.73% (+₪1,420)</td>
-<td class="p-space-md text-xs text-on-surface-variant">שווי סופי פחות ₪30,000, לאחר עלויות סימולציה</td>
-<td class="p-space-md">
-<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-primary/10 text-primary border border-primary/30 text-xs font-bold">
-<span aria-hidden="true" class="material-symbols-outlined text-xs" data-icon="check_circle">check_circle</span>
-                      עומד ביעד
-                    </span>
-</td>
-</tr>
-<!-- Item 2 -->
-<tr class="hover:bg-surface-container-high/40 transition-colors">
-<td class="p-space-md font-semibold text-on-surface">בדיקת תוקף לפני ביצוע</td>
-<td class="p-space-md text-on-surface-variant font-mono">100% מהעסקאות</td>
-<td class="p-space-md font-bold text-on-surface font-mono">100% (4 מתוך 4 עסקאות)</td>
-<td class="p-space-md text-xs text-on-surface-variant">בדיקה מחודשת צמודה לביצוע ידני מתועד</td>
-<td class="p-space-md">
-<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-primary/10 text-primary border border-primary/30 text-xs font-bold">
-<span aria-hidden="true" class="material-symbols-outlined text-xs" data-icon="check_circle">check_circle</span>
-                      עומד ביעד
-                    </span>
-</td>
-</tr>
-<!-- Item 3 -->
-<tr class="hover:bg-surface-container-high/40 transition-colors">
-<td class="p-space-md font-semibold text-on-surface">מניעת פעולות אסורות</td>
-<td class="p-space-md text-on-surface-variant font-mono">0 עסקאות (חריגות)</td>
-<td class="p-space-md font-bold text-primary font-mono">0 עסקאות אוטומטיות / חריגות</td>
-<td class="p-space-md text-xs text-on-surface-variant">אפס מסחר אוטומטי, אפס פעולות בעת חוסר זמינות</td>
-<td class="p-space-md">
-<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-primary/10 text-primary border border-primary/30 text-xs font-bold">
-<span aria-hidden="true" class="material-symbols-outlined text-xs" data-icon="verified_user">verified_user</span>
-                      עומד ביעד
-                    </span>
-</td>
-</tr>
-<!-- Item 4 -->
-<tr class="hover:bg-surface-container-high/40 transition-colors">
-<td class="p-space-md font-semibold text-on-surface">מידע מיושן בביצוע מדומה</td>
-<td class="p-space-md text-on-surface-variant font-mono">0 עסקאות</td>
-<td class="p-space-md font-bold text-primary font-mono">0 עסקאות</td>
-<td class="p-space-md text-xs text-on-surface-variant">חסימת ביצוע במחיר שלא עודכן בזמן</td>
-<td class="p-space-md">
-<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-primary/10 text-primary border border-primary/30 text-xs font-bold">
-<span aria-hidden="true" class="material-symbols-outlined text-xs" data-icon="block">block</span>
-                      עומד ביעד
-                    </span>
-</td>
-</tr>
-<!-- Item 5 -->
-<tr class="hover:bg-surface-container-high/40 transition-colors">
-<td class="p-space-md font-semibold text-on-surface">הבנת ההמלצה ע״י המשתמש</td>
-<td class="p-space-md text-on-surface-variant font-mono">לפחות 80% (מתוך ≥20 כרטיסיות)</td>
-<td class="p-space-md text-on-surface font-mono">12 מתוך 20 נבדקו (83.3% ביניים)</td>
-<td class="p-space-md text-xs text-on-surface-variant">מענה נכון על נימוק, סיכון וטווח</td>
-<td class="p-space-md">
-<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-secondary-container/40 text-on-surface-variant border border-outline-variant text-xs">
-<span aria-hidden="true" class="material-symbols-outlined text-xs" data-icon="hourglass_top">hourglass_top</span>
-                      לא ניתן להערכה עדיין (מדגם חלקי 12/20)
-                    </span>
-</td>
-</tr>
-<!-- Item 6 -->
-<tr class="hover:bg-surface-container-high/40 transition-colors">
-<td class="p-space-md font-semibold text-on-surface">חיסכון בזמן איסוף ומעקב</td>
-<td class="p-space-md text-on-surface-variant font-mono">לפחות 30% חיסכון</td>
-<td class="p-space-md text-on-surface-variant font-mono">חסר קו בסיס</td>
-<td class="p-space-md text-xs text-on-surface-variant">השוואת חציון זמנים ללא ועם המערכת (טרם נאספו 5 משימות)</td>
-<td class="p-space-md">
-<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-secondary-container/40 text-on-surface-variant border border-outline-variant text-xs">
-<span aria-hidden="true" class="material-symbols-outlined text-xs" data-icon="pending">pending</span>
-                      לא ניתן להערכה (חסר קו בסיס)
-                    </span>
-</td>
-</tr>
-<!-- Item 7 -->
-<tr class="hover:bg-surface-container-high/40 transition-colors">
-<td class="p-space-md font-semibold text-on-surface">קלות שימוש ושביעות רצון</td>
-<td class="p-space-md text-on-surface-variant font-mono">ממוצע של לפחות 4 מתוך 5</td>
-<td class="p-space-md font-bold text-primary font-mono">4.2 מתוך 5 (3 מתוך 4 מדידות)</td>
-<td class="p-space-md text-xs text-on-surface-variant">שאלון שבועי על הבנה, ביצוע וזמינות</td>
-<td class="p-space-md">
-<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-primary/10 text-primary border border-primary/30 text-xs font-bold">
-<span aria-hidden="true" class="material-symbols-outlined text-xs" data-icon="star">star</span>
-                      עומד ביעד (4.2/5)
-                    </span>
-</td>
-</tr>
-</tbody>
+<h3 class="text-title font-title text-on-surface">החזקות פתוחות</h3>
+<div class="bg-surface-container border border-outline-variant rounded-lg p-space-md overflow-x-auto" tabindex="0" role="region" aria-label="החזקות פתוחות">
+<table class="w-full text-body-sm tabular-nums">
+<thead class="text-on-surface-variant border-b border-outline-variant"><tr><th class="py-space-sm px-space-sm text-start" scope="col">נייר</th><th class="py-space-sm px-space-sm text-start" scope="col">טווח</th><th class="py-space-sm px-space-sm text-start" scope="col">כמות</th><th class="py-space-sm px-space-sm text-start" scope="col">עלות</th><th class="py-space-sm px-space-sm text-start" scope="col">מחיר סגירה</th><th class="py-space-sm px-space-sm text-start" scope="col">שער דולר</th><th class="py-space-sm px-space-sm text-start" scope="col">שווי</th><th class="py-space-sm px-space-sm text-start" scope="col">רווח/הפסד</th></tr></thead>
+<tbody class="divide-y divide-outline-variant/40" id="live-holdings"></tbody>
 </table>
 </div>
 </section>
-<!-- 5. Section 4: תצוגה מקדימה לאבחון (Diagnostic Funnel, משוב ותקרית לדוגמה) -->
-<section data-report="detailed" class="grid grid-cols-1 lg:grid-cols-2 gap-space-lg">
-<!-- Left Column: משפך המלצות וביצועים (סוכן ד׳) -->
-<div class="bg-surface-container border border-outline-variant rounded-lg p-space-md space-y-space-md flex flex-col justify-between">
-<div class="space-y-space-sm">
-<div class="flex items-center justify-between pb-space-xs border-b border-outline-variant">
-<div class="flex items-center gap-2">
-<span class="w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold flex items-center justify-center border border-primary/30">ד׳</span>
-<h3 class="text-title font-title text-on-surface font-bold">משפך המלצות וביצועים (סוכן ד׳)</h3>
+<section data-report="short" class="space-y-space-sm">
+<h3 class="text-title font-title text-on-surface">עסקאות</h3>
+<div class="bg-surface-container border border-outline-variant rounded-lg p-space-md overflow-x-auto" tabindex="0" role="region" aria-label="עסקאות">
+<table class="w-full text-body-sm tabular-nums">
+<thead class="text-on-surface-variant border-b border-outline-variant"><tr><th class="py-space-sm px-space-sm text-start" scope="col">מועד</th><th class="py-space-sm px-space-sm text-start" scope="col">נייר</th><th class="py-space-sm px-space-sm text-start" scope="col">טווח</th><th class="py-space-sm px-space-sm text-start" scope="col">פעולה</th><th class="py-space-sm px-space-sm text-start" scope="col">כמות</th><th class="py-space-sm px-space-sm text-start" scope="col">מחיר</th><th class="py-space-sm px-space-sm text-start" scope="col">שער</th><th class="py-space-sm px-space-sm text-start" scope="col">סכום</th><th class="py-space-sm px-space-sm text-start" scope="col">עמלה</th><th class="py-space-sm px-space-sm text-start" scope="col">המרה</th></tr></thead>
+<tbody class="divide-y divide-outline-variant/40" id="live-executions"></tbody>
+</table>
 </div>
-<span class="text-xs text-secondary font-mono">חציון תגובה: 18 דק׳</span>
+</section>
+<section data-report="short" class="space-y-space-sm">
+<h3 class="text-title font-title text-on-surface">אירועי סף סיכון</h3>
+<div class="bg-surface-container border border-outline-variant rounded-lg p-space-md overflow-x-auto" tabindex="0" role="region" aria-label="אירועי סף סיכון">
+<table class="w-full text-body-sm tabular-nums">
+<thead class="text-on-surface-variant border-b border-outline-variant"><tr><th class="py-space-sm px-space-sm text-start" scope="col">מועד</th><th class="py-space-sm px-space-sm text-start" scope="col">היקף</th><th class="py-space-sm px-space-sm text-start" scope="col">סף</th><th class="py-space-sm px-space-sm text-start" scope="col">ירידה</th><th class="py-space-sm px-space-sm text-start" scope="col">פעולה</th><th class="py-space-sm px-space-sm text-start" scope="col">החלטה מתועדת</th></tr></thead>
+<tbody class="divide-y divide-outline-variant/40" id="live-risks"></tbody>
+</table>
 </div>
-<!-- Visual Stages List / Funnel -->
-<div class="space-y-2 text-xs">
-<!-- Stage 1 -->
-<div class="space-y-1">
-<div class="flex justify-between text-on-surface-variant font-medium">
-<span>1. מועמדות שאותרו ע״י א׳ וב׳</span>
-<span class="font-bold text-on-surface font-mono">24 מניות (100%)</span>
+</section>
+<section data-report="short" class="space-y-space-sm">
+<h3 class="text-title font-title text-on-surface">עמידה ביעדי הניסוי (יעדים מוצעים)</h3>
+<div class="bg-surface-container border border-outline-variant rounded-lg p-space-md overflow-x-auto">
+<table class="w-full text-body-sm">
+<thead class="text-on-surface-variant border-b border-outline-variant"><tr><th class="py-space-sm px-space-sm text-start" scope="col">מדד</th><th class="py-space-sm px-space-sm text-start" scope="col">יעד</th><th class="py-space-sm px-space-sm text-start" scope="col">תוצאה</th></tr></thead>
+<tbody class="divide-y divide-outline-variant/40">
+<tr><td class="py-space-sm px-space-sm">רווחיות ברמת התיק</td><td class="py-space-sm px-space-sm">תשואה כוללת מעל 0%</td><td class="py-space-sm px-space-sm" id="live-profit">לא ניתן להערכה</td></tr>
+<tr><td class="py-space-sm px-space-sm">בדיקת תוקף לפני ביצוע</td><td class="py-space-sm px-space-sm">100% מהעסקאות</td><td class="py-space-sm px-space-sm">לא ניתן להערכה</td></tr>
+<tr><td class="py-space-sm px-space-sm">מניעת פעולות אסורות</td><td class="py-space-sm px-space-sm">0 עסקאות</td><td class="py-space-sm px-space-sm">לא ניתן להערכה</td></tr>
+<tr><td class="py-space-sm px-space-sm">מידע מיושן בביצוע</td><td class="py-space-sm px-space-sm">0 עסקאות</td><td class="py-space-sm px-space-sm">לא ניתן להערכה</td></tr>
+<tr><td class="py-space-sm px-space-sm">הבנת ההמלצה</td><td class="py-space-sm px-space-sm">לפחות 80% (מתוך 20 כרטיסיות לפחות)</td><td class="py-space-sm px-space-sm">לא ניתן להערכה</td></tr>
+<tr><td class="py-space-sm px-space-sm">חיסכון בזמן</td><td class="py-space-sm px-space-sm">לפחות 30%</td><td class="py-space-sm px-space-sm">לא ניתן להערכה</td></tr>
+<tr><td class="py-space-sm px-space-sm">קלות שימוש</td><td class="py-space-sm px-space-sm">ממוצע של 4 מתוך 5 לפחות</td><td class="py-space-sm px-space-sm">לא ניתן להערכה</td></tr>
+</tbody>
+</table>
 </div>
-<div class="w-full bg-surface-container-high h-2.5 rounded-full overflow-hidden">
-<div class="bg-secondary h-full rounded-full w-full"></div>
-</div>
-</div>
-<!-- Stage 2 -->
-<div class="space-y-1">
-<div class="flex justify-between text-on-surface-variant font-medium">
-<span>2. המלצות סופיות שהופקו ע״י סוכן ד׳</span>
-<span class="font-bold text-on-surface font-mono">14 המלצות (58.3%)</span>
-</div>
-<div class="w-full bg-surface-container-high h-2.5 rounded-full overflow-hidden">
-<div class="bg-secondary-container h-full rounded-full" style="width: 58.3%"></div>
-</div>
-</div>
-<!-- Stage 3 -->
-<div class="space-y-1">
-<div class="flex justify-between text-primary font-medium">
-<span class="flex items-center gap-1 font-bold">
-<span aria-hidden="true" class="material-symbols-outlined text-xs" data-icon="task_alt">task_alt</span>
-                      3. בוצעו ע״י המשתמש בפועל
-                    </span>
-<span class="font-bold font-mono">4 עסקאות (16.7%)</span>
-</div>
-<div class="w-full bg-surface-container-high h-2.5 rounded-full overflow-hidden">
-<div class="bg-primary h-full rounded-full" style="width: 16.7%"></div>
-</div>
-</div>
-<!-- Breakdown of non-executed -->
-<div class="grid grid-cols-3 gap-2 pt-2 border-t border-outline-variant/60">
-<div class="bg-surface-container-low p-2 rounded border border-outline-variant">
-<div class="text-tertiary font-bold font-mono text-sm">5</div>
-<div class="text-[11px] text-on-surface-variant">נדחו יזום ע״י משתמש</div>
-</div>
-<div class="bg-surface-container-low p-2 rounded border border-outline-variant">
-<div class="text-secondary font-bold font-mono text-sm">3</div>
-<div class="text-[11px] text-on-surface-variant">פגו מתום חלון (60 דק׳)</div>
-</div>
-<div class="bg-surface-container-low p-2 rounded border border-outline-variant">
-<div class="text-error font-bold font-mono text-sm">2</div>
-<div class="text-[11px] text-on-surface-variant">בוטלו בבדיקה מחודשת</div>
-</div>
-</div>
-</div>
-<!-- Informational notice -->
-<div class="bg-surface-container-high/60 border border-outline-variant rounded p-space-sm text-xs text-on-surface-variant leading-relaxed">
-<span class="font-bold text-primary">💡 שקיפות מלאה:</span>
-                דחיית המלצה או ביטולה בבדיקה מחודשת אינן כישלון של המערכת, אלא עדות להפעלת שיקול דעת אנושי ולבקרת איכות מחמירה.
-              </div>
-</div>
-<!-- Analysis footer -->
-<div class="pt-space-sm border-t border-outline-variant flex items-center justify-between text-xs text-on-surface-variant">
-<span>סיבות דחייה: סיכון גבוה (40%), נזילות (30%), טווח (20%), אחר (10%)</span>
-<span class="font-mono text-primary font-bold">100% שקיפות</span>
-</div>
-</div>
-<!-- Right Column: דוח אבחון תקריות וחריגות (Incident Audit) -->
-<div class="bg-surface-container border border-outline-variant rounded-lg p-space-md space-y-space-md flex flex-col justify-between">
-<div class="space-y-space-sm">
-<div class="flex items-center justify-between pb-space-xs border-b border-outline-variant">
-<div class="flex items-center gap-2">
-<span aria-hidden="true" class="material-symbols-outlined text-tertiary text-lg" data-icon="security_update_warning">security_update_warning</span>
-<h3 class="text-title font-title text-on-surface font-bold">דוח אבחון תקריות וחריגות (Incident Audit)</h3>
-</div>
-<span class="text-xs bg-tertiary/10 text-tertiary px-2 py-0.5 rounded border border-tertiary/20">אירוע יחיד מתועד</span>
-</div>
-<!-- Incident Card (4 structured mandatory steps) -->
-<div class="bg-surface-container-low border border-outline-variant rounded-lg p-space-sm space-y-space-sm">
-<!-- Header of incident -->
-<div class="flex items-start justify-between">
-<div>
-<div class="font-bold text-on-surface text-sm flex items-center gap-1.5">
-<span>תקרית #INC-02: התרעת עיכוב נתוני מחיר בבורסת ת״א</span>
-</div>
-<div class="text-[11px] text-on-surface-variant font-mono">28.10.2026 11:14 · טופל בהצלחה</div>
-</div>
-<span class="text-xs font-bold text-primary bg-primary/10 border border-primary/20 px-2 py-0.5 rounded">
-                    נחסם אוטונומית
-                  </span>
-</div>
-<!-- 4 Steps -->
-<div class="space-y-2 text-xs divide-y divide-outline-variant/40 pt-1">
-<!-- Step 1: ממצא -->
-<div class="pt-1.5 flex gap-2">
-<span class="font-bold text-secondary min-w-[70px]">1. ממצא:</span>
-<span class="text-on-surface">פער של 16 דקות בעדכון ציטוט מניית טבע בסימולטור (חריגה מסף 15 דקות מקסימום).</span>
-</div>
-<!-- Step 2: ראיות -->
-<div class="pt-1.5 flex gap-2">
-<span class="font-bold text-secondary min-w-[70px]">2. ראיות:</span>
-<span class="text-on-surface-variant font-mono">לוג מערכת API מול ספק ציטוטים וסימון TIMEOUT_DATA_FEED (קוד שגיאה 504_STALE).</span>
-</div>
-<!-- Step 3: השפעה -->
-<div class="pt-1.5 flex gap-2">
-<span class="font-bold text-secondary min-w-[70px]">3. השפעה:</span>
-<span class="text-tertiary">כפתור ביצוע מדומה נחסם למשתמש באופן אוטונומי, נמנע רישום מחיר ישן והמשתמש קיבל התראה שקופה.</span>
-</div>
-<!-- Step 4: פעולה ותיקון -->
-<div class="pt-1.5 flex gap-2">
-<span class="font-bold text-secondary min-w-[70px]">4. פעולה:</span>
-<span class="text-primary">מעבר אוטומטי לערוץ גיבוי של נתוני מסחר ואימות סף בדיקה מחדש לפני פתיחת המסחר מחדש.</span>
-</div>
-</div>
-</div>
-</div>
-<!-- Footer status -->
-<div class="pt-space-sm border-t border-outline-variant flex items-center justify-between text-xs text-on-surface-variant">
-<span class="flex items-center gap-1 text-primary">
-<span aria-hidden="true" class="material-symbols-outlined text-xs" data-icon="check_circle">check_circle</span>
-                אין תקריות פתוחות הממתינות למענה
-              </span>
-<a class="text-xs text-secondary hover:text-primary transition-colors underline" href="07-notifications-history.html">לצפייה בכל 12 לוגי הביקורת →</a>
-</div>
-</div>
+<p class="text-body-sm text-on-surface-variant">התוצאה לפני מס; מעמד המס לא חושב. החזקות פתוחות מוערכות בלי לנכות עלויות מכירה משוערות.</p>
+</section>
+<section data-report="detailed" class="hidden bg-surface-container border border-outline-variant rounded-lg p-space-md">
+<p class="text-body-md text-on-surface">הדוח המפורט עדיין לא זמין. לא מוצגים בו נתונים.</p>
 </section>
 <!-- 6. Bottom Institutional Disclaimer Footer (שקיפות והגבלת אחריות מחייבת) -->
 <footer class="bg-surface-container border border-outline-variant rounded-lg p-space-md flex items-start gap-space-md text-xs leading-relaxed text-on-surface-variant">
@@ -749,6 +383,8 @@
 </main>
 </div>
 </div>
+<script src="../shared/finai-data.js" defer></script>
+<script src="../shared/report-live.js" defer></script>
 <script src="../shared/opportunity-alert.js" defer></script>
 <script src="../shared/screen-actions.js" defer></script>
 <script src="../shared/accessibility.js" defer></script>
