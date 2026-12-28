@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { setTimeout as delay } from 'node:timers/promises';
 import { getLatestRun, proposePolicy, runAgents, STOCK } from './agents.js';
 import { createAuthenticator, tokenExpiry, Unauthorized } from './auth.js';
+import { getAvailability } from './availability.js';
 import { getHoldings } from './holdings.js';
 import { getHome } from './home.js';
 import { refreshMarket } from './market-refresh.js';
@@ -18,11 +19,11 @@ class Refused extends Error {
   }
 }
 
-// The database functions of 0005, 0008, 0010, 0012 and 0013 refuse with these codes.
+// The database functions of 0005, 0008, 0009, 0010, 0012 and 0013 refuse with these codes.
 const DATABASE_REFUSALS = {
   not_operator: 403, already_running: 409, daily_limit: 429, user_unavailable: 409,
   nothing_to_decide: 409, already_decided: 409, window_closed: 409, policy_replaced: 409, bad_policy: 409,
-  experiment_not_over: 409, too_many_snapshots: 429,
+  experiment_not_over: 409, too_many_snapshots: 429, bad_availability: 400,
   // A purchase that stopped being possible between the check and the recording.
   ...Object.fromEntries(['total_changed', 'already_bought', 'nothing_to_buy', 'no_current_price', 'over_policy', 'over_sector', 'no_sector', 'policy_not_approved', 'cost_model_not_approved',
     'not_enough_cash', 'entries_paused', 'outside_experiment', 'recommendation_not_approved', 'recommendation_replaced'].map((code) => [code, 409]))
@@ -134,6 +135,23 @@ export function createApp({ authUrl, dataApiUrl, agents = { ask: null, market: n
       const run = await db.rpc('start_agent_run', { p_ticker: STOCK.ticker, p_scope: STOCK.scope });
       work(run, db);
       return { run };
+    },
+    'GET /api/availability': ({ query, rpc }) => getAvailability(query, rpc),
+    // {available: true}, or {available: false} with either minutes or until.
+    'POST /api/availability': async ({ rpc }, req) => {
+      const { available, minutes = null, until = null } = await readJson(req);
+      const valid = typeof available === 'boolean' && (minutes === null || Number.isInteger(minutes)) &&
+        (until === null || (typeof until === 'string' && !Number.isNaN(Date.parse(until))));
+      if (!valid) throw new Refused(400, 'bad_request');
+      await rpc('set_availability', { p_available: available, p_minutes: minutes, p_until: until });
+      return { saved: true };
+    },
+    // {minutes: null} turns the fast window off.
+    'POST /api/availability/fast-window': async ({ rpc }, req) => {
+      const { minutes } = await readJson(req);
+      if (minutes !== null && !Number.isInteger(minutes)) throw new Refused(400, 'bad_request');
+      await rpc('set_fast_window', { p_minutes: minutes });
+      return { saved: true };
     },
     'GET /api/policy': ({ query, rpc }) => getPolicy(query, rpc, { enabled: Boolean(agents.ask) }),
     'POST /api/policy/propose': async ({ query, rpc }, req, token) => {
