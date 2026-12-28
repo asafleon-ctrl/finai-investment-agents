@@ -65,7 +65,7 @@ Screen numbering (follows PRD §8): 01 onboarding-settings, 02 home-v2, 03 recom
 - Response window: up to 1 hour by default. The fast window is time-limited and reverts automatically. A response window is not a guarantee of validity.
 - Notifications must distinguish sent, opened and executed.
 - Reports: keep the short and detailed reports separate. A metric without enough data is marked "לא ניתן להערכה", never shown as a success.
-- Experiment ends 1.1.2027 (proposed cutoff 00:00 Israel time, pending approval).
+- Experiment runs from 29.12.2026 16:30 to the cutoff on 1.1.2027 00:00, Israel time (docs/spec.md §8).
 
 ## Agents
 - א׳: market, stocks and data
