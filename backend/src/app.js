@@ -6,6 +6,7 @@ import { getAvailability } from './availability.js';
 import { getHoldings } from './holdings.js';
 import { getHome } from './home.js';
 import { refreshMarket } from './market-refresh.js';
+import { getNotifications } from './notifications.js';
 import { emptyUsage } from './openai.js';
 import { getPolicy } from './policy.js';
 import { checkPurchase, MAX_QUANTITY } from './purchase.js';
@@ -19,11 +20,11 @@ class Refused extends Error {
   }
 }
 
-// The database functions of 0005, 0008, 0009, 0012, 0013 and 0014 refuse with these codes.
+// The database functions of 0005, 0008, 0009, 0012, 0013, 0014 and 0016 refuse with these codes.
 const DATABASE_REFUSALS = {
   not_operator: 403, already_running: 409, daily_limit: 429, user_unavailable: 409,
   nothing_to_decide: 409, already_decided: 409, window_closed: 409, policy_replaced: 409, bad_policy: 409,
-  experiment_not_over: 409, too_many_snapshots: 429, bad_availability: 400,
+  experiment_not_over: 409, too_many_snapshots: 429, bad_availability: 400, unknown_notification: 404,
   // A purchase that stopped being possible between the check and the recording.
   ...Object.fromEntries(['total_changed', 'already_bought', 'nothing_to_buy', 'no_current_price', 'over_policy', 'over_sector', 'no_sector', 'policy_not_approved', 'cost_model_not_approved',
     'not_enough_cash', 'entries_paused', 'outside_experiment', 'recommendation_not_approved', 'recommendation_replaced'].map((code) => [code, 409]))
@@ -135,6 +136,13 @@ export function createApp({ authUrl, dataApiUrl, agents = { ask: null, market: n
       const run = await db.rpc('start_agent_run', { p_ticker: STOCK.ticker, p_scope: STOCK.scope });
       work(run, db);
       return { run };
+    },
+    'GET /api/notifications': ({ query, rpc }) => getNotifications(query, rpc),
+    'POST /api/notifications/opened': async ({ rpc }, req) => {
+      const { id } = await readJson(req);
+      if (!whole(id, 2 ** 31 - 1)) throw new Refused(400, 'bad_request');
+      await rpc('mark_notification_opened', { p_id: id });
+      return { saved: true };
     },
     'GET /api/availability': ({ query, rpc }) => getAvailability(query, rpc),
     // {available: true}, or {available: false} with either minutes or until.

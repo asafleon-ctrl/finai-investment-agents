@@ -214,7 +214,6 @@
 <span aria-hidden="true" class="material-symbols-outlined text-headline-md" data-icon="history">history</span>
 <span class="text-label-md font-label-md font-bold">התראות והיסטוריה</span>
 </div>
-<span class="px-1.5 py-0.5 rounded-full bg-primary-container/20 text-primary text-label-sm font-bold font-tabular">4</span>
 </a>
 <!-- 7. דוחות -->
 <a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" href="08-reports.html">
@@ -326,7 +325,7 @@
 <!-- Secondary Telemetry / Time Snapshot -->
 <div class="flex items-center gap-space-sm text-label-sm text-on-surface-variant bg-surface-container-low px-space-md py-space-sm rounded-lg border border-outline-variant">
 <span aria-hidden="true" class="material-symbols-outlined text-title text-primary" data-icon="schedule">schedule</span>
-<span>סנכרון יומן אחרון: <strong class="text-on-surface font-tabular">26.10.2026, 10:44:18 (זמן ת״א)</strong></span>
+<span>התראות עודכנו: <strong class="text-on-surface font-tabular" id="notification-updated">—</strong></span>
 </div>
 </div>
 <!-- ========================================================================= -->
@@ -344,162 +343,11 @@
                 ⚠️ פתיחת התראה פותחת מצב עדכני בלבד ואינה מבצעת פעולה אוטומטית. מעקב אחר שלוש נקודות סטטוס נפרדות: נשלחה · נפתחה · בוצעה.
               </p>
 </div>
-<span class="text-label-sm font-label-sm text-on-surface-variant self-start sm:self-center">
-              מוצגות 4 התראות אחרונות
-            </span>
+<span class="text-label-sm font-label-sm text-on-surface-variant self-start sm:self-center" id="notification-count"></span>
 </div>
-<!-- Notification Cards Grid (4 Mandatory Cards) -->
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-md pt-space-xs">
-<!-- Card 1: נייס בע״מ (Green/Active Execution) -->
-<div class="flex flex-col justify-between bg-surface-container-low rounded-lg p-space-md border border-primary/40 relative overflow-hidden group hover:border-primary transition-all">
-<div class="absolute top-0 right-0 left-0 h-1 bg-primary"></div>
-<div class="flex flex-col gap-space-xs">
-<div class="flex items-start justify-between gap-space-xs">
-<span class="px-2 py-0.5 rounded bg-primary-container/20 text-primary text-label-sm font-bold">
-                    המלצת קנייה חדשה
-                  </span>
-<span class="text-label-sm text-secondary font-mono">NOTIF-8841</span>
-</div>
-<h3 class="text-title font-title font-bold text-on-surface mt-1">נייס בע״מ (NICE)</h3>
-<div class="flex items-center gap-space-md text-label-sm text-on-surface-variant pb-2 border-b border-outline-variant/40">
-<span>שיוך: <strong class="text-on-surface">טווח קצר</strong></span>
-<span>סכום: <strong class="text-primary font-tabular">₪3,200</strong></span>
-</div>
-<!-- 3 Explicit Status Points -->
-<div class="flex flex-col gap-1.5 py-space-xs text-label-sm">
-<div class="flex items-center gap-2 text-primary font-medium">
-<span class="w-2 h-2 rounded-full bg-primary"></span>
-<span>נשלחה: <span class="font-tabular">10:12</span> (תקין)</span>
-</div>
-<div class="flex items-center gap-2 text-primary font-medium">
-<span class="w-2 h-2 rounded-full bg-primary"></span>
-<span>נפתחה: <span class="font-tabular">10:15</span> (ע"י משתמש)</span>
-</div>
-<div class="flex items-center gap-2 text-primary font-medium">
-<span class="w-2 h-2 rounded-full bg-primary"></span>
-<span>בוצעה: <span class="font-tabular">10:44</span> (רישום SIM-9941)</span>
-</div>
-</div>
-</div>
-<div class="pt-space-sm mt-space-xs border-t border-outline-variant/60 flex items-center justify-between">
-<span class="text-label-sm text-primary font-semibold">ביצוע מדומה הושלם</span>
-<a href="03-recommendation.html" class="px-space-sm py-1 rounded bg-surface-container-high hover:bg-surface-bright text-on-surface text-label-sm border border-outline-variant transition-colors">
-                  צפייה במצב עדכני
-                </a>
-</div>
-</div>
-<!-- Card 2: נובה (Amber/Expired Window Warning) -->
-<div class="flex flex-col justify-between bg-surface-container-low rounded-lg p-space-md border border-tertiary/50 relative overflow-hidden group hover:border-tertiary transition-all">
-<div class="absolute top-0 right-0 left-0 h-1 bg-tertiary"></div>
-<div class="flex flex-col gap-space-xs">
-<div class="flex items-start justify-between gap-space-xs">
-<span class="px-2 py-0.5 rounded bg-tertiary-container/20 text-tertiary text-label-sm font-bold">
-                    המלצה פגה – לא בוצעה
-                  </span>
-<span class="text-label-sm text-secondary font-mono">NOTIF-8790</span>
-</div>
-<h3 class="text-title font-title font-bold text-on-surface mt-1">נובה (NVMI)</h3>
-<p class="text-body-sm text-on-surface-variant leading-relaxed pb-2 border-b border-outline-variant/40">
-                  חלף חלון התגובה (60 דק׳). כניסות חדשות הושהו זמנית עד לאישור חזרה של המשתמש. המעקב אחר פוזיציות ממשיך כסדרו.
-                </p>
-<!-- 3 Explicit Status Points -->
-<div class="flex flex-col gap-1.5 py-space-xs text-label-sm">
-<div class="flex items-center gap-2 text-on-surface-variant">
-<span class="w-2 h-2 rounded-full bg-outline"></span>
-<span>נשלחה: <span class="font-tabular">08:30</span></span>
-</div>
-<div class="flex items-center gap-2 text-tertiary font-medium">
-<span class="w-2 h-2 rounded-full bg-tertiary"></span>
-<span>נפתחה: <span class="font-tabular">09:40</span> (באיחור)</span>
-</div>
-<div class="flex items-center gap-2 text-error font-medium">
-<span class="w-2 h-2 rounded-full border border-error"></span>
-<span>לא בוצעה: — (חלון פקע)</span>
-</div>
-</div>
-</div>
-<div class="pt-space-sm mt-space-xs border-t border-outline-variant/60 flex items-center justify-between">
-<span class="text-label-sm text-tertiary font-semibold">ממתין לאישור</span>
-<button data-action="back" data-once type="button" class="px-space-sm py-1 rounded bg-tertiary-container/30 hover:bg-tertiary-container/50 text-tertiary-fixed text-label-sm font-bold border border-tertiary transition-colors">
-                  אישור חזרה לפעילות
-                </button>
-</div>
-</div>
-<!-- Card 3: טבע (Blue/Periodic Holding Review) -->
-<div class="flex flex-col justify-between bg-surface-container-low rounded-lg p-space-md border border-secondary-container relative overflow-hidden group hover:border-secondary transition-all">
-<div class="absolute top-0 right-0 left-0 h-1 bg-secondary"></div>
-<div class="flex flex-col gap-space-xs">
-<div class="flex items-start justify-between gap-space-xs">
-<span class="px-2 py-0.5 rounded bg-secondary-container/30 text-secondary text-label-sm font-bold">
-                    סקירת החזקות תקופתית
-                  </span>
-<span class="text-label-sm text-secondary font-mono">NOTIF-8812</span>
-</div>
-<h3 class="text-title font-title font-bold text-on-surface mt-1">טבע (TEVA)</h3>
-<p class="text-body-sm text-on-surface-variant leading-relaxed pb-2 border-b border-outline-variant/40">
-                  סוכן ד' בחן מחדש תרחיש מקורי מול דוח רבעוני. המלצה: להמשיך להחזיק (יעד <span class="text-on-surface font-bold font-tabular">₪8,100</span>).
-                </p>
-<!-- 3 Explicit Status Points -->
-<div class="flex flex-col gap-1.5 py-space-xs text-label-sm">
-<div class="flex items-center gap-2 text-secondary">
-<span class="w-2 h-2 rounded-full bg-secondary"></span>
-<span>נשלחה: <span class="font-tabular">09:00</span></span>
-</div>
-<div class="flex items-center gap-2 text-secondary">
-<span class="w-2 h-2 rounded-full bg-secondary"></span>
-<span>נפתחה: <span class="font-tabular">09:10</span></span>
-</div>
-<div class="flex items-center gap-2 text-primary font-medium">
-<span class="w-2 h-2 rounded-full bg-primary"></span>
-<span>בוצעה: <span class="font-tabular">09:12</span> (המשך מעקב)</span>
-</div>
-</div>
-</div>
-<div class="pt-space-sm mt-space-xs border-t border-outline-variant/60 flex items-center justify-between">
-<span class="text-label-sm text-secondary">מעקב שוטף</span>
-<a href="05-holdings.html" class="px-space-sm py-1 rounded bg-surface-container-high hover:bg-surface-bright text-on-surface text-label-sm border border-outline-variant transition-colors">
-                  צפייה במצב עדכני
-                </a>
-</div>
-</div>
-<!-- Card 4: סף סיכון 5% (Amber/Risk Limit Check) -->
-<div class="flex flex-col justify-between bg-surface-container-low rounded-lg p-space-md border border-tertiary-container relative overflow-hidden group hover:border-tertiary transition-all">
-<div class="absolute top-0 right-0 left-0 h-1 bg-tertiary-container"></div>
-<div class="flex flex-col gap-space-xs">
-<div class="flex items-start justify-between gap-space-xs">
-<span class="px-2 py-0.5 rounded bg-tertiary-container/20 text-tertiary text-label-sm font-bold">
-                    אירוע סף סיכון 5%
-                  </span>
-<span class="text-label-sm text-secondary font-mono">NOTIF-8755</span>
-</div>
-<h3 class="text-title font-title font-bold text-on-surface mt-1">תיק בינוני (₪10,000)</h3>
-<p class="text-body-sm text-on-surface-variant leading-relaxed pb-2 border-b border-outline-variant/40">
-                  ירידה מצטברת הגיעה ל-<strong class="text-tertiary font-tabular">₪510 (5.1%)</strong>. נפתח דוח תחקור אירוע אוטומטי (ללא השהיית כניסות).
-                </p>
-<!-- 3 Explicit Status Points -->
-<div class="flex flex-col gap-1.5 py-space-xs text-label-sm">
-<div class="flex items-center gap-2 text-on-surface-variant">
-<span class="w-2 h-2 rounded-full bg-outline"></span>
-<span>נשלחה: אתמול <span class="font-tabular">16:30</span></span>
-</div>
-<div class="flex items-center gap-2 text-on-surface-variant">
-<span class="w-2 h-2 rounded-full bg-outline"></span>
-<span>נפתחה: אתמול <span class="font-tabular">16:45</span></span>
-</div>
-<div class="flex items-center gap-2 text-primary font-medium">
-<span class="w-2 h-2 rounded-full bg-primary"></span>
-<span>בוצעה: הושלם דוח ביקורת</span>
-</div>
-</div>
-</div>
-<div class="pt-space-sm mt-space-xs border-t border-outline-variant/60 flex items-center justify-between">
-<span class="text-label-sm text-tertiary">ננעל ביומן</span>
-<a href="08-reports.html#detailed" class="px-space-sm py-1 rounded bg-surface-container-high hover:bg-surface-bright text-on-surface text-label-sm border border-outline-variant transition-colors">
-                  דוח תחקור
-                </a>
-</div>
-</div>
-</div>
+<!-- Notification list: filled by notifications-live.js from /api/notifications -->
+<p class="text-body-sm text-on-surface-variant" id="notification-status" role="status">טוען התראות…</p>
+<ul class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-md pt-space-xs" id="notification-list"></ul>
 </section>
 <!-- ========================================================================= -->
 <!-- PART 2: Filter & Query Bar (סרגל מסננים וחיפוש) -->
@@ -555,6 +403,7 @@
 <div class="flex items-center gap-space-sm">
 <span aria-hidden="true" class="material-symbols-outlined text-headline-md text-primary" data-icon="account_tree">account_tree</span>
 <h2 class="text-headline-md font-headline-md font-bold text-on-surface">יומן אירועים כרונולוגי וציר זמן ביקורת</h2>
+<span class="px-2 py-0.5 rounded bg-tertiary-container/20 text-tertiary text-label-sm font-bold">נתוני דוגמה</span>
 </div>
 <span class="text-label-sm font-label-sm text-secondary" id="history-count" role="status">7 אירועים</span>
 </div>
@@ -741,7 +590,7 @@
 <div class="flex flex-col gap-1 pb-space-sm border-b border-outline-variant">
 <div class="flex items-center justify-between">
 <span class="px-2 py-0.5 rounded bg-primary-container/20 text-primary text-label-sm font-bold">
-                  כרטיס תחקור מעמיק
+                  כרטיס תחקור מעמיק · נתוני דוגמה
                 </span>
 <span class="text-secondary font-mono text-label-sm">SHA256: 8f9a...3c21</span>
 </div>
@@ -858,6 +707,7 @@
 <script src="../shared/opportunity-alert.js" defer></script>
 <script src="../shared/finai-data.js" defer></script>
 <script src="../shared/availability-live.js" defer></script>
+<script src="../shared/notifications-live.js" defer></script>
 <script src="../shared/screen-actions.js" defer></script>
 <script src="../shared/accessibility.js" defer></script>
 </body></html>

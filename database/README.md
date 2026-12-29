@@ -19,6 +19,7 @@
 | `0013_record_purchase.sql` | רישום קנייה מדומה: העסקה וההחזקה נשמרות יחד, דרך `record_purchase` בלבד |
 | `0014_sector_limit.sql` | הענף של כל מניה (`stocks.sector`), ואכיפת תקרת הענף של המדיניות בכל קנייה |
 | `0015_clean_portfolio.sql` | תיק נקי לניסוי: הנתונים המומצאים עוברים לסכמה `sample_archive` |
+| `0016_notifications.sql` | מרכז ההתראות: נשלחה, נפתחה ובוצעה נשמרות בשרת |
 
 ## ענפים ב־Neon
 
@@ -124,6 +125,19 @@
 - בדיקה: `SELECT (SELECT count(*) FROM executions), (SELECT count(*) FROM holdings), (SELECT count(*) FROM sample_archive.executions);` (0, 0, ומספר העסקאות שהועברו).
 
 ב־`production` מריצים רק בזמן גרסה ל־`main`, ורק אחרי אישור.
+
+## מרכז התראות (0016)
+
+המסד כותב את ההתראות בעצמו: שורה לכל המלצה אמיתית עם ״להמליץ״, ושעת ביצוע כשנרשמת קנייה. פתיחה נרשמת רק דרך `mark_notification_opened`, למשתמשים ב־`agent_operators`. קנייה בלי פתיחת ההתראה נשארת ״לא נפתחה״. כל משתמש מחובר יכול לקרוא, ואין כתיבה ישירה.
+
+### הרצת 0016 על ענף ב־Neon
+
+בשלב זה מריצים **רק בענף `dev`**, ולא ב־`production` לפני סיום הניסוי. מריצים אחרי 0015 ו**לפני** שהקוד החדש נפרס, אחרת פתיחת התראה לא נרשמת והמרכז נשאר ריק. הקוד הישן ממשיך לעבוד אחרי המיגרציה.
+
+1. ב־Neon Console בוחרים את הפרויקט, את הענף `dev` ואת המסד `neondb`.
+2. מדביקים ב־SQL Editor את כל תוכן `database/migrations/0016_notifications.sql` ומריצים פעם אחת.
+3. ב־Data API של אותו ענף מרעננים את ה־schema cache.
+4. בדיקה: `SELECT to_regprocedure('mark_notification_opened(integer)'), count(*) FROM notifications;` (שם הפונקציה לא ריק, והמספר הוא לפחות מספר ההמלצות האמיתיות עם ״להמליץ״).
 
 ## מי יכול להפעיל את הסוכנים
 
