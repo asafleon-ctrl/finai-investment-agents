@@ -46,7 +46,7 @@ async function openReports() {
       addEventListener(type, fn) { this.listeners[type] = fn; }
     };
   };
-  for (const [, id] of page.matchAll(/\bid="(live-[\w-]+|snapshot-save|main-content)"/g)) elements[id] = element(id);
+  for (const [, id] of page.matchAll(/\bid="(live-[\w-]+|detail-[\w-]+|snapshot-save|main-content)"/g)) elements[id] = element(id);
   let start;
   const document = { getElementById: (id) => elements[id] ?? null, addEventListener: (_, fn) => { start = fn; } };
   const token = await neon.token();
@@ -54,7 +54,7 @@ async function openReports() {
   const context = vm.createContext({ window, document, Intl, console: { error() {} }, fetch: (path, opts) => fetch(base + path, opts) });
   for (const file of ['finai-data.js', 'report-live.js']) vm.runInContext(await (await fetch(`${base}/shared/${file}`)).text(), context);
   start();
-  while (!elements['live-status'].textContent) await new Promise((r) => setTimeout(r, 5));
+  while (!elements['live-status'].textContent || !elements['detail-status'].textContent) await new Promise((r) => setTimeout(r, 5));
   return elements;
 }
 const canSave = (el) => !el['snapshot-save'].classList.contains('hidden');
@@ -107,4 +107,36 @@ test('a failed load shows no numbers and offers no export', async () => {
   assert.equal(el['live-value'].textContent, '—');
   assert.equal(el['live-units'].innerHTML, '');
   assert.equal(el['main-content'].attributes['data-loaded'], undefined);
+});
+
+test('with no trades the short report still has every number, and the drawdown is 0', async () => {
+  neon.state.rpc.experiment_inputs = inputs({ executions: [], stocks: [], prices: [], fx_rates: [] });
+  const el = await openReports();
+  for (const id of ['live-capital', 'live-value']) assert.match(el[id].textContent, /30,000/, id);
+  assert.match(el['live-pnl'].textContent, /0\.00/);
+  assert.match(el['live-costs'].textContent, /0\.00/);
+  assert.match(el['live-units'].innerHTML, /תיק כולל.*טווח קצר.*טווח בינוני/);
+  assert.match(el['detail-drawdown'].innerHTML, /0\.00/);
+  assert.match(el['detail-risks'].innerHTML, /לא מוכיח/);
+});
+
+test('the detailed report shows a rejection with its reason, and a measure without data is not judged', async () => {
+  neon.state.tables.portfolios = [{ experiment_start: '2026-12-01T00:00:00Z', experiment_end: '2099-01-01T00:00:00Z' }];
+  neon.state.tables.recommendations = [{
+    id: 1, scope: 'short', agent_d_decision: 'להמליץ', created_at: '2026-12-02T10:00:00Z', response_window_ends: '2026-12-02T11:00:00Z',
+    user_status: 'נדחה', user_decided_at: '2026-12-02T10:12:00Z', rejection_reason: 'סיכון גבוה', rejection_note: '<i>x</i>',
+    proposed_quantity: 3, is_synthetic: false, stocks: { ticker: 'AAA' }
+  }];
+  const el = await openReports();
+  assert.match(el['detail-recommendations'].innerHTML, /סיכון גבוה.*12 דקות/);
+  assert.ok(!el['detail-recommendations'].innerHTML.includes('<i>'), 'the note is escaped');
+  assert.match(el['detail-metrics'].innerHTML, /הבנת ההמלצה.*לא ניתן להערכה/);
+});
+
+test('a failed detailed report does not hide the short one', async () => {
+  neon.state.failTable = 'agent_runs';
+  const el = await openReports();
+  assert.match(el['detail-status'].textContent, /לא ניתן לטעון/);
+  assert.equal(el['detail-recommendations'].innerHTML, '');
+  assert.match(el['live-value'].textContent, /30,451/);
 });

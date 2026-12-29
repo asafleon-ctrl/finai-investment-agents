@@ -396,7 +396,7 @@
     'report-tab': function (b) { pick(b, $$('[data-action="report-tab"]')); showReport(); },
     'report-csv': reportCsv,
     'export-report': function () {
-      dialog('ייצוא דוח', ['ה-CSV כולל את כל הטבלאות. ההדפסה כוללת את הדוח שמוצג עכשיו. אלה נתוני דוגמה.'], [
+      dialog('ייצוא דוח', ['ה-CSV כולל את כל הטבלאות. ההדפסה כוללת את הדוח שמוצג עכשיו.'], [
         { label: 'CSV', run: reportCsv },
         { label: 'הדפסה / PDF', run: function () { setTimeout(function () { window.print(); }, 0); } }
       ]);
