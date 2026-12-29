@@ -293,27 +293,12 @@
     $('home-refresh').classList[d.operator ? 'remove' : 'add']('hidden');
   }
 
-  /** התראה אחת לכל המלצה חדשה שבאמת מחכה לתשובה. */
-  function notify(d) {
-    var r = d.toDecide[0], id = r && 'REC-' + r.id;
-    if (!r || !r.proposed_amount_ils || !window.FinAIAlerts) return;
-    try {
-      if (localStorage.getItem('finai.alerts.last') === id) return;
-      localStorage.setItem('finai.alerts.last', id);
-    } catch (e) { return; }
-    window.FinAIAlerts.notifyNewOpportunity({
-      id: id, recommendationId: r.id, action: r.action, version: r.version, symbol: r.stocks.ticker, name: r.stocks.name, exchange: r.stocks.exchange,
-      scope: r.scope, amount: r.proposed_amount_ils, createdAt: r.created_at
-    });
-  }
-
   function load() {
     setText('home-status', 'טוען נתונים…');
     $('home-retry').classList.add('hidden');
     D.get('home').then(function (d) {
       $('home-content').classList.remove('hidden');
       render(d);
-      notify(d);
     }).catch(function (err) {
       console.error('[FinAI] home data failed:', err);
       $('home-content').classList.add('hidden');

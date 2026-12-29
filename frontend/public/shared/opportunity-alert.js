@@ -5,18 +5,20 @@
  *   <script src="../shared/opportunity-alert.js" defer></script>
  *
  * API:
- *   FinAIAlerts.notifyNewOpportunity({ id, version, symbol, name, exchange,
- *                                      scope, amount, currency, createdAt })
- *   FinAIAlerts.setAvailability(true|false)   // לא זמין -> ההתראה נשמרת ומוצגת בחזרה
+ *   FinAIAlerts.notifyNewOpportunity({ id, notificationId, version, symbol, name,
+ *                                      exchange, scope, amount, currency, createdAt })
+ *   FinAIAlerts.setAvailability(true|false)   // לא זמין -> לא קופצות התראות
  *   FinAIAlerts.setPaused(true|false)         // השהיה בדפדפן הזה בלבד, אותו דבר
+ *   FinAIAlerts.onDeliverable(fn)             // נקראת כשאפשר שוב להקפיץ
+ *   FinAIAlerts.setUnread(n)                  // המספר על הפעמון
  *   FinAIAlerts.setMuted(true|false)
  *   FinAIAlerts.playCashSound()
  *   FinAIAlerts.demo()                        // התראת הדגמה
  *
  * כללי ה-PRD שנשמרים כאן:
  *  - פתיחת התראה מובילה למסך ההמלצה (בדיקה מחודשת), לעולם לא לביצוע.
- *  - מבחינים בין נשלחה / נפתחה / בוצעה (נרשם ב-localStorage).
- *  - כשהמשתמש לא זמין לא מוצגת הזדמנות שמחייבת תגובה; היא נשמרת לחזרה.
+ *  - נשלחה / נפתחה / בוצעה נשמרות בשרת (notifications-live.js).
+ *  - כשהמשתמש לא זמין לא מוצגת הזדמנות שמחייבת תגובה; היא מחכה במרכז ההתראות.
  *  - "כסף מדומה" מסומן בבירור, ומוצגת חותמת זמן להמלצה.
  *  - חלון תגובה עד שעה אינו הבטחת תוקף.
  */
@@ -24,10 +26,8 @@
   'use strict';
   if (window.FinAIAlerts) return;
 
-  var LOG_KEY = 'finai.notifications';
   var MUTE_KEY = 'finai.alerts.muted';
   var AVAIL_KEY = 'finai.availability';
-  var QUEUE_KEY = 'finai.alerts.queue';
   var PAUSE_KEY = 'finai.alerts.paused';
   var RECOMMENDATION_URL = '03-recommendation.html';
 
@@ -40,13 +40,6 @@
   }
   function write(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* ignore */ }
-  }
-  function logStatus(alert, status, extra) {
-    var log = read(LOG_KEY, []);
-    var entry = { id: alert.id, version: alert.version, status: status, at: new Date().toISOString() };
-    if (extra) Object.keys(extra).forEach(function (k) { entry[k] = extra[k]; });
-    log.push(entry);
-    write(LOG_KEY, log.slice(-200));
   }
 
   /* ---------- formatting ---------- */
@@ -286,12 +279,14 @@
     return null;
   }
   var unread = 0;
-  function bumpBell(delta) {
-    unread = Math.max(0, unread + delta);
+  function setUnread(n) {
+    var more = n > unread;
+    unread = Math.max(0, n);
     var bell = findBell();
     if (!bell) return;
     if (getComputedStyle(bell).position === 'static') bell.style.position = 'relative';
     var badge = bell.querySelector('.finai-bell-count');
+    bell.setAttribute('aria-label', unread ? 'התראות – ' + unread + ' חדשות' : 'התראות');
     if (!unread) { if (badge) badge.remove(); return; }
     if (!badge) {
       badge = document.createElement('span');
@@ -299,14 +294,11 @@
       bell.appendChild(badge);
     }
     badge.textContent = unread;
-    bell.setAttribute('aria-label', 'התראות – ' + unread + ' חדשות');
-    if (delta > 0) {
-      var icon = bell.querySelector('.material-symbols-outlined');
-      if (icon) {
-        icon.classList.remove('finai-bell-ring');
-        void icon.offsetWidth;
-        icon.classList.add('finai-bell-ring');
-      }
+    var icon = bell.querySelector('.material-symbols-outlined');
+    if (more && icon) {
+      icon.classList.remove('finai-bell-ring');
+      void icon.offsetWidth;
+      icon.classList.add('finai-bell-ring');
     }
   }
 
@@ -320,8 +312,7 @@
     if (!alert.recommendationId) return Promise.resolve('זו התראה להדגמה, ולכן הדחייה לא נשמרה. לא בוצעה עסקה.');
     if (!window.FinAIData) return Promise.resolve('הדחייה לא נשמרה. אפשר לדחות במסך ההמלצות.');
     return window.FinAIData.post('recommendations/answer', { id: alert.recommendationId, answer: 'נדחה', reason: REASONS[reason] || null, note: null }).then(function () {
-      logStatus(alert, 'rejected', { reason: reason });
-      bumpBell(-1);
+      if (window.FinAINotifications) window.FinAINotifications.load();
       return 'ההצעה נדחתה. לא בוצעה עסקה ולא שונו מגבלות או מדיניות.';
     }, function (err) {
       return err.code === 'window_closed' ? 'חלון התגובה הסתיים, ולכן הדחייה לא נשמרה.'
@@ -387,12 +378,12 @@
       if (!btn) return;
       var act = btn.getAttribute('data-act');
       if (act === 'open') {
-        logStatus(alert, 'opened');
-        bumpBell(-1);
         // מסך ההמלצה (בדיקה מחודשת) – לא מסך הביצוע
-        var url = RECOMMENDATION_URL + '?rec=' + encodeURIComponent(alert.id) + '&v=' + encodeURIComponent(alert.version);
-        if (/03-recommendation\.html$/.test(location.pathname)) dismiss();
-        else location.href = url;
+        var here = /03-recommendation\.html$/.test(location.pathname);
+        var url = here ? null : RECOMMENDATION_URL + '?rec=' + encodeURIComponent(alert.id) + '&v=' + encodeURIComponent(alert.version);
+        if (here) dismiss();
+        if (alert.notificationId && window.FinAINotifications) window.FinAINotifications.open(alert.notificationId, url);
+        else if (url) location.href = url;
       } else if (act === 'reject' || act === 'reject-cancel') {
         var panel = el.querySelector('.finai-reject');
         var open = act === 'reject';
@@ -432,6 +423,7 @@
     a = a || {};
     return {
       id: a.id || 'REC-' + Date.now(),
+      notificationId: a.notificationId || null,
       recommendationId: a.recommendationId || null,
       action: a.action || 'buy',
       version: a.version || 1,
@@ -445,46 +437,25 @@
     };
   }
 
-  function show(alert) {
-    logStatus(alert, 'sent');
-    render(alert);
-    bumpBell(1);
-    if (!playCashSound() && !read(MUTE_KEY, false)) pendingSoundUntil = Date.now() + 30000;
-  }
-
+  /** כשלא זמינים או מושהים לא מציגים. ההתראה נשארת בשרת, ותקפוץ בחזרה אם היא עדיין ממתינה. */
   function notifyNewOpportunity(raw) {
-    var alert = normalize(raw);
-    if (!deliverable()) {
-      // לא זמין: לא מציגים הזדמנות שמחייבת תגובה. שומרים להצגה בחזרה.
-      var q = read(QUEUE_KEY, []);
-      q.push(alert);
-      write(QUEUE_KEY, q);
-      return { shown: false, queued: true };
-    }
-    show(alert);
-    return { shown: true, queued: false };
+    if (!deliverable()) return { shown: false };
+    render(normalize(raw));
+    if (!playCashSound() && !read(MUTE_KEY, false)) pendingSoundUntil = Date.now() + 30000;
+    return { shown: true };
   }
 
   /** זמין לפי השרת (availability-live.js), וההתראות לא הושהו בדפדפן הזה. */
   function deliverable() { return read(AVAIL_KEY, true) && !read(PAUSE_KEY, false); }
 
-  function release() {
-    if (!deliverable()) return;
-    var q = read(QUEUE_KEY, []);
-    write(QUEUE_KEY, []);
-    // בחזרה: ההמלצות שנשמרו יעברו בדיקה מחודשת במסך ההמלצה
-    q.forEach(show);
+  var waiting = [];
+  function change(key, value) {
+    var before = deliverable();
+    write(key, value);
+    if (!before && deliverable()) waiting.forEach(function (fn) { fn(); });
   }
-
-  function setAvailability(available) {
-    write(AVAIL_KEY, !!available);
-    release();
-  }
-
-  function setPaused(paused) {
-    write(PAUSE_KEY, !!paused);
-    release();
-  }
+  function setAvailability(available) { change(AVAIL_KEY, !!available); }
+  function setPaused(paused) { change(PAUSE_KEY, !!paused); }
 
   function demo() {
     return notifyNewOpportunity({
@@ -498,6 +469,9 @@
     reject: reject,
     setAvailability: setAvailability,
     setPaused: setPaused,
+    deliverable: deliverable,
+    onDeliverable: function (fn) { waiting.push(fn); },
+    setUnread: setUnread,
     setMuted: function (m) { write(MUTE_KEY, !!m); },
     playCashSound: playCashSound,
     audioReady: audioReady,
