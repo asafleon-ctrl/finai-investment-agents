@@ -50,7 +50,9 @@ async function proxy(req, res, url, backendUrl) {
     headers['content-type'] = 'application/json';
   }
   try {
-    const upstream = await fetch(target, { method: isPost ? 'POST' : 'GET', headers, body, redirect: 'manual', signal: AbortSignal.timeout(20_000) });
+    const upstream = await fetch(target, { method: isPost ? 'POST' : 'GET', headers, body, redirect: 'manual',
+      // A policy proposal waits for the model.
+      signal: AbortSignal.timeout(url.pathname === '/api/policy/propose' ? 200_000 : 20_000) });
     const answer = Buffer.from(await upstream.arrayBuffer());
     send(res, upstream.status, answer, {
       'Content-Type': upstream.headers.get('content-type') ?? TYPES['.json'],

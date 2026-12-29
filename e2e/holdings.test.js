@@ -29,6 +29,17 @@ test('a signed-in user loads the holdings through both servers', async () => {
   const result = await data.get('holdings');
   assert.equal(result.holdings.length, 2);
   assert.equal(result.prices.length, 2);
+  assert.equal(result.costsPaid, 0);
+});
+
+test('the holdings screen gets the trade costs, so its cash matches the home screen', async () => {
+  neon.state.tables.executions = [{ recommendation_id: 1, fee_ils: 3, fx_cost_ils: 5.5, executed_at: '2026-12-01T10:00:00Z', recommendations: { scope: 'short' } }];
+  const { data } = await loadClient([await neon.token()]);
+  const [holdings, home] = [await data.get('holdings'), await data.get('home')];
+  assert.equal(holdings.costsPaid, 8.5);
+  const paid = holdings.holdings.reduce((sum, h) => sum + h.cost_ils, 0);
+  assert.equal(home.units[0].cash, 30000 - paid - holdings.costsPaid);
+  neon.state.tables.executions = [];
 });
 
 test('a rejected token is replaced once and the request succeeds', async () => {

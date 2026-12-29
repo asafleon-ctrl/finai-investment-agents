@@ -2,13 +2,12 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { after, before, beforeEach, test } from 'node:test';
-import { applyRules, checkFindings } from '../src/agents.js';
+import { applyRules, checkFindings, loadUser } from '../src/agents.js';
 import { createApp } from '../src/app.js';
+import { lastUsSession } from '../src/freshness.js';
 import { createMarket } from '../src/market.js';
 import { createModel, emptyUsage } from '../src/openai.js';
 import { listen, startFakeNeon, TABLES } from './fake-neon.js';
-
-const today = new Date().toISOString().slice(0, 10);
 const finding = (n, over = {}) => ({ kind: 'עובדה', topic: `נושא ${n}`, content: `תוכן ${n}`, effect: 'חיובית', source_title: `כתבה ${n}`, source_url: `https://site${n}.example/news`, published_on: '2026-01-02', ...over });
 const RESEARCH = (n) => ({ summary: 'סיכום', findings: [finding(n)], opportunity: 'הזדמנות', risk: 'סיכון', price_meaning: 'מחיר', unknown: 'פער' });
 const ANSWERS = {
@@ -23,7 +22,7 @@ before(async () => {
   neon = await startFakeNeon();
   world = createServer(async (req, res) => {
     const json = (status, data) => res.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(data));
-    if (req.url.startsWith('/price')) return json(200, outside.price ? { 'Time Series (Daily)': { [today]: { '4. close': '100.00' } } } : { Information: 'limit' });
+    if (req.url.startsWith('/price')) return json(200, outside.price ? { 'Time Series (Daily)': { [lastUsSession(Date.now())]: { '4. close': '100.00' } } } : { Information: 'limit' });
     if (req.url.startsWith('/fx')) return json(200, { currentExchangeRate: 3.5, lastUpdate: new Date().toISOString() });
     let text = '';
     for await (const chunk of req) text += chunk;
@@ -65,6 +64,12 @@ const saved = async (name) => {
   }
   throw new Error(`${name} was not called: ${JSON.stringify(neon.state.requests.filter((r) => r.rpc))}`);
 };
+
+test('the free cash the agents see is after the costs already paid in that scope', async () => {
+  const cost = (scope) => ({ fee_ils: 3, fx_cost_ils: 5.5, executed_at: '2026-12-01T10:00:00Z', recommendations: { scope } });
+  const user = await loadUser(async (table) => ({ ...TABLES, executions: [cost('short'), cost('medium')] })[table]);
+  assert.equal(user.free_cash_ils, 20000 - 3700 - 8.5);
+});
 
 test('a full cycle: A, B and C answer, D decides, and the result is saved', async () => {
   assert.deepEqual(await call('POST', '/api/agents'), { status: 202, data: { run: 5 } });

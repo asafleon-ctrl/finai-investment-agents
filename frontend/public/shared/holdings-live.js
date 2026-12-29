@@ -1,6 +1,7 @@
 /*
  * FinAI – מסך 05 החזקות: טעינת נתונים חיים מה-backend.
- * אם הטעינה נכשלת, התוכן הסטטי של המסך נשאר ומוצגת הודעה.
+ * אם הטעינה נכשלת לא מוצגים מספרים, ומוצגת הודעה.
+ * מחיר חסר מוצג כחסר, ומחיר לא עדכני מוצג עם הסתייגות.
  */
 (function () {
   'use strict';
@@ -30,13 +31,14 @@
       var prices = latestBy(d.prices, 'stock_id');
       var recs = {};
       d.recommendations.forEach(function (r) { var k = r.stock_id + ':' + r.scope; if (!recs[k]) recs[k] = r; });
-      render(D, d.holdings, prices, recs, d.fx, d.scopes, d.portfolio, d.policy);
+      render(D, d.holdings, prices, recs, d.fx, d.scopes, d.portfolio, d.policy, d.costsPaid);
     });
   }
 
-  function render(D, holdings, prices, recs, fx, scopes, portfolio, policy) {
+  function render(D, holdings, prices, recs, fx, scopes, portfolio, policy, costsPaid) {
     var f = D.fmt, esc = D.esc;
     var rate = fx ? Number(fx.rate) : null;
+    var NA = 'לא ניתן להערכה';
     var scopeMap = {};
     scopes.forEach(function (s) { scopeMap[s.scope] = s; });
 
@@ -44,36 +46,41 @@
       var st = h.stocks, p = prices[h.stock_id];
       var isUsd = st.currency === 'USD';
       var price = p ? Number(p.price) : null;
-      var value = price == null ? null : h.quantity * price * (isUsd ? rate : 1);
+      // החזקה שנמכרה כולה שווה 0, ואין צורך במחיר בשבילה.
+      var value = Number(h.quantity) === 0 ? 0 : price == null || (isUsd && rate == null) ? null : h.quantity * price * (isUsd ? rate : 1);
+      var stale = value != null && Number(h.quantity) > 0 && (!p.current || (isUsd && !fx.current));
       var cost = Number(h.cost_ils);
-      return { h: h, st: st, p: p, isUsd: isUsd, value: value, cost: cost, pnl: value == null ? null : value - cost };
+      return { h: h, st: st, p: p, isUsd: isUsd, value: value, stale: stale, cost: cost, pnl: value == null ? null : value - cost };
     });
 
     var totalCost = rows.reduce(function (a, r) { return a + r.cost; }, 0);
-    var equity = rows.reduce(function (a, r) { return a + (r.value || 0); }, 0);
-    var pnl = equity - totalCost;
+    // מחיר חסר אחד הופך את הסכום ללא ידוע: פער לעולם לא נספר כ-0.
+    var missing = rows.filter(function (r) { return r.value == null; }).map(function (r) { return r.st.ticker; });
+    var stale = rows.some(function (r) { return r.stale; });
+    var equity = missing.length ? null : rows.reduce(function (a, r) { return a + r.value; }, 0);
+    var pnl = equity == null ? null : equity - totalCost;
     var capital = Number(portfolio ? portfolio.initial_capital : 30000);
-    var cash = capital - totalCost;
-    var lastPriceAt = rows.reduce(function (a, r) { return r.p && (!a || r.p.as_of > a) ? r.p.as_of : a; }, null);
+    var cash = capital - totalCost - costsPaid;
+    var total = equity == null ? null : cash + equity;
+    // הישן ביותר: הסכום עדכני רק כמו החלק הכי ישן שלו.
+    var oldestPrice = rows.reduce(function (a, r) { return r.p && (!a || r.p.as_of < a.as_of) ? r.p : a; }, null);
 
     // --- פס עליון ---
-    if (rate) {
-      setText('live-fx', '₪' + rate.toFixed(4));
-      var fxEl = $('live-fx'); if (fxEl) fxEl.title = 'עודכן: ' + f.dateTime(fx.as_of);
-    }
+    setText('live-fx', rate ? '₪' + rate.toFixed(4) + (fx.current ? '' : ' (לא עדכני)') : 'חסר');
+    var fxEl = $('live-fx'); if (fxEl) fxEl.title = rate ? fx.source + ' · ' + f.dateTime(fx.as_of) : 'אין שער ממקור אמיתי';
     setText('live-cash', f.ils(cash));
     setText('live-cash-usd', rate ? '(' + f.usd2(cash / rate) + ')' : '');
-    setText('live-total', f.ils(cash + equity));
+    setText('live-total', total == null ? NA : f.ils(total) + (stale ? ' (לא עדכני)' : ''));
 
     // --- כותרת ושבבי סיכום ---
-    setText('live-badge', 'נתונים סינתטיים · Neon');
-    setText('live-status', 'נתונים חיים מ-Neon · כסף מדומה · מחירים סינתטיים (לא נתוני שוק)');
+    setText('live-badge', 'מחירי סגירה · Neon');
+    setText('live-status', 'נתונים חיים מ-Neon · כסף מדומה' + (missing.length ? ' · חסר מחיר או שער: ' + missing.join(', ') : '') + (stale ? ' · חלק מהנתונים אינם עדכניים' : ''));
     setText('live-nav-count', String(rows.length));
     setText('live-positions', rows.length + ' פוזיציות פעילות');
-    setText('live-equity', f.ils(equity));
-    setText('live-pnl', f.signedIls(pnl));
-    setText('live-pnl-pct', '(' + f.pct(totalCost ? pnl / totalCost : 0) + ')');
-    setText('live-updated', lastPriceAt ? f.dateTime(lastPriceAt) : 'אין נתונים');
+    setText('live-equity', equity == null ? NA : f.ils(equity));
+    setText('live-pnl', pnl == null ? NA : f.signedIls(pnl));
+    setText('live-pnl-pct', pnl == null ? '' : '(' + f.pct(totalCost ? pnl / totalCost : 0) + ')');
+    setText('live-updated', oldestPrice ? f.dateTime(oldestPrice.as_of) + ' · ' + oldestPrice.source : 'אין מחירים');
     var neg = pnl < 0;
     var chip = $('live-pnl-chip');
     if (chip) {
@@ -99,17 +106,17 @@
     }
     var conc = $('live-concentration');
     if (conc) {
-      var base = cash + equity;
       conc.innerHTML = rows.map(function (r) {
-        var share = base ? (r.value || 0) / base : 0;
+        var share = total ? r.value / total : 0;
+        var shareText = total == null ? NA : f.pct(share).replace('+', '');
         return '<div class="bg-surface-container-low p-3 rounded-lg border border-outline-variant/60 flex flex-col gap-2">' +
           '<div class="flex justify-between items-center text-label-md font-label-md">' +
           '<span class="font-semibold text-on-surface">' + esc(r.st.name) + ' ' + esc(r.st.ticker) + '</span>' +
-          '<span class="font-mono font-bold text-on-surface tabular-nums">' + f.pct(share).replace('+', '') + '</span></div>' +
-          '<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden" role="img" aria-label="משקל בתיק ' + f.pct(share).replace('+', '') + '">' +
+          '<span class="font-mono font-bold text-on-surface tabular-nums">' + shareText + '</span></div>' +
+          '<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden" role="img" aria-label="משקל בתיק ' + shareText + '">' +
           '<div class="bg-primary h-full rounded-full" style="width:' + (share * 100).toFixed(1) + '%"></div></div>' +
           '<div class="flex justify-between text-[11px] text-on-surface-variant">' +
-          '<span>משקל בפועל מתוך התיק</span><span class="tabular-nums">שווי: ' + (r.value == null ? '—' : f.ils(r.value)) + '</span></div></div>';
+          '<span>משקל בפועל מתוך התיק</span><span class="tabular-nums">שווי: ' + (r.value == null ? 'חסר' : f.ils(r.value)) + '</span></div></div>';
       }).join('');
     }
 
@@ -122,7 +129,8 @@
         var pnlPct = r.pnl == null ? null : r.pnl / r.cost;
         var pnlCls = r.pnl == null ? 'text-on-surface-variant' : r.pnl < 0 ? 'text-error' : 'text-primary';
         var avg = r.isUsd ? f.usd2(Number(h.avg_cost)) : f.ils2(Number(h.avg_cost));
-        var cur = r.p ? (r.isUsd ? f.usd2(Number(r.p.price)) : f.ils2(Number(r.p.price))) : '—';
+        var cur = !r.p ? 'אין מחיר ממקור אמיתי'
+          : (r.isUsd ? f.usd2(Number(r.p.price)) : f.ils2(Number(r.p.price))) + ' · ' + f.dateTime(r.p.as_of) + ' · ' + esc(r.p.source) + (r.stale ? ' · לא עדכני' : '');
         return '<tr class="hover:bg-surface-container-high/40 transition-colors" data-scope="' + esc(h.scope) + '">' +
           '<td class="py-space-md px-space-md"><div class="flex items-center gap-space-sm">' +
           '<div class="min-w-8 h-8 px-1 rounded-lg bg-surface-container-highest flex items-center justify-center font-bold text-primary border border-outline-variant text-label-sm">' + esc(st.ticker) + '</div>' +
@@ -132,8 +140,8 @@
           '<td class="py-space-md px-space-md font-mono text-label-md">' + (r.isUsd ? 'USD ($)' : 'ILS (₪)') + '</td>' +
           '<td class="py-space-md px-space-md font-mono text-center tabular-nums">' + h.quantity.toLocaleString('he-IL') + ' יח׳</td>' +
           '<td class="py-space-md px-space-md font-mono tabular-nums">' + avg + '</td>' +
-          '<td class="py-space-md px-space-md font-mono tabular-nums"><div class="font-bold">' + (r.value == null ? '—' : f.ils(r.value)) + '</div>' +
-          '<div class="text-[11px] text-on-surface-variant">' + cur + (r.p ? ' · ' + f.dateTime(r.p.as_of) : '') + '</div></td>' +
+          '<td class="py-space-md px-space-md font-mono tabular-nums"><div class="font-bold">' + (r.value == null ? (r.p ? 'שער חסר' : 'מחיר חסר') : f.ils(r.value)) + '</div>' +
+          '<div class="text-[11px] text-on-surface-variant">' + cur + '</div></td>' +
           '<td class="py-space-md px-space-md tabular-nums"><div class="' + pnlCls + ' font-bold font-mono">' + (r.pnl == null ? '—' : f.signedIls(r.pnl)) + '</div>' +
           '<div class="' + pnlCls + ' text-[11px] font-mono">' + (pnlPct == null ? '' : f.pct(pnlPct)) + '</div></td>' +
           '<td class="py-space-md px-space-md"><span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-label-sm font-label-sm font-semibold ' + ss.cls + '">' +
@@ -146,10 +154,6 @@
       }).join('') || '<tr><td colspan="10" class="py-space-lg text-center text-on-surface-variant">אין החזקות פעילות</td></tr>';
     }
 
-    // מגירת התחקיר הסטטית מתארת פוזיציה שאינה בנתונים – מוסתרת כשיש נתונים חיים
-    var drawer = $('live-static-drawer');
-    // classList ולא hidden: מחלקת flex של Tailwind גוברת על המאפיין hidden
-    if (drawer) drawer.classList.add('hidden');
     var hint = document.querySelector('#live-holdings-body') && document.querySelector('#live-holdings-body').closest('section').querySelector('.text-label-sm.font-label-sm.text-on-surface-variant');
     if (hint) hint.textContent = 'מחיר נוכחי ושעת עדכון מוצגים מתחת לשווי';
   }
@@ -173,11 +177,19 @@
     });
   }
 
+  /** בכשל לא נשאר אף מספר מטעינה קודמת. */
+  function clear() {
+    ['live-fx', 'live-cash', 'live-total', 'live-positions', 'live-equity', 'live-pnl', 'live-updated'].forEach(function (id) { setText(id, '—'); });
+    ['live-nav-count', 'live-cash-usd', 'live-pnl-pct', 'live-badge', 'live-policy', 'live-concentration', 'live-holdings-body'].forEach(function (id) { setText(id, ''); });
+    document.querySelectorAll('[data-count]').forEach(function (el) { el.textContent = '—'; });
+  }
+
   function refresh() {
     setText('live-status', 'טוען נתונים מ-Neon…');
     return load().catch(function (err) {
       console.error('[FinAI] live data failed:', err);
-      setText('live-status', 'לא ניתן לטעון נתונים חיים – מוצגים נתוני דוגמה סטטיים');
+      clear();
+      setText('live-status', 'לא ניתן לטעון את הנתונים כרגע. לא מוצגים מספרים עד שהטעינה תצליח.');
       var el = $('live-status'); if (el) el.classList.add('text-tertiary');
     });
   }

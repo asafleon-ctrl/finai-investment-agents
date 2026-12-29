@@ -335,7 +335,7 @@
 </div>
 <div class="flex flex-col">
 <span class="text-label-sm font-label-sm text-primary font-semibold">3. מדיניות פיזור (סוכן ג׳)</span>
-<span class="text-label-sm font-label-sm text-on-surface-variant">הושלם (3 מגבלות)</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant" id="policy-step">טוען…</span>
 </div>
 </div>
 <!-- Step 4 (Completed) -->
@@ -490,51 +490,36 @@
               </div>
 <h2 class="text-title font-title text-on-surface">ג׳. מדיניות פיזור שהוצעה ע״י סוכן ג׳ (מתאם הפיזור ומנהל הסיכונים)</h2>
 </div>
-<div class="px-3 py-1 bg-surface-container border border-outline-variant text-label-sm font-label-sm text-on-surface-variant rounded">
-              תרגום העדפה מילולית: <span class="text-on-surface font-semibold">״מעדיף פיזור ולהימנע מהשקעת כל הכסף במניה אחת״</span>
 </div>
-</div>
+<p id="policy-status" class="text-body-md font-body-md text-tertiary" role="status">טוען את המדיניות…</p>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-<!-- Metric 1 -->
-<div class="p-4 bg-surface-container border border-outline-variant rounded flex flex-col justify-between">
-<div class="space-y-1">
+<div class="p-4 bg-surface-container border border-outline-variant rounded space-y-1">
 <span class="text-label-sm font-label-sm text-on-surface-variant">ריכוז מרבי במניה בודדת</span>
-<div class="text-display font-display text-primary">20%</div>
-<div class="text-body-sm font-body-sm text-on-surface">עד ₪6,000 בטווח קצר / ₪2,000 בבינוני</div>
+<div class="text-display font-display text-primary tabular-nums" id="policy-stock">—</div>
+<div class="text-body-sm font-body-sm text-on-surface">מההון ההתחלתי של כל חלק בתיק</div>
 </div>
-<div class="mt-3 pt-2 border-t border-outline-variant/60 flex items-center justify-between text-label-sm font-label-sm">
-<span class="text-tertiary">הצעת סוכן ג׳ – ממתין לאישורך</span>
-<span aria-hidden="true" class="material-symbols-outlined text-primary" style="font-size: 16px;">lock</span>
-</div>
-</div>
-<!-- Metric 2 -->
-<div class="p-4 bg-surface-container border border-outline-variant rounded flex flex-col justify-between">
-<div class="space-y-1">
+<div class="p-4 bg-surface-container border border-outline-variant rounded space-y-1">
 <span class="text-label-sm font-label-sm text-on-surface-variant">ריכוז מרבי בענף / סקטור</span>
-<div class="text-display font-display text-primary">35%</div>
-<div class="text-body-sm font-body-sm text-on-surface">עד ₪10,500 חשיפה מצרפית לענף אחד</div>
+<div class="text-display font-display text-primary tabular-nums" id="policy-sector">—</div>
+<div class="text-body-sm font-body-sm text-on-surface">מההון ההתחלתי של כל חלק בתיק</div>
 </div>
-<div class="mt-3 pt-2 border-t border-outline-variant/60 flex items-center justify-between text-label-sm font-label-sm">
-<span class="text-tertiary">הצעת סוכן ג׳ – ממתין לאישורך</span>
-<span aria-hidden="true" class="material-symbols-outlined text-primary" style="font-size: 16px;">pie_chart</span>
-</div>
-</div>
-<!-- Metric 3 -->
-<div class="p-4 bg-surface-container border border-outline-variant rounded flex flex-col justify-between">
-<div class="space-y-1">
-<span class="text-label-sm font-label-sm text-on-surface-variant">מספר החזקות מומלץ במקביל</span>
-<div class="text-display font-display text-primary">4 – 7</div>
-<div class="text-body-sm font-body-sm text-on-surface">איזון מיטבי בין מעקב עמוק לפיזור סיכון</div>
-</div>
-<div class="mt-3 pt-2 border-t border-outline-variant/60 flex items-center justify-between text-label-sm font-label-sm">
-<span class="text-tertiary">הצעת סוכן ג׳ – ממתין לאישורך</span>
-<span aria-hidden="true" class="material-symbols-outlined text-primary" style="font-size: 16px;">layers</span>
+<div class="p-4 bg-surface-container border border-outline-variant rounded space-y-1">
+<span class="text-label-sm font-label-sm text-on-surface-variant">מספר החזקות במקביל</span>
+<div class="text-display font-display text-primary tabular-nums" id="policy-holdings">—</div>
+<div class="text-body-sm font-body-sm text-on-surface">בכל התיק</div>
 </div>
 </div>
+<p id="policy-used-preference" class="text-body-sm font-body-sm text-on-surface-variant"></p>
+<p id="policy-rationale" class="text-body-sm font-body-sm text-on-surface"></p>
+<div id="policy-request" class="hidden space-y-2">
+<label for="policy-preference" class="block text-label-md font-label-md text-on-surface">ההעדפה שלך במילים (לא חובה)</label>
+<textarea id="policy-preference" maxlength="500" rows="2" class="w-full rounded border-outline-variant bg-surface-container text-on-surface text-body-md" placeholder="ריק: מעדיף פיזור ולהימנע מהשקעת כל הכסף במניה אחת"></textarea>
+<button id="policy-propose" type="button" class="px-4 py-2 border border-primary text-primary rounded text-label-md font-label-md hover:bg-surface-container-high">בקש הצעה מסוכן ג׳</button>
+<p class="text-label-sm font-label-sm text-on-surface-variant">הצעה חדשה חוסמת קניות עד שתאושר.</p>
 </div>
 <div class="p-2.5 rounded bg-surface-container-high border border-outline-variant flex items-center gap-2 text-label-sm font-label-sm text-on-surface-variant">
 <span aria-hidden="true" class="material-symbols-outlined text-primary" style="font-size: 16px;">rule</span>
-<span>הסוכנים יחסמו אוטומטית כל המלצת קנייה שתגרום לחריגה מספים אלה, ללא יוצא מן הכלל.</span>
+<span>בלי מדיניות מאושרת המסד חוסם כל קנייה. חסימה אוטומטית של חריגה מהאחוזים עדיין לא קיימת.</span>
 </div>
 </section>
 <!-- Card D: שגרת זמינות שבועית וזמני תגובה (6 Cols) -->
@@ -712,21 +697,23 @@
             </p>
 </div>
 </div>
+<p id="policy-result" class="text-body-md font-body-md text-on-surface" role="status"></p>
 <!-- Mandatory Acknowledgement Checkbox -->
 <label class="flex items-center gap-3 cursor-pointer py-1 select-none">
 <input id="policy-ack" class="w-5 h-5 rounded border-outline bg-surface-container text-primary focus:ring-primary focus:ring-offset-surface cursor-pointer" type="checkbox"/>
 <span class="text-body-md font-body-md font-medium text-on-surface">
-            קראתי ואישרתי את מסגרת הניסוי, יעדי המדיניות של סוכן ג׳, וספי הסיכון המוגדרים (5% ביקורת, 10% הקפאה).
+            קראתי את מסגרת הניסוי, את מדיניות הפיזור שהוצעה ואת ספי הסיכון (5% ביקורת, 10% הקפאה).
           </span>
 </label>
 <!-- Operational Action Button Cluster -->
 <div class="flex flex-wrap items-center justify-between pt-2 border-t border-outline-variant gap-4">
 <div class="flex items-center gap-3">
 <!-- Primary CTA -->
-<button data-action="approve-policy" type="button" class="px-6 py-3 bg-primary-container text-on-primary-container text-body-md font-body-md font-bold rounded hover:bg-primary transition-all duration-150 flex items-center gap-2 shadow-md shadow-primary/20 active:scale-[0.99]">
+<button id="policy-approve" type="button" class="hidden px-6 py-3 bg-primary-container text-on-primary-container text-body-md font-body-md font-bold rounded hover:bg-primary transition-all duration-150 flex items-center gap-2">
 <span aria-hidden="true" class="material-symbols-outlined" style="font-size: 20px;">task_alt</span>
-<span>אשר מדיניות והפעל ניסוי (כסף מדומה)</span>
+<span>אשר מדיניות פיזור</span>
 </button>
+<button id="policy-reject" type="button" class="hidden px-5 py-3 border border-outline-variant text-on-surface hover:bg-surface-container-high text-body-md font-body-md font-medium rounded transition-colors">דחה את ההצעה</button>
 <!-- Secondary Outline CTA -->
 <button data-action="scroll" data-value="settings-start" type="button" class="px-5 py-3 border border-outline-variant text-on-surface hover:bg-surface-container-high text-body-md font-body-md font-medium rounded transition-colors flex items-center gap-2">
 <span aria-hidden="true" class="material-symbols-outlined" style="font-size: 18px;">arrow_forward</span>
@@ -742,7 +729,11 @@
 </div>
 </main>
 </div>
+<script src="../shared/finai-data.js" defer></script>
+<script src="../shared/policy-live.js" defer></script>
 <script src="../shared/opportunity-alert.js" defer></script>
+<script src="../shared/finai-data.js" defer></script>
+<script src="../shared/availability-live.js" defer></script>
 <script src="../shared/screen-actions.js" defer></script>
 <script src="../shared/accessibility.js" defer></script>
 </body></html>

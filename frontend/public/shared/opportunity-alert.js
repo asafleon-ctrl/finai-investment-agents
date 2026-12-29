@@ -8,6 +8,7 @@
  *   FinAIAlerts.notifyNewOpportunity({ id, version, symbol, name, exchange,
  *                                      scope, amount, currency, createdAt })
  *   FinAIAlerts.setAvailability(true|false)   // לא זמין -> ההתראה נשמרת ומוצגת בחזרה
+ *   FinAIAlerts.setPaused(true|false)         // השהיה בדפדפן הזה בלבד, אותו דבר
  *   FinAIAlerts.setMuted(true|false)
  *   FinAIAlerts.playCashSound()
  *   FinAIAlerts.demo()                        // התראת הדגמה
@@ -27,6 +28,7 @@
   var MUTE_KEY = 'finai.alerts.muted';
   var AVAIL_KEY = 'finai.availability';
   var QUEUE_KEY = 'finai.alerts.queue';
+  var PAUSE_KEY = 'finai.alerts.paused';
   var RECOMMENDATION_URL = '03-recommendation.html';
 
   /* ---------- storage (best effort) ---------- */
@@ -452,7 +454,7 @@
 
   function notifyNewOpportunity(raw) {
     var alert = normalize(raw);
-    if (!read(AVAIL_KEY, true)) {
+    if (!deliverable()) {
       // לא זמין: לא מציגים הזדמנות שמחייבת תגובה. שומרים להצגה בחזרה.
       var q = read(QUEUE_KEY, []);
       q.push(alert);
@@ -463,14 +465,25 @@
     return { shown: true, queued: false };
   }
 
+  /** זמין לפי השרת (availability-live.js), וההתראות לא הושהו בדפדפן הזה. */
+  function deliverable() { return read(AVAIL_KEY, true) && !read(PAUSE_KEY, false); }
+
+  function release() {
+    if (!deliverable()) return;
+    var q = read(QUEUE_KEY, []);
+    write(QUEUE_KEY, []);
+    // בחזרה: ההמלצות שנשמרו יעברו בדיקה מחודשת במסך ההמלצה
+    q.forEach(show);
+  }
+
   function setAvailability(available) {
     write(AVAIL_KEY, !!available);
-    if (available) {
-      var q = read(QUEUE_KEY, []);
-      write(QUEUE_KEY, []);
-      // בחזרה: ההמלצות שנשמרו יעברו בדיקה מחודשת במסך ההמלצה
-      q.forEach(show);
-    }
+    release();
+  }
+
+  function setPaused(paused) {
+    write(PAUSE_KEY, !!paused);
+    release();
   }
 
   function demo() {
@@ -484,6 +497,7 @@
     notifyNewOpportunity: notifyNewOpportunity,
     reject: reject,
     setAvailability: setAvailability,
+    setPaused: setPaused,
     setMuted: function (m) { write(MUTE_KEY, !!m); },
     playCashSound: playCashSound,
     audioReady: audioReady,

@@ -178,20 +178,20 @@
 <!-- Exchange Rate -->
 <div class="flex items-center gap-space-xs bg-surface-container-low px-space-sm py-1 rounded border border-outline-variant/50">
 <span class="text-on-surface-variant font-label-sm text-label-sm">USD/ILS:</span>
-<span class="font-numeric-metric text-title font-bold text-on-surface tabular-nums" id="live-fx">₪3.71</span>
+<span class="font-numeric-metric text-title font-bold text-on-surface tabular-nums" id="live-fx">—</span>
 <span aria-hidden="true" class="material-symbols-outlined text-xs text-primary" data-icon="trending_up">trending_up</span>
 </div>
 <!-- Cash balance -->
 <div class="flex items-center gap-space-xs bg-surface-container-low px-space-sm py-1 rounded border border-outline-variant/50">
 <span class="text-on-surface-variant font-label-sm text-label-sm">מזומן פנוי:</span>
-<span class="font-title text-title text-on-surface tabular-nums" id="live-cash">₪6,240</span>
-<span class="text-on-surface-variant font-body-sm text-body-sm tabular-nums" id="live-cash-usd">($1,680)</span>
+<span class="font-title text-title text-on-surface tabular-nums" id="live-cash">—</span>
+<span class="text-on-surface-variant font-body-sm text-body-sm tabular-nums" id="live-cash-usd"></span>
 </div>
 <!-- Total Portfolio -->
 <div class="flex items-center gap-space-xs bg-surface-container-high px-space-sm py-1 rounded border border-primary/40">
 <span class="inline-block w-2 h-2 rounded-full bg-primary"></span>
 <span class="text-on-surface-variant font-label-sm text-label-sm">שווי תיק כולל:</span>
-<span class="font-title text-title text-primary font-bold tabular-nums" id="live-total">₪31,420</span>
+<span class="font-title text-title text-primary font-bold tabular-nums" id="live-total">—</span>
 </div>
 </div>
 </div>
@@ -268,7 +268,7 @@
 <a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg bg-surface-container-high text-primary font-title border-e-2 border-primary" href="05-holdings.html" aria-current="page">
 <span aria-hidden="true" class="material-symbols-outlined text-lg text-primary" data-icon="account_balance_wallet" style="font-variation-settings: 'FILL' 1;">account_balance_wallet</span>
 <span class="font-label-md text-label-md font-bold">החזקות</span>
-<span class="ms-auto bg-primary/20 text-primary text-[10px] px-1.5 py-0.5 rounded font-mono" id="live-nav-count">3</span>
+<span class="ms-auto bg-primary/20 text-primary text-[10px] px-1.5 py-0.5 rounded font-mono" id="live-nav-count"></span>
 </a>
 <!-- Tab 5: עוזר אישי -->
 <a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" href="06-personal-assistant.html">
@@ -326,7 +326,7 @@
 <div>
 <div class="flex items-center gap-space-sm">
 <h1 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">תיק החזקות ומעקב שוטף אחר פוזיציות</h1>
-<span class="bg-primary/10 text-primary border border-primary/30 px-2 py-0.5 rounded text-label-sm font-label-sm font-semibold" id="live-badge">זמן אמת</span>
+<span class="bg-primary/10 text-primary border border-primary/30 px-2 py-0.5 rounded text-label-sm font-label-sm font-semibold" id="live-badge">טוען</span>
 </div>
 <div class="mt-1 text-label-sm font-label-sm text-on-surface-variant" id="live-status" role="status" aria-live="polite">טוען נתונים מ-Neon…</div>
 <p class="font-body-md text-body-md text-on-surface-variant mt-1 max-w-4xl">
@@ -350,35 +350,35 @@
 <!-- Filter Tabs -->
 <div class="flex items-center gap-2 bg-surface-container-low p-1 rounded-lg border border-outline-variant">
 <button class="px-space-md py-1 rounded bg-surface-container-high text-primary font-title text-label-md font-semibold shadow-sm" data-filter="all" aria-pressed="true">
-              הכל (<span data-count="all">3</span>)
+              הכל (<span data-count="all">—</span>)
             </button>
 <button class="px-space-md py-1 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-label-md font-label-md transition-colors" data-filter="short" aria-pressed="false">
-              טווח קצר (<span data-count="short">2</span>)
+              טווח קצר (<span data-count="short">—</span>)
             </button>
 <button class="px-space-md py-1 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-label-md font-label-md transition-colors" data-filter="medium" aria-pressed="false">
-              טווח בינוני (<span data-count="medium">1</span>)
+              טווח בינוני (<span data-count="medium">—</span>)
             </button>
 </div>
 <!-- Summary Metric Chips -->
 <div class="flex flex-wrap items-center gap-space-sm">
 <div class="flex items-center gap-1.5 bg-surface-container px-3 py-1 rounded-lg border border-outline-variant">
 <span aria-hidden="true" class="material-symbols-outlined text-xs text-on-surface-variant" data-icon="layers">layers</span>
-<span class="font-label-md text-label-md text-on-surface font-semibold" id="live-positions">3 פוזיציות פעילות</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold" id="live-positions">—</span>
 </div>
 <div class="flex items-center gap-1.5 bg-surface-container px-3 py-1 rounded-lg border border-outline-variant">
 <span class="text-on-surface-variant font-label-sm text-label-sm">שווי מניות כולל:</span>
-<span class="font-title text-title text-on-surface font-bold tabular-nums" id="live-equity">₪23,500</span>
+<span class="font-title text-title text-on-surface font-bold tabular-nums" id="live-equity">—</span>
 </div>
 <div class="flex items-center gap-1.5 bg-primary/10 px-3 py-1 rounded-lg border border-primary/40" id="live-pnl-chip">
 <span aria-hidden="true" class="material-symbols-outlined text-xs text-primary" data-icon="trending_up" id="live-pnl-icon">trending_up</span>
 <span class="text-on-surface-variant font-label-sm text-label-sm">רווח לא ממומש:</span>
-<span class="font-title text-title text-primary font-bold tabular-nums" id="live-pnl">+₪1,100</span>
-<span class="font-label-sm text-label-sm text-primary font-semibold tabular-nums" id="live-pnl-pct">(+4.91%)</span>
+<span class="font-title text-title text-primary font-bold tabular-nums" id="live-pnl">—</span>
+<span class="font-label-sm text-label-sm text-primary font-semibold tabular-nums" id="live-pnl-pct"></span>
 </div>
 <div class="flex items-center gap-1.5 bg-surface-container-low px-3 py-1 rounded-lg border border-outline-variant/60">
 <span class="inline-block w-2 h-2 rounded-full bg-primary animate-pulse"></span>
 <span class="font-label-sm text-label-sm text-on-surface-variant">מחירים עודכנו:</span>
-<span class="font-mono text-label-sm text-on-surface font-semibold tabular-nums" id="live-updated">10:42 (זמן אמת)</span>
+<span class="font-mono text-label-sm text-on-surface font-semibold tabular-nums" id="live-updated">—</span>
 </div>
 </div>
 </div>
@@ -389,80 +389,10 @@
 <div class="flex items-center gap-space-sm">
 <span aria-hidden="true" class="material-symbols-outlined text-primary text-xl" data-icon="balance">balance</span>
 <h2 class="font-title text-title text-on-surface font-semibold">בקרת מגבלות ריכוז ופיזור אישיות</h2>
-<span class="text-body-sm font-body-sm text-on-surface-variant">מדיניות סיכון מוסדית פעילה</span>
 </div>
-<div class="flex items-center gap-space-md text-label-sm font-label-sm" id="live-policy">
-<span class="flex items-center gap-1 text-primary">
-<span class="w-2 h-2 rounded-full bg-primary"></span>
-              מניה בודדת: מקס׳ 20%
-            </span>
-<span class="flex items-center gap-1 text-tertiary">
-<span class="w-2 h-2 rounded-full bg-tertiary"></span>
-              סקטוריאלי: מקס׳ 35%
-            </span>
+<div class="flex items-center gap-space-md text-label-sm font-label-sm" id="live-policy"></div>
 </div>
-</div>
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-md" id="live-concentration">
-<!-- Stock 1: NVMI -->
-<div class="bg-surface-container-low p-3 rounded-lg border border-outline-variant/60 flex flex-col gap-2">
-<div class="flex justify-between items-center text-label-md font-label-md">
-<span class="font-semibold text-on-surface">נובה NVMI (שבבים)</span>
-<span class="font-mono font-bold text-on-surface">16.2%</span>
-</div>
-<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
-<div class="bg-primary h-full rounded-full transition-all duration-500" style="width: 81%;"></div>
-</div>
-<div class="flex justify-between text-[11px] text-on-surface-variant">
-<span>תקין (&lt; 20%)</span>
-<span>שווי: ₪8,410</span>
-</div>
-</div>
-<!-- Stock 2: TEVA -->
-<div class="bg-surface-container-low p-3 rounded-lg border border-outline-variant/60 flex flex-col gap-2">
-<div class="flex justify-between items-center text-label-md font-label-md">
-<span class="font-semibold text-on-surface">טבע TEVA (פארמה)</span>
-<span class="font-mono font-bold text-on-surface">15.6%</span>
-</div>
-<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
-<div class="bg-primary h-full rounded-full transition-all duration-500" style="width: 78%;"></div>
-</div>
-<div class="flex justify-between text-[11px] text-on-surface-variant">
-<span>תקין (&lt; 20%)</span>
-<span>שווי: ₪7,880</span>
-</div>
-</div>
-<!-- Stock 3: MGDL -->
-<div class="bg-surface-container-low p-3 rounded-lg border border-outline-variant/60 flex flex-col gap-2">
-<div class="flex justify-between items-center text-label-md font-label-md">
-<span class="font-semibold text-on-surface">מגדל MGDL (ביטוח)</span>
-<span class="font-mono font-bold text-on-surface">14.8%</span>
-</div>
-<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
-<div class="bg-primary h-full rounded-full transition-all duration-500" style="width: 74%;"></div>
-</div>
-<div class="flex justify-between text-[11px] text-on-surface-variant">
-<span>תקין (&lt; 20%)</span>
-<span>שווי: ₪7,210</span>
-</div>
-</div>
-<!-- Sector Alert: Technology / Semiconductors -->
-<div class="bg-surface-container-low p-3 rounded-lg border border-tertiary/40 flex flex-col gap-2 relative">
-<div class="flex justify-between items-center text-label-md font-label-md">
-<div class="flex items-center gap-1 text-tertiary font-semibold">
-<span aria-hidden="true" class="material-symbols-outlined text-sm" data-icon="warning">warning</span>
-<span>סקטור טכנולוגיה / שבבים</span>
-</div>
-<span class="font-mono font-bold text-tertiary">31.8%</span>
-</div>
-<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
-<div class="bg-tertiary h-full rounded-full transition-all duration-500" style="width: 90.8%;"></div>
-</div>
-<div class="flex justify-between text-[11px]">
-<span class="text-tertiary font-medium">גבולי (קרוב למגבלת 35%)</span>
-<span class="text-on-surface-variant">תקרת פיזור</span>
-</div>
-</div>
-</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-md" id="live-concentration"></div>
 </section>
 <!-- Section 3: Holdings Table (Interactive with Highlighted Row) -->
 <section class="bg-surface-container rounded-xl border border-outline-variant overflow-hidden shadow-lg">
@@ -471,7 +401,7 @@
 <span aria-hidden="true" class="material-symbols-outlined text-primary text-xl" data-icon="table_chart">table_chart</span>
 <h2 class="font-title text-title text-on-surface font-semibold">פירוט פוזיציות פעילות והמלצות שוטפות</h2>
 </div>
-<span class="text-label-sm font-label-sm text-on-surface-variant">לחץ על שורה להצגת מגירת הנימוקים המורחבת</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">מחיר נוכחי ושעת עדכון מוצגים מתחת לשווי</span>
 </div>
 <div class="overflow-x-auto">
 <table class="w-full text-right border-collapse">
@@ -489,311 +419,16 @@
 <th class="py-space-sm px-space-md text-center">פעולה</th>
 </tr>
 </thead>
-<tbody class="divide-y divide-outline-variant/40 text-on-surface font-body-md text-body-md" id="live-holdings-body">
-<!-- Row 1: TEVA (Healthy) -->
-<tr class="hover:bg-surface-container-high/40 transition-colors">
-<td class="py-space-md px-space-md">
-<div class="flex items-center gap-space-sm">
-<div class="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center font-bold text-primary border border-outline-variant">
-                      TEVA
-                    </div>
-<div>
-<div class="font-semibold text-on-surface">טבע תעשיות</div>
-<div class="text-body-sm font-body-sm text-on-surface-variant">TASE | פארמה</div>
-</div>
-</div>
-</td>
-<td class="py-space-md px-space-md">
-<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface text-label-sm font-label-sm">טווח בינוני</span>
-</td>
-<td class="py-space-md px-space-md font-mono text-label-md">ILS (₪)</td>
-<td class="py-space-md px-space-md font-mono text-center">450 יח׳</td>
-<td class="py-space-md px-space-md font-mono">₪16.44</td>
-<td class="py-space-md px-space-md font-mono font-bold">₪7,880</td>
-<td class="py-space-md px-space-md">
-<div class="text-primary font-bold font-mono">+₪480</div>
-<div class="text-primary text-[11px] font-mono">+6.48%</div>
-</td>
-<td class="py-space-md px-space-md">
-<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/30 text-label-sm font-label-sm font-semibold">
-<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
-                    מתקיים במלואו
-                  </span>
-</td>
-<td class="py-space-md px-space-md">
-<div class="flex items-center gap-1.5 text-on-surface">
-<span aria-hidden="true" class="material-symbols-outlined text-primary text-base" data-icon="check_circle">check_circle</span>
-<span class="font-medium">להמשיך להחזיק (יעד ₪8,100)</span>
-</div>
-</td>
-<td class="py-space-md px-space-md text-center">
-<a href="04-simulated-execution.html" class="px-3 py-1 rounded bg-surface-container-high hover:bg-surface-variant text-on-surface border border-outline-variant text-label-md font-label-md transition-all">
-                    פקודה
-                  </a>
-</td>
-</tr>
-<!-- Row 2: NVMI (Selected Row / Alert Highlighted) -->
-<tr class="bg-surface-container-high/70 border-r-4 border-r-tertiary ring-1 ring-tertiary/30 hover:bg-surface-container-high transition-colors">
-<td class="py-space-md px-space-md">
-<div class="flex items-center gap-space-sm">
-<div class="w-8 h-8 rounded-lg bg-tertiary/20 flex items-center justify-center font-bold text-tertiary border border-tertiary/40">
-                      NVMI
-                    </div>
-<div>
-<div class="font-semibold text-on-surface flex items-center gap-1.5">
-<span>נובה מכשור בע״מ</span>
-<span class="px-1.5 py-0.2 bg-tertiary/20 text-tertiary text-[10px] font-mono rounded">נבחר</span>
-</div>
-<div class="text-body-sm font-body-sm text-on-surface-variant">NASDAQ (USD) | שבבים</div>
-</div>
-</div>
-</td>
-<td class="py-space-md px-space-md">
-<span class="px-2 py-0.5 rounded bg-surface-container text-tertiary text-label-sm font-label-sm border border-tertiary/30">טווח קצר</span>
-</td>
-<td class="py-space-md px-space-md font-mono text-label-md">USD ($)</td>
-<td class="py-space-md px-space-md font-mono text-center">12 יח׳</td>
-<td class="py-space-md px-space-md font-mono">$184.20 (₪8,200)</td>
-<td class="py-space-md px-space-md font-mono font-bold text-tertiary">₪8,410</td>
-<td class="py-space-md px-space-md">
-<div class="text-primary font-bold font-mono">+₪210</div>
-<div class="text-primary text-[11px] font-mono">+2.56%</div>
-</td>
-<td class="py-space-md px-space-md">
-<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary/10 text-tertiary border border-tertiary/40 text-label-sm font-label-sm font-semibold">
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-pulse"></span>
-                    נחלש תרחיש
-                  </span>
-</td>
-<td class="py-space-md px-space-md">
-<div class="flex items-center gap-1.5 text-tertiary font-semibold">
-<span aria-hidden="true" class="material-symbols-outlined text-tertiary text-base" data-icon="error">error</span>
-<span>לצמצם פוזיציה (נחלש התרחיש)</span>
-</div>
-</td>
-<td class="py-space-md px-space-md text-center">
-<a href="04-simulated-execution.html" class="px-3 py-1.5 rounded bg-tertiary-container hover:bg-tertiary text-surface-container-lowest font-title text-label-md font-bold transition-all shadow-sm">
-                    פתח מכירה ידנית
-                  </a>
-</td>
-</tr>
-<!-- Row 3: MGDL (Healthy) -->
-<tr class="hover:bg-surface-container-high/40 transition-colors">
-<td class="py-space-md px-space-md">
-<div class="flex items-center gap-space-sm">
-<div class="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center font-bold text-primary border border-outline-variant">
-                      MGDL
-                    </div>
-<div>
-<div class="font-semibold text-on-surface">מגדל אחזקות ביטוח</div>
-<div class="text-body-sm font-body-sm text-on-surface-variant">TASE | פיננסים</div>
-</div>
-</div>
-</td>
-<td class="py-space-md px-space-md">
-<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface text-label-sm font-label-sm">טווח קצר</span>
-</td>
-<td class="py-space-md px-space-md font-mono text-label-md">ILS (₪)</td>
-<td class="py-space-md px-space-md font-mono text-center">1,100 יח׳</td>
-<td class="py-space-md px-space-md font-mono">₪6.18</td>
-<td class="py-space-md px-space-md font-mono font-bold">₪7,210</td>
-<td class="py-space-md px-space-md">
-<div class="text-primary font-bold font-mono">+₪410</div>
-<div class="text-primary text-[11px] font-mono">+6.02%</div>
-</td>
-<td class="py-space-md px-space-md">
-<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/30 text-label-sm font-label-sm font-semibold">
-<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
-                    מתקיים במלואו
-                  </span>
-</td>
-<td class="py-space-md px-space-md">
-<div class="flex items-center gap-1.5 text-on-surface">
-<span aria-hidden="true" class="material-symbols-outlined text-primary text-base" data-icon="check_circle">check_circle</span>
-<span class="font-medium">להמשיך החזקה (איזון רבעוני)</span>
-</div>
-</td>
-<td class="py-space-md px-space-md text-center">
-<a href="04-simulated-execution.html" class="px-3 py-1 rounded bg-surface-container-high hover:bg-surface-variant text-on-surface border border-outline-variant text-label-md font-label-md transition-all">
-                    פקודה
-                  </a>
-</td>
-</tr>
-</tbody>
+<tbody class="divide-y divide-outline-variant/40 text-on-surface font-body-md text-body-md" id="live-holdings-body"></tbody>
 </table>
-</div>
-</section>
-<!-- Section 4: Deep Dive Detail Drawer for Selected Row (NVMI נובה) -->
-<section class="bg-surface-container-low rounded-xl border-2 border-tertiary/40 p-space-lg flex flex-col gap-space-lg relative shadow-2xl" id="live-static-drawer">
-<!-- Floating Accent Glow -->
-<div class="absolute -top-1 right-0 left-0 h-1 bg-gradient-to-l from-tertiary via-primary to-transparent opacity-80"></div>
-<!-- Drawer Header -->
-<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md pb-space-md border-b border-outline-variant/60">
-<div class="flex items-center gap-space-md">
-<div class="w-12 h-12 rounded-xl bg-tertiary/20 flex items-center justify-center text-tertiary font-bold text-xl border border-tertiary/40">
-              NVMI
-            </div>
-<div>
-<div class="flex items-center gap-space-sm">
-<h3 class="font-headline-md text-headline-md text-on-surface font-bold">נובה מכשור מדעי (Nova Ltd) – תחקיר מעקב שוטף</h3>
-<span class="px-2 py-0.5 rounded bg-tertiary-container/30 text-tertiary border border-tertiary/40 text-label-sm font-label-sm font-semibold">
-                  נחלש תרחיש – המלצת צמצום
-                </span>
-</div>
-<div class="flex items-center gap-space-md text-body-sm font-body-sm text-on-surface-variant mt-1">
-<span>תאריך כניסה: <strong class="text-on-surface">18.10.2026</strong></span>
-<span>•</span>
-<span>אופק החזקה: <strong class="text-on-surface">14 מתוך 21 ימים (טווח קצר)</strong></span>
-<span>•</span>
-<span>יעד סיום ניסוי: <strong class="text-tertiary">01.01.2027</strong> (האופק מסתיים הרבה לפני)</span>
-</div>
-</div>
-</div>
-<!-- Quick Actions in Drawer Header -->
-<div class="flex items-center gap-space-sm">
-<span class="text-body-sm font-body-sm text-on-surface-variant">סוכן ד׳ מוביל:</span>
-<span class="px-2.5 py-1 rounded bg-surface-container-high border border-primary/40 text-primary font-bold text-label-md">
-              תכלול והכרעה (ד׳)
-            </span>
-</div>
-</div>
-<!-- Side-by-Side: Original Thesis vs Current Reality -->
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-space-lg">
-<!-- Left Column: The Original Rationale (At Acquisition) -->
-<div class="bg-surface-container p-space-md rounded-xl border border-outline-variant flex flex-col gap-space-md">
-<div class="flex items-center justify-between pb-2 border-b border-outline-variant/60">
-<div class="flex items-center gap-space-xs text-primary font-semibold">
-<span aria-hidden="true" class="material-symbols-outlined text-lg" data-icon="history_edu">history_edu</span>
-<h4 class="font-title text-title text-on-surface">הנימוק המקורי (ברכישה: 18.10.2026)</h4>
-</div>
-<span class="text-label-sm font-label-sm px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant">בסיס כניסה</span>
-</div>
-<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-              רכישת 12 יחידות סביב שער $184.20 בהתבסס על תחזית גידול בהזמנות ציוד מטרולוגיה לשבבי AI מתקדמים (סוכן ב׳) ומומנטום פריצה טכנית חיובי (סוכן ג׳), עם צפי לעליית ערך קצרת מועד לקראת פרסום דוחות.
-            </p>
-<!-- Condition Checkboxes Checklist -->
-<div class="flex flex-col gap-2 pt-2">
-<div class="text-label-md font-label-md font-semibold text-on-surface">בדיקת תנאי כניסה מקוריים:</div>
-<div class="flex items-start gap-2 bg-surface-container-low p-2.5 rounded-lg border border-primary/30">
-<span aria-hidden="true" class="material-symbols-outlined text-primary text-base mt-0.5" data-icon="check_box">check_box</span>
-<div>
-<div class="text-label-md font-label-md font-medium text-on-surface">ביקוש חזק לפתרונות בדיקה לשבבים מתקדמים</div>
-<div class="text-[11px] text-primary">עדיין מתקיים ✓ – נתמך בדוחות יצרניות המוליכים למחצה</div>
-</div>
-</div>
-<div class="flex items-start gap-2 bg-surface-container-low p-2.5 rounded-lg border border-error/30">
-<span aria-hidden="true" class="material-symbols-outlined text-error text-base mt-0.5" data-icon="disabled_by_default">disabled_by_default</span>
-<div>
-<div class="text-label-md font-label-md font-medium text-on-surface">מכפיל רווח נוח מתחת ל-30</div>
-<div class="text-[11px] text-error">הופר / נחלש ✗ – המכפיל עלה ל-34.5 בעקבות עליית מחיר ורווחיות שטוחה</div>
-</div>
-</div>
-<div class="flex items-start gap-2 bg-surface-container-low p-2.5 rounded-lg border border-tertiary/30">
-<span aria-hidden="true" class="material-symbols-outlined text-tertiary text-base mt-0.5" data-icon="warning">warning</span>
-<div>
-<div class="text-label-md font-label-md font-medium text-on-surface">אין שינוי מהותי בהנחיות ההנהלה</div>
-<div class="text-[11px] text-tertiary">נחלש ⚠ – פורסמה אזהרת רווח מתונה בחו״ל מצד ספקית מפתח באירופה</div>
-</div>
-</div>
-</div>
-</div>
-<!-- Right Column: Current State & Agent D Synthesis -->
-<div class="bg-surface-container p-space-md rounded-xl border border-tertiary/40 flex flex-col gap-space-md">
-<div class="flex items-center justify-between pb-2 border-b border-outline-variant/60">
-<div class="flex items-center gap-space-xs text-tertiary font-semibold">
-<span aria-hidden="true" class="material-symbols-outlined text-lg" data-icon="query_stats">query_stats</span>
-<h4 class="font-title text-title text-on-surface">המצב כעת (10:42 היום) והמלצת סוכן ד׳</h4>
-</div>
-<span class="text-label-sm font-label-sm px-2 py-0.5 rounded bg-tertiary/20 text-tertiary font-bold">סוכן ד׳ הכרעה</span>
-</div>
-<!-- Risk delta & Progress bar -->
-<div class="bg-surface-container-low p-3 rounded-lg border border-outline-variant flex flex-col gap-2">
-<div class="flex justify-between items-center text-label-md font-label-md">
-<span class="text-on-surface-variant">מדד שינוי סיכון פוזיציה:</span>
-<span class="text-tertiary font-bold">עלה מבינוני לסיכון בינוני-גבוה</span>
-</div>
-<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden flex">
-<div class="bg-primary w-2/5 h-full"></div>
-<div class="bg-tertiary w-2/5 h-full"></div>
-<div class="bg-surface-variant w-1/5 h-full"></div>
-</div>
-<div class="text-[11px] text-on-surface-variant">
-                נובע מעליית תנודתיות גלובלית וריכוז סקטוריאלי גבוה (31.8% שבבים).
-              </div>
-</div>
-<!-- Explanation of What Changed -->
-<div class="bg-surface-container-low p-3.5 rounded-lg border border-tertiary/30">
-<div class="flex items-center gap-1.5 text-label-md font-label-md font-bold text-tertiary mb-1">
-<span aria-hidden="true" class="material-symbols-outlined text-sm" data-icon="psychology">psychology</span>
-<span>נימוק סוכן ד׳ לצמצום 50% מהפוזיציה:</span>
-</div>
-<p class="font-body-md text-body-md text-on-surface leading-relaxed">
-                המניה התקרבה ליעד הרווח המהיר (+2.56%, שווי ₪8,410), אך סוכן ב׳ (פונדמנטל) זיהה האטה בהזמנות משנה אצל יצרניות Tier-1. התרחיש המקורי נחלש. סוכן ד׳ ממליץ לצמצם 6 יחידות (50%) לנעילת רווח מדומה של ₪105 והקטנת החשיפה הסקטוריאלית אל מתחת ל-25%.
-              </p>
-</div>
-<!-- Horizon vs Experiment Target Box -->
-<div class="flex items-center justify-between text-label-sm font-label-sm bg-surface-container-high px-3 py-2 rounded-lg border border-outline-variant">
-<div>
-<span class="text-on-surface-variant">ימי החזקה בפועל: </span>
-<span class="font-mono font-bold text-on-surface">14 ימים</span>
-<span class="text-on-surface-variant"> מתוך 21 מתוכננים</span>
-</div>
-<div class="text-tertiary font-mono">
-                אופק קצר מסתיים שבועות לפני 01.01.2027
-              </div>
-</div>
-</div>
-</div>
-<!-- Action Bar for Selected Position -->
-<div class="pt-space-md border-t border-outline-variant flex flex-col sm:flex-row items-center justify-between gap-space-md bg-surface-container-low/80 p-space-md rounded-xl">
-<div class="flex items-center gap-2">
-<!-- Primary Execution Button -->
-<a href="04-simulated-execution.html" class="px-space-lg py-2.5 rounded-lg bg-primary hover:bg-primary-fixed text-on-primary font-title text-title font-bold flex items-center gap-2 transition-all shadow-md active:scale-95">
-<span aria-hidden="true" class="material-symbols-outlined text-lg" data-icon="sell">sell</span>
-<span>התקדם למכירה מדומה (בדיקת תוקף)</span>
-</a>
-<!-- Secondary Explanatory Button -->
-<a href="06-personal-assistant.html" class="px-space-md py-2.5 rounded-lg bg-surface-container-high hover:bg-surface-variant border border-outline-variant text-on-surface font-title text-label-md font-semibold flex items-center gap-1.5 transition-colors">
-<span aria-hidden="true" class="material-symbols-outlined text-sm text-primary" data-icon="chat">chat</span>
-<span>בקש הסבר נוסף מסוכן ד׳</span>
-</a>
-<!-- Reject Recommendation Button -->
-<button data-action="dismiss-reduce" type="button" class="px-space-md py-2.5 rounded-lg bg-transparent hover:bg-surface-container border border-outline-variant/60 text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors">
-              דחה המלצת צמצום
-            </button>
-</div>
-<div class="text-label-sm font-label-sm text-on-surface-variant text-left">
-<span>מזהה בדיקה: <code class="font-mono text-primary">AUDIT-NVMI-8842</code></span>
-</div>
-</div>
-<!-- Mandatory Fiduciary / Simulator Disclaimer -->
-<div class="bg-surface-container-high/40 p-3 rounded-lg border border-outline-variant/50 flex items-center gap-space-sm text-on-surface-variant">
-<span aria-hidden="true" class="material-symbols-outlined text-base text-tertiary" data-icon="info">info</span>
-<p class="font-body-sm text-body-sm leading-normal">
-<strong>לתשומת לבך:</strong> המכירה ידנית בלבד; אין פקודות אוטומטיות ואין פעולה בזמן חוסר זמינות המשתמש. כל הנתונים, הרווחים והביצועים הם לצורכי מחקר והתנסות בסביבה מבוקרת (כסף וירטואלי) עד לתאריך סיום הניסוי ב-01.01.2027.
-          </p>
 </div>
 </section>
 </main>
 </div>
-<!-- Micro Inline Script for Interactive Switching & Audio feedback emulation -->
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-      // Small visual feedback on simulated action buttons
-      const buttons = document.querySelectorAll('button');
-      buttons.forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          // Non-blocking interaction feedback
-          if(btn.innerText.includes('מכירה מדומה')) {
-            console.log('[FinAI Telemetry] Opening manual execution modal with ISO-2026 validation check.');
-          }
-        });
-      });
-    });
-  </script>
 <script src="../shared/finai-data.js" defer></script>
 <script src="../shared/holdings-live.js" defer></script>
 <script src="../shared/opportunity-alert.js" defer></script>
+<script src="../shared/availability-live.js" defer></script>
 <script src="../shared/screen-actions.js" defer></script>
 <script src="../shared/accessibility.js" defer></script>
 </body></html>
