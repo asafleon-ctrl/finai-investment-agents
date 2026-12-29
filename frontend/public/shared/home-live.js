@@ -61,7 +61,7 @@
 
   function unitCard(u, d) {
     var stamp = stampLine(d);
-    return '<article class="card"><div class="top"><h3>' + icon(SCOPE[u.scope].icon, 'head') + SCOPE[u.scope].label + '</h3>' +
+    return '<article class="card"><div class="top"><h3 aria-level="2">' + icon(SCOPE[u.scope].icon, 'head') + SCOPE[u.scope].label + '</h3>' +
       '<span class="pill ' + tone(u.value == null ? null : u.value - u.capital) + '">' + change(u.value, u.capital) + '</span></div>' +
       '<p><span class="big">' + ils(u.value) + '</span> <span class="stamp">מתוך הון התחלתי ' + f.ils(u.capital) + '</span></p>' +
       kv('מזומן פנוי:', f.ils(u.cash)) + kv('שווי המניות:', ils(u.positions)) +
