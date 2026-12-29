@@ -325,8 +325,15 @@
   }
 
   function refreshSummary(r) {
-    var parts = [r.updated.length ? 'עודכנו: ' + r.updated.join(', ') : 'לא נוספו מחירי מניות'];
-    if (r.current.length) parts.push('כבר עדכניים: ' + r.current.join(', '));
+    // שם המניה עם תאריך הסגירה שיש לה, ואזהרה כשזו לא הסגירה של יום המסחר האחרון.
+    function dated(ticker) {
+      var date = (r.dates || {})[ticker];
+      if (!date) return ticker;
+      var behind = (r.behind || []).indexOf(ticker) >= 0 ? ' – מחיר הסגירה האחרון עוד לא פורסם' : '';
+      return ticker + ' (סגירה ' + date.split('-').reverse().join('.') + behind + ')';
+    }
+    var parts = [r.updated.length ? 'עודכנו: ' + r.updated.map(dated).join(', ') : 'לא נוספו מחירי מניות'];
+    if (r.current.length) parts.push('כבר עדכניים: ' + r.current.map(dated).join(', '));
     if (r.failed.length) parts.push('לא התקבל מחיר: ' + r.failed.join(', '));
     if (r.unsupported.length) parts.push('אין עדיין מקור מחירים: ' + r.unsupported.join(', '));
     if (r.noPriceKey) parts.push('לא הוגדר מפתח למחירי מניות');

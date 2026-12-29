@@ -51,6 +51,7 @@ test('closes since the purchase and the rate are saved; a day that has not close
   neon.state.tables.holdings[1].stocks = { ...TABLES.holdings[1].stocks, ticker: 'TLV', market: 'IL' };
   const { result, saved } = await refresh();
   assert.deepEqual([result.updated, result.unsupported, result.failed, result.fx], [['AAA'], ['TLV'], [], true]);
+  assert.deepEqual([result.dates, result.behind], [{ AAA: '2026-12-28' }, []]);
   assert.deepEqual(saved, [['save_market_data', {
     p_prices: [['2026-12-28', 110], ['2026-12-24', 108]].map(([day, price]) => ({ stock_id: 7, price, as_of: usClose(day) })),
     p_fx: { rate: 3.327, as_of: '2026-12-28T13:20:00.000Z' }
@@ -62,6 +63,16 @@ test('a stock whose last close is saved costs no price request', async () => {
   neon.state.tables.prices[0].as_of = usClose(lastUsSession(NOW));
   const { result } = await refresh();
   assert.deepEqual([result.current, result.updated, outside.calls], [['AAA'], [], ['/fx']]);
+  assert.deepEqual([result.dates, result.behind], [{ AAA: lastUsSession(NOW) }, []]);
+});
+
+test('a close older than the last session is saved and reported as behind', async () => {
+  neon.state.tables.holdings.pop();
+  neon.state.tables.prices = [];
+  outside.series = { '2026-12-24': '108' };
+  const { result, saved } = await refresh();
+  assert.deepEqual([result.updated, result.dates, result.behind], [['AAA'], { AAA: '2026-12-24' }, ['AAA']]);
+  assert.equal(saved[0][1].p_prices.length, 1);
 });
 
 test('a price that does not arrive stays missing', async () => {

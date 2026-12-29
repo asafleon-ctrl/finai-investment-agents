@@ -4,6 +4,7 @@ import { isCurrentClose, PRICE_SOURCE, realRows, usDate } from './freshness.js';
 /**
  * Reads real prices of the US stocks that are held or approved for purchase, and the USD rate, and saves them.
  * A stock whose last close is already saved is skipped: the free price key allows 25 requests a day.
+ * `dates` holds the date of the close that each stock has, and `behind` the stocks whose date is before the last session.
  */
 export async function refreshMarket({ query, rpc, market, now = Date.now(), pause = 1100 }) {
   const [held, approved, executions] = await Promise.all([
@@ -24,7 +25,7 @@ export async function refreshMarket({ query, rpc, market, now = Date.now(), paus
     if (!known || h.opened_at < known.opened_at) stocks.set(h.stock_id, { ...h.stocks, opened_at: h.opened_at });
   }
 
-  const result = { updated: [], current: [], failed: [], unsupported: [], fx: false, noPriceKey: !market.hasPrices };
+  const result = { updated: [], current: [], failed: [], unsupported: [], fx: false, noPriceKey: !market.hasPrices, dates: {}, behind: [] };
   const prices = [];
   let asked = 0;
   for (const [id, stock] of stocks) {
@@ -37,6 +38,7 @@ export async function refreshMarket({ query, rpc, market, now = Date.now(), paus
     }), PRICE_SOURCE);
     if (saved.length && isCurrentClose(saved[0].as_of, stock.market, now)) {
       result.current.push(stock.ticker);
+      result.dates[stock.ticker] = usDate(Date.parse(saved[0].as_of));
       continue;
     }
     if (asked++) await delay(pause);
@@ -49,6 +51,8 @@ export async function refreshMarket({ query, rpc, market, now = Date.now(), paus
     const since = usDate(Date.parse(stock.opened_at));
     prices.push(...closes.filter((c, i) => i === 0 || c.date >= since).map((c) => ({ stock_id: id, price: c.close, as_of: c.asOf })));
     result.updated.push(stock.ticker);
+    result.dates[stock.ticker] = closes[0].date;
+    if (!isCurrentClose(closes[0].asOf, stock.market, now)) result.behind.push(stock.ticker);
   }
 
   const fx = await market.loadFx(now);
