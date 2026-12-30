@@ -40,7 +40,7 @@
     var goal = function (name) { return [name, NA, 'אין עדיין מספיק מדידות (docs/experiment-results.md)']; };
     fill(D, 'detail-metrics', [
       ['המלצות שנוצרו', String(s.recommendations), 'מתוכן ״להמליץ״: ' + s.recommended],
-      ['אושרו / נדחו / לא נענו בזמן', s.approved + ' / ' + s.rejected + ' / ' + s.expired, 'רק המלצות ״להמליץ״ דורשות תשובה'],
+      ['אושרו / נדחו / לא נענו בזמן', s.approved + ' / ' + s.rejected + ' / ' + s.expired, 'רק המלצות ״להמליץ״ דורשות תשובה. הוחלפו בהמלצה חדשה לפני סוף חלון התגובה: ' + s.replaced],
       ['זמן תגובה חציוני', s.medianResponseMinutes == null ? NA : s.medianResponseMinutes + ' דקות', s.answered ? 'לפי ' + s.answered + ' תשובות' : ANSWERED_NONE],
       goal('הבנת ההמלצה'), goal('חיסכון בזמן'), goal('קלות שימוש')
     ], 3, 'אין נתונים');

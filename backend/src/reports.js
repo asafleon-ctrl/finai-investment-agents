@@ -26,7 +26,9 @@ export function calculateDetails({ portfolio, recommendations, executions, runs 
       // An answer given after the cutoff is not part of the experiment.
       const decided = r.user_decided_at && Date.parse(r.user_decided_at) <= asOf && ['אושר', 'נדחה'].includes(r.user_status);
       const open = Date.parse(r.response_window_ends) > asOf;
-      const answer = r.agent_d_decision !== 'להמליץ' ? null : decided ? r.user_status : open ? 'ממתין' : 'לא נענתה בזמן';
+      // A new run marks an unanswered recommendation as expired. If that happened inside its window, the user did not ignore it.
+      const replaced = recommendations.some((n) => n.replaces_id === r.id && during(n.created_at) && Date.parse(n.created_at) < Date.parse(r.response_window_ends));
+      const answer = r.agent_d_decision !== 'להמליץ' ? null : decided ? r.user_status : replaced ? 'הוחלפה' : open ? 'ממתין' : 'לא נענתה בזמן';
       const bought = executions.filter((e) => e.recommendation_id === r.id && e.side === 'buy' && during(e.executed_at));
       return {
         id: r.id, ticker: r.stocks?.ticker ?? null, scope: r.scope, decision: r.agent_d_decision, createdAt: r.created_at,
@@ -45,7 +47,7 @@ export function calculateDetails({ portfolio, recommendations, executions, runs 
     summary: {
       recommendations: rows.length,
       recommended: rows.filter((r) => r.decision === 'להמליץ').length,
-      approved: count('אושר'), rejected: count('נדחה'), expired: count('לא נענתה בזמן'),
+      approved: count('אושר'), rejected: count('נדחה'), expired: count('לא נענתה בזמן'), replaced: count('הוחלפה'),
       answered: minutes.length, medianResponseMinutes: median(minutes)
     },
     recommendations: rows,
@@ -58,7 +60,7 @@ export function calculateDetails({ portfolio, recommendations, executions, runs 
 export async function getDetails(query, now = Date.now()) {
   const [portfolios, recommendations, executions, runs] = await Promise.all([
     query('portfolios', { select: 'experiment_start,experiment_end', order: 'id.asc', limit: '1' }),
-    query('recommendations', { select: 'id,scope,agent_d_decision,created_at,response_window_ends,user_status,user_decided_at,rejection_reason,rejection_note,proposed_quantity,is_synthetic,stocks(ticker)', is_synthetic: 'is.false' }),
+    query('recommendations', { select: 'id,replaces_id,scope,agent_d_decision,created_at,response_window_ends,user_status,user_decided_at,rejection_reason,rejection_note,proposed_quantity,is_synthetic,stocks(ticker)', is_synthetic: 'is.false' }),
     query('executions', { select: 'recommendation_id,side,quantity,executed_at' }),
     query('agent_runs', { select: 'status,error,started_at', status: 'eq.failed' })
   ]);
