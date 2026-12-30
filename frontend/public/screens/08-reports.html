@@ -367,8 +367,62 @@
 </div>
 <p class="text-body-sm text-on-surface-variant">התוצאה לפני מס; מעמד המס לא חושב. החזקות פתוחות מוערכות בלי לנכות עלויות מכירה משוערות.</p>
 </section>
-<section data-report="detailed" class="hidden bg-surface-container border border-outline-variant rounded-lg p-space-md">
-<p class="text-body-md text-on-surface">הדוח המפורט עדיין לא זמין. לא מוצגים בו נתונים.</p>
+<section data-report="detailed" class="hidden space-y-space-lg" aria-label="דוח אבחון מפורט">
+<p class="text-body-md text-on-surface" id="detail-status" role="status">טוען את הדוח המפורט…</p>
+<div class="space-y-space-sm">
+<h3 class="text-title font-title text-on-surface">מדדי אבחון</h3>
+<div class="bg-surface-container border border-outline-variant rounded-lg p-space-md overflow-x-auto" tabindex="0" role="region" aria-label="מדדי אבחון">
+<table class="w-full text-body-sm tabular-nums">
+<thead class="text-on-surface-variant border-b border-outline-variant"><tr><th class="py-space-sm px-space-sm text-start" scope="col">מדד</th><th class="py-space-sm px-space-sm text-start" scope="col">ערך</th><th class="py-space-sm px-space-sm text-start" scope="col">הסבר</th></tr></thead>
+<tbody class="divide-y divide-outline-variant/40" id="detail-metrics"></tbody>
+</table>
+</div>
+</div>
+<div class="space-y-space-sm">
+<h3 class="text-title font-title text-on-surface">המלצות, תשובות וסיבות דחייה</h3>
+<div class="bg-surface-container border border-outline-variant rounded-lg p-space-md overflow-x-auto" tabindex="0" role="region" aria-label="המלצות, תשובות וסיבות דחייה">
+<table class="w-full text-body-sm tabular-nums">
+<thead class="text-on-surface-variant border-b border-outline-variant"><tr><th class="py-space-sm px-space-sm text-start" scope="col">מועד</th><th class="py-space-sm px-space-sm text-start" scope="col">מניה</th><th class="py-space-sm px-space-sm text-start" scope="col">טווח</th><th class="py-space-sm px-space-sm text-start" scope="col">החלטת סוכן ד׳</th><th class="py-space-sm px-space-sm text-start" scope="col">תשובה</th><th class="py-space-sm px-space-sm text-start" scope="col">סיבת דחייה</th><th class="py-space-sm px-space-sm text-start" scope="col">זמן תגובה</th><th class="py-space-sm px-space-sm text-start" scope="col">כמות מוצעת / שנקנתה</th></tr></thead>
+<tbody class="divide-y divide-outline-variant/40" id="detail-recommendations"></tbody>
+</table>
+</div>
+</div>
+<div class="space-y-space-sm">
+<h3 class="text-title font-title text-on-surface">עסקאות, עלויות ומטבע</h3>
+<div class="bg-surface-container border border-outline-variant rounded-lg p-space-md overflow-x-auto" tabindex="0" role="region" aria-label="עסקאות, עלויות ומטבע">
+<table class="w-full text-body-sm tabular-nums">
+<thead class="text-on-surface-variant border-b border-outline-variant"><tr><th class="py-space-sm px-space-sm text-start" scope="col">מועד</th><th class="py-space-sm px-space-sm text-start" scope="col">מניה</th><th class="py-space-sm px-space-sm text-start" scope="col">טווח</th><th class="py-space-sm px-space-sm text-start" scope="col">פעולה</th><th class="py-space-sm px-space-sm text-start" scope="col">כמות</th><th class="py-space-sm px-space-sm text-start" scope="col">מחיר</th><th class="py-space-sm px-space-sm text-start" scope="col">שער</th><th class="py-space-sm px-space-sm text-start" scope="col">סכום</th><th class="py-space-sm px-space-sm text-start" scope="col">עמלה</th><th class="py-space-sm px-space-sm text-start" scope="col">עלות המרה</th></tr></thead>
+<tbody class="divide-y divide-outline-variant/40" id="detail-executions"></tbody>
+</table>
+</div>
+</div>
+<div class="space-y-space-sm">
+<h3 class="text-title font-title text-on-surface">ירידה מרבית לפי טווח</h3>
+<div class="bg-surface-container border border-outline-variant rounded-lg p-space-md overflow-x-auto" tabindex="0" role="region" aria-label="ירידה מרבית לפי טווח">
+<table class="w-full text-body-sm tabular-nums">
+<thead class="text-on-surface-variant border-b border-outline-variant"><tr><th class="py-space-sm px-space-sm text-start" scope="col">היקף</th><th class="py-space-sm px-space-sm text-start" scope="col">ירידה מרבית מההון ההתחלתי</th><th class="py-space-sm px-space-sm text-start" scope="col">ירידה בנקודת הנתונים</th></tr></thead>
+<tbody class="divide-y divide-outline-variant/40" id="detail-drawdown"></tbody>
+</table>
+</div>
+</div>
+<div class="space-y-space-sm">
+<h3 class="text-title font-title text-on-surface">אירועי סף והשהיות</h3>
+<div class="bg-surface-container border border-outline-variant rounded-lg p-space-md overflow-x-auto" tabindex="0" role="region" aria-label="אירועי סף והשהיות">
+<table class="w-full text-body-sm tabular-nums">
+<thead class="text-on-surface-variant border-b border-outline-variant"><tr><th class="py-space-sm px-space-sm text-start" scope="col">מועד</th><th class="py-space-sm px-space-sm text-start" scope="col">היקף</th><th class="py-space-sm px-space-sm text-start" scope="col">סף</th><th class="py-space-sm px-space-sm text-start" scope="col">ירידה</th><th class="py-space-sm px-space-sm text-start" scope="col">פעולה</th><th class="py-space-sm px-space-sm text-start" scope="col">החלטה</th></tr></thead>
+<tbody class="divide-y divide-outline-variant/40" id="detail-risks"></tbody>
+</table>
+</div>
+</div>
+<div class="space-y-space-sm">
+<h3 class="text-title font-title text-on-surface">תקלות בהרצת הסוכנים</h3>
+<div class="bg-surface-container border border-outline-variant rounded-lg p-space-md overflow-x-auto" tabindex="0" role="region" aria-label="תקלות בהרצת הסוכנים">
+<table class="w-full text-body-sm tabular-nums">
+<thead class="text-on-surface-variant border-b border-outline-variant"><tr><th class="py-space-sm px-space-sm text-start" scope="col">מועד</th><th class="py-space-sm px-space-sm text-start" scope="col">ממצא</th><th class="py-space-sm px-space-sm text-start" scope="col">השפעה</th><th class="py-space-sm px-space-sm text-start" scope="col">הצעת תיקון</th></tr></thead>
+<tbody class="divide-y divide-outline-variant/40" id="detail-failures"></tbody>
+</table>
+</div>
+</div>
 </section>
 <!-- 6. Bottom Institutional Disclaimer Footer (שקיפות והגבלת אחריות מחייבת) -->
 <footer class="bg-surface-container border border-outline-variant rounded-lg p-space-md flex items-start gap-space-md text-xs leading-relaxed text-on-surface-variant">

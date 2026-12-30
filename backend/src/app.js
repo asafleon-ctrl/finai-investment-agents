@@ -9,6 +9,7 @@ import { refreshMarket } from './market-refresh.js';
 import { emptyUsage } from './openai.js';
 import { getPolicy } from './policy.js';
 import { checkPurchase, MAX_QUANTITY } from './purchase.js';
+import { getDetails } from './reports.js';
 import { getSnapshot, loadSaved } from './snapshot.js';
 
 /** A refusal with a reason the screen can explain. */
@@ -121,6 +122,8 @@ export function createApp({ authUrl, dataApiUrl, agents = { ask: null, market: n
       }
     },
     'GET /api/snapshot': ({ query, rpc }) => getSnapshot(query, rpc),
+    // Apart from the snapshot, so that a failure here never hides the short report.
+    'GET /api/report/details': ({ query }) => getDetails(query),
     // Takes nothing from the request: the database copies the rows by itself.
     'POST /api/snapshot': async ({ query, rpc }) => {
       if (await rpc('is_agent_operator', {}) !== true) throw new Refused(403, 'not_operator');
